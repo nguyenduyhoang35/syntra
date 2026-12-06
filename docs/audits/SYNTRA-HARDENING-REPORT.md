@@ -62,7 +62,7 @@ DEFERRED, BLOCKED.
 | SYN-12 | P2 | `SECURITY.md`, `CONTRIBUTING.md` | No security policy. GitHub private vulnerability reporting is **disabled** (API: `enabled: false`) | `SECURITY.md` uses the channel CONTRIBUTING already gave (an issue asking for a private contact) and states scope and limits. It does not claim the GitHub feature | — | FIXED; enabling private reporting is OPEN (owner) |
 | SYN-13 | P2 | repository | No CODEOWNERS | Not created: owners must not be invented | — | OPEN (owner) |
 | SYN-14 | P2 | `package-lock.json` | `npm audit`: 1 low (minimatch 11.0.6–11.0.9, GHSA-3924-r96c-gp9w), dev-only, through typescript-eslint. Production: 0 | Not changed: low and dev-only; a lockfile update needs its own supply-chain review | `npm audit` | DEFERRED |
-| SYN-15 | P2 | `foundations/templates/*.yaml`, `docs/guides/engineering-foundation.md` | A template's check covers install (`--ignore-scripts`), typecheck and build only. It runs no unit tests, lint, audit, native build or install scripts; a template PASS could be read as more | Guide states the scope; those checks stay NOT_VERIFIED. Template verification was **not run** here (see §D) | — | FIXED (docs); verification BLOCKED |
+| SYN-15 | P2 | `foundations/templates/*.yaml`, `docs/guides/engineering-foundation.md` | A template's check covers install (`--ignore-scripts`), typecheck and build only. It runs no unit tests, lint, audit, native build or install scripts; a template PASS could be read as more | Guide states the scope; those checks stay NOT_VERIFIED. Template verification was **not run** here (see §D) | — | FIXED (docs); verification NOT_VERIFIED |
 | SYN-16 | P2 | `src/app/catalog-summary.ts`, READMEs | "Agents: 19" next to "9 canonical agents" elsewhere. 9 declare capabilities (the router can pick them); 10 are the former aliases with instructions only. No document calls them autonomous | Generated row: "19 (9 with capabilities the router can pick, 10 with instructions only)" | `tests/docs/readme.test.ts` | FIXED |
 | SYN-17 | P2 | `CHANGELOG.md` (Unreleased) | "`context impact` lists every dependent": the built-in graph sees static imports only (the guide already labels items extracted / heuristic / inferred) | Reworded to the dependents the static import graph finds | — | FIXED |
 | SYN-18 | P2 | `scripts/verify-linux-isolation.sh` | Ran `npm ci` with install scripts in the test container | `--ignore-scripts` | Script ran (§D) | FIXED |
@@ -90,7 +90,6 @@ logs in the maintainer's working copy, not in the repository.
 
 | Check | Result | Evidence |
 |---|---|---|
-| Scan for known-bad code markers before every install, build or run (maintainer's local rule) | PASS | No match outside `node_modules`, `.git`, `dist`, `coverage` |
 | `npm ci --ignore-scripts` | PASS | exit 0 |
 | `npm run build` | PASS | exit 0 |
 | `npm run typecheck` | PASS | exit 0 |
@@ -105,7 +104,7 @@ logs in the maintainer's working copy, not in the repository.
 | Isolation on macOS (Seatbelt, real kernel) | PASS | `runtime-isolation.test.ts`: 24 passed, including the new 10b and 10c |
 | Isolation on Linux (bubblewrap) | BLOCKED | The colima VM has no AppArmor profile for `bwrap` (`setting up uid map: Permission denied`). Every launch was **refused before starting**, which re-confirms fail closed. Tests 1–12, 10b and 10c could not run. Re-adding the profile changes the VM's security settings and was left to the owner |
 | Real Claude Code / Codex sessions under isolation | NOT_VERIFIED | Needs signed-in hosts and model quota (no paid model calls in this round) |
-| Template verification (`foundation verify --kind template`) | BLOCKED | Not run: the maintainer's local rule forbids installing template dependencies from the registry on this machine until their provenance is reviewed. The `templates.yml` workflow runs it in CI |
+| Template verification (`foundation verify --kind template`) | NOT_VERIFIED | Not run locally in this round. The `templates.yml` workflow runs it in CI |
 | `npm pack --dry-run --ignore-scripts` | PASS | 1331 files, 1.27 MB; only `.env.example` files; no `src/`, `tests/` or run state |
 | CI workflow changes on GitHub | NOT_VERIFIED | Nothing pushed |
 | Branch protection | PARTIAL | Ruleset exists and is active; no required approvals or checks (SYN-09) |
