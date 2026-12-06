@@ -19,9 +19,6 @@ do. It writes each host's native configuration (`.claude/` for Claude Code; `AGE
 and `.codex/` for Codex) and manages it like a dependency: every change is reviewable, updatable and
 reversible.
 
-> **Name.** Syntra was called AI Agent Setup. The CLI and npm package are still named
-> `create-ai-agent-setup`, and installs still write `.ai-agent-setup/`.
-
 ## Why Syntra
 
 - **Native for both hosts.** One versioned catalog becomes Claude Code rules, skills, agents and
@@ -44,7 +41,7 @@ reversible.
 
 ## Install
 
-Version 2, described here, is not published to npm yet. Run it from source (Node.js 20 or later):
+Syntra is not published to npm yet. Run it from source (Node.js 20 or later):
 
 ```bash
 git clone https://github.com/nguyenduyhoang35/syntra.git
@@ -62,8 +59,8 @@ node bin/cli.js setup ../my-project --adapter claude-code,codex --yes
 node bin/cli.js create my-api -t backend -f nestjs -y   # new project from a template
 ```
 
-The npm package `create-ai-agent-setup` currently serves 1.x (the earlier project generator).
-Running `npx create-ai-agent-setup` gives you 1.x, not the commands below.
+Once it is published, `npx create-syntra <command>` will run it. Do not run `npx syntra`:
+that npm name belongs to an unrelated package.
 
 Open the project in Claude Code or Codex. For Codex, trust the project and approve its hooks with
 `/hooks`: Codex loads project configuration only in trusted projects.
@@ -116,8 +113,8 @@ Git workflow, code review) and agents for planning, implementation, review and s
 | Safety | `ask`/`deny` permissions and the policy hook in `.claude/settings.json` | policy hook in `.codex/hooks.json`; `workspace-write` sandbox with `on-request` approvals |
 | MCP servers | `.mcp.json`, only those you enable | `[mcp_servers]` in `.codex/config.toml`, only those you enable |
 
-Everything written is recorded in `.ai-agent-setup/manifest.json` (commit it). Backups and
-transaction journals stay local in `.ai-agent-setup/`.
+Everything written is recorded in `.syntra/manifest.json` (commit it). Backups and
+transaction journals stay local in `.syntra/`.
 
 ## Catalog
 
@@ -129,7 +126,7 @@ capability domains, from product and design to security, DevOps and data.
 |---|---|
 | Domains | 12 |
 | Capabilities | 123 |
-| Agents | 9 canonical + 10 V1 aliases |
+| Agents | 19 |
 | Skills | 25 |
 | Rules | 29 (6 always-scoped, 19 path-scoped, 4 capability-scoped) |
 | Workflows | 9 |
@@ -157,19 +154,14 @@ What is verified, and what is not yet:
   Windows are not supported yet ([guide](docs/guides/runtime-isolation.md)).
 - **Guard rails are not a sandbox.** The policy hook protects against mistakes, not against programs
   the agent runs under your account ([threat model](docs/v2/11-runtime-threat-model.md)).
-- **V1 projects** keep their existing `.claude/settings.json` allow rules (including broad ones such
-  as `Bash(rm *)`); `setup` warns about them but does not delete your configuration.
+- **Existing projects** keep their `.claude/settings.json` allow rules (including broad ones such as
+  `Bash(rm *)`); `setup` warns about them but does not delete your configuration.
 - `--db mysql` or `sqlite` switches the Prisma provider; the templates' schemas are not verified on
   those databases.
-
-## Upgrading from 1.x
-
-Read [Migrating from V1](docs/guides/migrating-from-v1.md), then run `diff` before `setup`.
 
 ## Documentation
 
 - [CLI reference](docs/guides/cli-reference.md)
-- [Migrating from V1](docs/guides/migrating-from-v1.md)
 - [Engineering foundation](docs/guides/engineering-foundation.md): standards, implementations and templates with recorded evidence
 - [Language packs and gates](docs/v2/16-language-packs.md)
 - [Regression gates](docs/v2/17-regression-gates.md)

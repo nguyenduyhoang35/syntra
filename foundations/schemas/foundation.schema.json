@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:foundation:v1:entry",
+  "$id": "urn:syntra:foundation:v1:entry",
   "title": "Foundation registry entry",
   "description": "One Base Code standard, Base Source Code implementation or project template (docs/v2/20).",
   "type": "object",
   "required": ["apiVersion", "kind", "id", "name", "description", "version", "category", "lifecycle", "owner", "tags", "appliesTo", "license", "provenance", "dependencies", "security", "quality", "deprecation"],
   "properties": {
-    "apiVersion": { "const": "foundation.ai-agent-setup/v1" },
+    "apiVersion": { "const": "foundation.syntra/v1" },
     "kind": { "enum": ["Standard", "Implementation", "Template"] },
     "id": { "type": "string", "pattern": "^(std|impl|tpl)\\.[a-z0-9]+(?:[.-][a-z0-9]+)*$" },
     "name": { "type": "string", "minLength": 1, "maxLength": 120 },

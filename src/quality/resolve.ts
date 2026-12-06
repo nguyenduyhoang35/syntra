@@ -19,7 +19,7 @@ export interface ProjectFacts {
   lockfiles: string[];
 }
 
-/** `.ai-agent-setup/gates.json`: per-gate commands and extra required gates (policy can only add). */
+/** `.syntra/gates.json`: per-gate commands and extra required gates (policy can only add). */
 export interface GateEntryConfig {
   command?: string;
   timeoutMs?: number;
@@ -125,15 +125,15 @@ function testReportReason(definition: GateDefinition, facts?: ProjectFacts): str
   const body = facts?.scripts['test:unit'] ?? facts?.scripts.test ?? '';
   const hint = NODE_RUNNER_HINTS.find(([pattern]) => pattern.test(body))?.[1];
   const example = hint ? `{ "command": "${hint}", "artifact": "${REPORT_DIR}/junit.xml" }` : '{ "command": "<test command that writes a report>", "artifact": "<report path>" }';
-  return `no test command that writes a per-test report for this stack; set gates["${definition.id}"] = ${example} in .ai-agent-setup/gates.json (formats read: JUnit XML, TRX, Jest/Vitest JSON, RSpec JSON, go test -json, cargo test output, Dart/Flutter JSON)`;
+  return `no test command that writes a per-test report for this stack; set gates["${definition.id}"] = ${example} in .syntra/gates.json (formats read: JUnit XML, TRX, Jest/Vitest JSON, RSpec JSON, go test -json, cargo test output, Dart/Flutter JSON)`;
 }
 
 /** Why a gate has no command, with the fix. */
 export function missingCommandReason(definition: GateDefinition, facts?: ProjectFacts): string {
   if (TEST_REPORT_CHECKS.has(definition.check ?? '')) return testReportReason(definition, facts);
   const scripts = definition.scripts.length ? `add a "${definition.scripts[0]}" script or ` : '';
-  if (definition.check === 'dependency-audit') return `no dependency audit for this stack (npm needs package-lock.json; Go: govulncheck, Python: pip-audit, Rust: cargo-audit, Ruby: bundler-audit, PHP: composer audit, .NET: dotnet list package); ${scripts}set gates["${definition.id}"].command in .ai-agent-setup/gates.json`;
-  return `no command found; ${scripts}set gates["${definition.id}"].command in .ai-agent-setup/gates.json`;
+  if (definition.check === 'dependency-audit') return `no dependency audit for this stack (npm needs package-lock.json; Go: govulncheck, Python: pip-audit, Rust: cargo-audit, Ruby: bundler-audit, PHP: composer audit, .NET: dotnet list package); ${scripts}set gates["${definition.id}"].command in .syntra/gates.json`;
+  return `no command found; ${scripts}set gates["${definition.id}"].command in .syntra/gates.json`;
 }
 
 /** Validates the shape of gates.json; returns problems instead of guessing. */

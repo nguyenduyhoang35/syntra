@@ -54,7 +54,7 @@ Write it in one sentence first: "X happens because Y (`file:line`)".
 Write a test that fails without the fix, then prove it (see `/fix-issue` step 7):
 
 ```bash
-npx create-ai-agent-setup gates run --gate gate.regression-proof --gate gate.no-regression
+npx create-syntra gates run --gate gate.regression-proof --gate gate.no-regression
 ```
 
 `gate.regression-proof` passes only if the new test fails on the code before the fix;

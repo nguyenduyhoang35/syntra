@@ -52,7 +52,7 @@ Totals for the 12 required scenarios: 12 PASS on their main case; additionally 1
 
 How the sandbox is built: the root filesystem is mounted read-only; home and temporary directories
 become empty tmpfs (a root inside another is left to the outer one); the workspace, the scratch area
-and listed paths are mounted back; `.ai-agent-setup/` is mounted read-only; protected paths that
+and listed paths are mounted back; `.syntra/` is mounted read-only; protected paths that
 something re-opened are hidden again (empty read-only directory or `/dev/null`); the emptied roots are
 then made read-only. The launch gets new pid, ipc, uts and cgroup namespaces, a new session, dies
 with its parent, and under deny-all a network namespace with loopback only.

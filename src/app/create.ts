@@ -48,7 +48,7 @@ export interface CreateOutcome {
 export function validateProjectName(cwd: string, name: string): string | null {
   if (!name) return 'Project name is required';
   if (!PROJECT_NAME.test(name)) return 'Project name can only contain letters, numbers, hyphens, and underscores';
-  if (existsSync(resolve(cwd, name))) return `Directory "${name}" already exists. To add AI configuration to an existing project, run: create-ai-agent-setup setup ${name}`;
+  if (existsSync(resolve(cwd, name))) return `Directory "${name}" already exists. To add AI configuration to an existing project, run: create-syntra setup ${name}`;
   return null;
 }
 
@@ -62,8 +62,8 @@ function git(projectDir: string, args: string[]): boolean {
 }
 
 /**
- * `create` use case (W2.0-13, docs/v2/07 §3): V1 project creation with the V1 defects fixed and the
- * AI configuration generated from the bundled catalog through the safe installer (no download).
+ * `create` use case (W2.0-13): a project from a bundled template, with the AI configuration
+ * generated from the bundled catalog through the safe installer (no download).
  */
 export function createProject(options: CreateOptions): CreateOutcome {
   const nameError = validateProjectName(options.cwd, options.projectName);
@@ -89,7 +89,7 @@ export function createProject(options: CreateOptions): CreateOutcome {
     ...(options.now ? { now: options.now } : {}),
   });
 
-  // V1 aborted with a partly created project when git failed (F-11); now it only warns.
+  // A failed git step only warns: the project is already complete.
   const committed =
     git(projectDir, ['init', '-q']) &&
     git(projectDir, ['add', '-A']) &&

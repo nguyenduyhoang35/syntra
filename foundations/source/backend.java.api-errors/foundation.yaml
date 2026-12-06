@@ -1,4 +1,4 @@
-apiVersion: foundation.ai-agent-setup/v1
+apiVersion: foundation.syntra/v1
 kind: Implementation
 id: impl.backend.java.api-errors
 name: RFC 9457 error envelope for Spring Boot (Java)
@@ -17,8 +17,8 @@ appliesTo:
 license: MIT
 provenance:
   origin: first-party
-  source: ai-agent-setup foundations/source/backend.java.api-errors
-  author: ai-agent-setup maintainers
+  source: syntra foundations/source/backend.java.api-errors
+  author: Syntra maintainers
   confidence: 0.9
   notes: Written and tested here against Spring Boot 3.5.7. No code copied from other projects.
 dependencies:

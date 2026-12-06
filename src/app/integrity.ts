@@ -26,7 +26,7 @@ export function projectKeyId(root: string): string {
 
 /** The key must never be readable as a project file (ADR-016). */
 function assertKeyOutside(root: string): void {
-  if (isWithin(keyDirectory(), root)) throw new Error(`The key directory ${keyDirectory()} is inside the project; set AI_AGENT_SETUP_KEY_DIR outside it`);
+  if (isWithin(keyDirectory(), root)) throw new Error(`The key directory ${keyDirectory()} is inside the project; set SYNTRA_KEY_DIR outside it`);
 }
 
 export interface ProjectKey {

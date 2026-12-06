@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { runCatalogValidate } from '../../../src/cli/catalog-validate';
 import { fixtures, minimalValidEntries, writeCatalog } from '../../helpers/catalog-fixture';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 function capture(catalogDir: string): { exitCode: number; output: string } {
   const lines: string[] = [];
@@ -17,7 +17,7 @@ describe('catalog validate command', () => {
     expect(exitCode).toBe(0);
     expect(output).toContain('Domain: 12');
     expect(output).toContain('Capability: 123');
-    expect(output).toContain('Agent: 19'); // 9 canonical + 10 V1 compatibility aliases
+    expect(output).toContain('Agent: 19');
     expect(output).toContain('0 errors');
     expect(output).toMatch(/Context T0 profile\.standard: \d+ bytes \(measured\); claude-code budget not set; codex budget 24576: within/);
   });

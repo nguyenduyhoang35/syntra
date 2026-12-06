@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# From ai-agent-setup foundation impl.backend.py.problem-details 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
+# From Syntra foundation impl.backend.py.problem-details 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
 """Application errors and RFC 9457 problem details, framework-free (FastAPI, Flask, Django adapters are one function)."""
 from __future__ import annotations
 

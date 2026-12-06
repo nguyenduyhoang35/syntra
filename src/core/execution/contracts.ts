@@ -1,7 +1,7 @@
 import type { GateStatus, Plan, RiskLevel } from '../contracts';
 
 /**
- * Canonical execution artifacts (ADR-009). Stored under `.ai-agent-setup/runs/<run-id>/`; the
+ * Canonical execution artifacts (ADR-009). Stored under `.syntra/runs/<run-id>/`; the
  * orchestrator owns the state, hosts only report events.
  */
 export type StepState =
@@ -202,7 +202,7 @@ export interface RunResultStep {
   execution: { evidenced: boolean; reports: string[] };
 }
 
-/** Contract `urn:ai-agent-setup:contracts:v1:run-result` (catalog/schemas/run-result.schema.json). */
+/** Contract `urn:syntra:contracts:v1:run-result` (catalog/schemas/run-result.schema.json). */
 export interface RunResult {
   schemaVersion: 'run-result/v1';
   /** 2: ADR-015 (host-ready steps, deferred events, pending approvals). 3: ADR-016 (integrity). */

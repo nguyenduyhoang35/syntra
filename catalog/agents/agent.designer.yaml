@@ -1,4 +1,4 @@
-apiVersion: catalog.ai-agent-setup/v1
+apiVersion: catalog.syntra/v1
 kind: Agent
 id: agent.designer
 name: Designer
@@ -38,4 +38,3 @@ tools:
   deny: []
 modelHint: balanced
 body: null
-aliasOf: null

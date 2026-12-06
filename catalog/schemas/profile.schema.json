@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:catalog:v1:profile",
+  "$id": "urn:syntra:catalog:v1:profile",
   "title": "Profile",
-  "description": "A named preset of catalog selections, policy, context budget and required gates (V1 tiers become profiles). See docs/v2/05 \u00a76.3.",
+  "description": "A named preset of catalog selections, policy, context budget and required gates. See docs/v2/05 \u00a76.3.",
   "type": "object",
   "allOf": [
     {
-      "$ref": "urn:ai-agent-setup:catalog:v1:envelope"
+      "$ref": "urn:syntra:catalog:v1:envelope"
     }
   ],
   "required": [
@@ -20,7 +20,7 @@
       "const": "Profile"
     },
     "id": {
-      "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/profileId"
+      "$ref": "urn:syntra:catalog:v1:envelope#/$defs/profileId"
     },
     "includes": {
       "type": "object",
@@ -29,14 +29,14 @@
         "domains": {
           "type": "array",
           "items": {
-            "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/domainId"
+            "$ref": "urn:syntra:catalog:v1:envelope#/$defs/domainId"
           },
           "uniqueItems": true
         },
         "ids": {
           "type": "array",
           "items": {
-            "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/entityId"
+            "$ref": "urn:syntra:catalog:v1:envelope#/$defs/entityId"
           },
           "uniqueItems": true
         },
@@ -77,7 +77,7 @@
     "gates": {
       "type": "array",
       "items": {
-        "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/gateId"
+        "$ref": "urn:syntra:catalog:v1:envelope#/$defs/gateId"
       },
       "uniqueItems": true
     },
@@ -88,7 +88,7 @@
         "ids": {
           "type": "array",
           "items": {
-            "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/entityId"
+            "$ref": "urn:syntra:catalog:v1:envelope#/$defs/entityId"
           },
           "uniqueItems": true
         }

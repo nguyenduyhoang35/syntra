@@ -4,7 +4,7 @@ import type { ImpactReport, PlanOverrides } from '../../../src/core/contracts';
 import { TaskClassifier } from '../../../src/core/planning';
 import { assessSensitivity, routeTask } from '../../../src/core/routing';
 import { KnowledgeIndex, Registry, validateCatalog, type ProfileEntry } from '../../../src/registry';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 /** ADR-014: impact-based payment, credential and personal-data review. */
 const report = validateCatalog(join(REPO_ROOT, 'catalog'));

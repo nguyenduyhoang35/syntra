@@ -52,7 +52,7 @@ happened, why, and what to do next, so the user can continue without asking for 
 ### 7. Prove it with the gates
 
 ```bash
-npx create-ai-agent-setup gates run --gate gate.regression-proof --gate gate.no-regression --gate gate.coverage-no-drop
+npx create-syntra gates run --gate gate.regression-proof --gate gate.no-regression --gate gate.coverage-no-drop
 ```
 
 | Gate | Passes when |
@@ -62,7 +62,7 @@ npx create-ai-agent-setup gates run --gate gate.regression-proof --gate gate.no-
 | `gate.coverage-no-drop` | coverage is no more than 0.5 points below the base branch |
 
 NOT_VERIFIED is not a pass: follow the reason it gives (it names the setting or fix). A test renamed
-or removed on purpose goes in `gates["gate.no-regression"].allow` in `.ai-agent-setup/gates.json`,
+or removed on purpose goes in `gates["gate.no-regression"].allow` in `.syntra/gates.json`,
 with the reason in the pull request.
 
 ### 8. Commit and describe

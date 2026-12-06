@@ -2,7 +2,7 @@
 
 `classification.yaml` holds 140 labelled task statements: 10 per domain for the 12 domains, plus 20
 tasks that span several domains. 103 are labelled `simple` (one domain, low risk, small). The
-methodology is in [docs/v2/09 §4](../../docs/v2/09-testing-and-benchmark-strategy.md#4-routing-and-context-evaluation-v21).
+methodology is in [docs/v2/09 §4](../../docs/v2/09-testing-and-benchmark-strategy.md#4-routing-and-context-evaluation-21).
 
 **Status: development set.** The same author wrote these labels and the classifier's phrase
 lexicon, and the classifier's two parameters were chosen by a sweep on this set. The numbers below

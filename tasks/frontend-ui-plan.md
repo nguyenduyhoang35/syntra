@@ -209,7 +209,7 @@
 
 ### Checkpoint: CLI Complete
 **Verify before proceeding**:
-- [ ] `npx create-ai-agent-setup test -t frontend -f nextjs -u antd` works
+- [ ] `npx create-syntra test -t frontend -f nextjs -u antd` works
 - [ ] Interactive mode shows UI prompt
 - [ ] Dependencies merged correctly
 - [ ] Components copied correctly

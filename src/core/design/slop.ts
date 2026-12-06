@@ -45,7 +45,7 @@ type Detector = (context: FileContext) => number[];
 const IMPECCABLE = (id: string): Source => ({ name: 'pbakaus/impeccable 63469aa', ref: `crates/live/assets/antipatterns.json id "${id}" (idea; check written here)`, license: 'Apache-2.0 (no text or code copied)' });
 const WCAG = (criterion: string): Source => ({ name: 'WCAG 2.2', ref: `Success Criterion ${criterion}`, license: 'W3C (cited, not copied)' });
 const UUPM_UX = (row: number): Source => ({ name: 'ui-ux-pro-max-skill b37ebc7', ref: `src/ui-ux-pro-max/data/ux-guidelines.csv row ${row}`, license: 'MIT' });
-const OWN: Source = { name: 'ai-agent-setup', ref: 'src/core/design/slop.ts', license: 'MIT' };
+const OWN: Source = { name: 'syntra', ref: 'src/core/design/slop.ts', license: 'MIT' };
 
 const MARKUP_FILE = /\.(html|tsx|jsx|vue|svelte|astro)$/i;
 /** Tests, stories, fixtures and minified files hold samples, not the product. */

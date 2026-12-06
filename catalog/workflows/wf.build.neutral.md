@@ -11,7 +11,7 @@ Implement tasks one at a time, test first. Each increment leaves the system in a
 - A plan exists (`tasks/todo.md`)
 - The acceptance criteria of the task are clear
 - You know the project's own build, test and lint commands: read its build files, CI configuration and
-  README, or run `npx create-ai-agent-setup gates list`. Never assume another stack's commands.
+  README, or run `npx create-syntra gates list`. Never assume another stack's commands.
 
 ## Workflow, for each task
 
@@ -24,7 +24,7 @@ Implement tasks one at a time, test first. Each increment leaves the system in a
 5. **Verify.**
 
    ```bash
-   npx create-ai-agent-setup gates run --gate gate.build --gate gate.unit-tests --gate gate.lint
+   npx create-syntra gates run --gate gate.build --gate gate.unit-tests --gate gate.lint
    ```
 
    NOT_VERIFIED is not a pass: run the project's own command and report its result.

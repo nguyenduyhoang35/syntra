@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:kpi-report",
+  "$id": "urn:syntra:contracts:v1:kpi-report",
   "title": "KPI report",
   "description": "Every KPI of docs/v2/09 §6 for one project, from local artifacts (V2.2, W2.2-07). A KPI without a figure is NOT_VERIFIED with the reason, and nothing else is reported under its name. Hypotheses compare arm C with arm B and are NOT_VERIFIED until the benchmark runs.",
   "type": "object",
@@ -8,14 +8,14 @@
   "additionalProperties": false,
   "properties": {
     "schemaVersion": { "const": "kpi-report/v1" },
-    "generatedAt": { "$ref": "urn:ai-agent-setup:contracts:v1:gate-record#/$defs/timestamp" },
+    "generatedAt": { "$ref": "urn:syntra:contracts:v1:gate-record#/$defs/timestamp" },
     "project": {
       "type": "object",
       "required": ["name", "commit", "dirty"],
       "additionalProperties": false,
       "properties": { "name": { "type": "string", "minLength": 1 }, "commit": { "type": ["string", "null"] }, "dirty": { "type": "boolean" } }
     },
-    "since": { "oneOf": [{ "$ref": "urn:ai-agent-setup:contracts:v1:gate-record#/$defs/timestamp" }, { "type": "null" }] },
+    "since": { "oneOf": [{ "$ref": "urn:syntra:contracts:v1:gate-record#/$defs/timestamp" }, { "type": "null" }] },
     "kpis": { "type": "array", "items": { "$ref": "#/$defs/kpi" } }
   },
   "$defs": {

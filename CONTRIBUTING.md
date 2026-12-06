@@ -1,86 +1,87 @@
-# Contributing
+# Contributing to Syntra
 
-Thanks for your interest in contributing to this project!
+Thanks for helping. Syntra turns one versioned catalog into native configuration for Claude Code and
+Codex, so most contributions are either catalog content (rules, skills, agents, workflows) or code in
+`src/` (adapters, installer, gates, CLI).
 
-## Getting Started
+The npm package and CLI are `create-syntra`; installs write `.syntra/`.
 
-1. Fork the repository
-2. Clone your fork:
-   ```bash
-   git clone https://github.com/YOUR_USERNAME/ai-agent-setup.git
-   cd ai-agent-setup
-   ```
-3. Copy `.claude/` to your project to test changes
+## Set up
 
-## Development Workflow
+Node.js 20 or later.
 
-Follow the project's workflow:
-
-```
-/spec → /plan → /build → /test → /review → /deploy
+```bash
+git clone https://github.com/<your-account>/syntra.git   # your fork
+cd syntra
+npm ci
+npm run build
 ```
 
-## Making Changes
+Try your change on a scratch project:
 
-### For Rules (`.claude/rules/`)
+```bash
+node bin/cli.js diff ../scratch-project
+node bin/cli.js setup ../scratch-project --yes
+node bin/cli.js rollback ../scratch-project
+```
 
-1. Create a feature branch: `git checkout -b feature/update-rule-name`
-2. Make your changes
-3. Update `CHANGELOG.md` under `## [Unreleased]`
-4. Test the rule in a real project
-5. Submit a PR
+## Where things live
 
-### For Examples (`examples/`)
+| Path | What it holds |
+|---|---|
+| `catalog/` | Rules, skills, agents, workflows, policies, profiles and tools: YAML entries with Markdown bodies, checked against `catalog/schemas/` |
+| `src/` | The CLI, the registry, the host adapters, the installer, the quality and regression gates |
+| `foundations/` | Engineering standards, reusable implementations with their evidence, and template pages |
+| `templates/` | The project templates used by `create` |
+| `tests/` | Unit, contract, golden, installer, security and end-to-end tests |
+| `docs/guides/` | User guides; `docs/v2/` holds the design documents and decisions |
 
-1. Ensure code follows all rules in `.claude/rules/`
-2. Add tests if applicable
-3. Update `examples/README.md` if adding new files
+## Make a change
 
-### For Agents/Commands/Skills
+1. Branch from `main`: `feature/<short-name>` or `fix/<short-name>`.
+2. Write a failing test first, then the change.
+3. Catalog content: run `npm run catalog:validate`. It also prints the always-loaded context per
+   profile; keep it within budget.
+4. The golden snapshots in `tests/golden/` show exactly what each host receives. If your change alters
+   them on purpose, review the diff and update them with `npx vitest run tests/golden -u`. Do not
+   update a snapshot just to make a test pass.
+5. If the catalog counts change, run `npm run docs:summary` to refresh the table in both READMEs.
+6. Add a line to `CHANGELOG.md` under `## [Unreleased]` for anything a user would notice.
 
-1. Follow existing file structure and naming
-2. Document when to use the agent/command/skill
-3. Add examples in the file
+Before you open a pull request:
 
-## Code Style
+```bash
+npm run typecheck
+npm run lint              # zero warnings
+npm test
+npm run test:coverage     # fails below 80% on any metric
+```
 
-All code must follow:
-- `.claude/rules/code-style.md` - Formatting
-- `.claude/rules/clean-code.md` - Best practices
-- `.claude/rules/naming-conventions.md` - Naming
+CI runs the same tests on Linux and Windows with Node 20, 22 and 24, and on macOS with Node 20 and
+24. A separate workflow creates and builds the templates when their files change.
 
-## Commit Messages
+## Commits and pull requests
 
 Use [Conventional Commits](https://www.conventionalcommits.org/):
 
 ```
-feat(rules): add new caching rule
-fix(examples): correct import path in user-service
-docs(readme): add examples section
-chore: update dependencies
+feat(catalog): add a Rust error-handling rule
+fix(installer): keep CRLF files byte for byte on rollback
+docs(guides): explain pack approval
 ```
 
-## Pull Request Process
+`main` accepts changes only through pull requests. Fill in the pull request template, link the issue it
+closes, and say how you tested it.
 
-1. Ensure all rules are followed
-2. Update documentation if needed
-3. Update `CHANGELOG.md`
-4. Fill out the PR template completely
-5. Wait for review (minimum 1 approval required)
+## Security
 
-## Tier System
+Do not post the details of a vulnerability in a public issue. Open an issue asking the maintainer for a
+private contact, without the details.
 
-When updating rules, consider the impact on different tiers:
-- **Starter** - Relaxed requirements
-- **Standard** - Default, production-ready
-- **Strict** - Enterprise/regulated industries
+## Questions
 
-See `.claude/rules/TIERS.md` for details.
-
-## Questions?
-
-Open an issue with the `question` label or email hoang.nguyen@angelhack.com.
+Open an issue with the `question` label.
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under the MIT License.
+By contributing, you agree that your contributions are licensed under the [MIT License](LICENSE).

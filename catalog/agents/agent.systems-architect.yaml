@@ -1,9 +1,9 @@
-apiVersion: catalog.ai-agent-setup/v1
+apiVersion: catalog.syntra/v1
 kind: Agent
 id: agent.systems-architect
 name: Systems Architect
-description: V1 compatibility alias of agent.architect. Principal systems architect who designs
-  scalable, reliable system architectures.
+description: Principal systems architect who designs
+  scalable, reliable system architectures
 version: 1.6.1
 category: agent
 status: experimental
@@ -28,6 +28,5 @@ tools:
   deny: []
 modelHint: deep
 body: agent.systems-architect.md
-aliasOf: agent.architect
 neutral:
   body: agent.systems-architect.neutral.md

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { approveRun } from '../../src/app/runs';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /** `gates` (V2.2) and `run` (ADR-009, W2.1-09/10) through bin/cli.js. */
 const CLI = join(REPO_ROOT, 'bin', 'cli.js');
@@ -20,7 +20,7 @@ function installedProject(): string {
 }
 
 const gatesConfig = (root: string, gates: Record<string, string>, required: string[] = []) =>
-  writeFileSync(join(root, '.ai-agent-setup', 'gates.json'), JSON.stringify({ gates: Object.fromEntries(Object.entries(gates).map(([id, command]) => [id, { command }])), required }));
+  writeFileSync(join(root, '.syntra', 'gates.json'), JSON.stringify({ gates: Object.fromEntries(Object.entries(gates).map(([id, command]) => [id, { command }])), required }));
 
 describe('gates CLI', () => {
   it('should exit 0 on PASS, 1 on FAIL and 2 on NOT_VERIFIED', () => {
@@ -52,7 +52,7 @@ describe('run CLI', () => {
     const root = installedProject();
     const planOut = cli(root, ['plan', 'Implement the orders API endpoint', '--json']);
     const planId = (JSON.parse(planOut.stdout) as { id: string }).id;
-    expect(existsSync(join(root, '.ai-agent-setup', 'runs', planId, 'plan.json'))).toBe(true);
+    expect(existsSync(join(root, '.syntra', 'runs', planId, 'plan.json'))).toBe(true);
 
     const created = cli(root, ['run', 'create', planId]);
     const runId = /Created (run-\S+)/.exec(created.stdout)![1]!;

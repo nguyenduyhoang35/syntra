@@ -4,7 +4,7 @@ import { createProjectFile, makeProjectDirectories } from '../shared/project-fs'
 import { safeProjectPath } from '../shared/project-path';
 
 /** Where default test-report commands write, inside the checkout that runs them (git-ignored). */
-export const REPORT_DIR = '.ai-agent-setup/reports';
+export const REPORT_DIR = '.syntra/reports';
 
 /** Files at `relative`, newest first; each `*` matches within one path segment. */
 export function matchFiles(root: string, relative: string): string[] {
@@ -38,7 +38,7 @@ export function prepareReportDir(root: string): void {
   safeProjectPath(root, ignore);
   makeProjectDirectories(root, REPORT_DIR);
   try {
-    createProjectFile(root, ignore, '# Test reports of ai-agent-setup gates: never committed.\n*\n');
+    createProjectFile(root, ignore, '# Test reports of Syntra gates: never committed.\n*\n');
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
   }

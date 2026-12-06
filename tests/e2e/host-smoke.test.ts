@@ -3,7 +3,7 @@ import { delimiter, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parseSmokeArgs, runHostSmoke } from '../../src/app/host-smoke';
 import { writeTree } from '../helpers/fs-tree';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * The real-host smoke command (`npm run smoke:host`), checked against the fake host only: this proves

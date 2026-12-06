@@ -2,11 +2,11 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SchemaValidator } from '../../src/registry';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 const schemas = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas'));
-const GATE_RESULT = 'urn:ai-agent-setup:contracts:v1:gate-result';
-const MANIFEST = 'urn:ai-agent-setup:contracts:v1:manifest';
+const GATE_RESULT = 'urn:syntra:contracts:v1:gate-result';
+const MANIFEST = 'urn:syntra:contracts:v1:manifest';
 
 const commandEvidence = {
   type: 'command',
@@ -73,7 +73,7 @@ describe('Install manifest contract (docs/v2/05 §11.3)', () => {
     },
     profile: 'profile.standard',
     files: [{ path: '.claude/skills/tdd/SKILL.md', sha256: sha, source: 'skill.tdd@1.2.0', class: 'managed' }],
-    sections: [{ path: 'CLAUDE.md', marker: 'ai-agent-setup:t0', sha256: sha }],
+    sections: [{ path: 'CLAUDE.md', marker: 'syntra:t0', sha256: sha }],
     transactions: [{ id: 'txn-20261124T070000Z', op: 'setup', backup: 'backups/txn-20261124T070000Z' }],
   };
 
@@ -93,7 +93,7 @@ describe('Install manifest contract (docs/v2/05 §11.3)', () => {
 });
 
 describe('RunResult contract (ADR-009, docs/v2/05 §12.4)', () => {
-  const RUN_RESULT = 'urn:ai-agent-setup:contracts:v1:run-result';
+  const RUN_RESULT = 'urn:syntra:contracts:v1:run-result';
   const dir = join(REPO_ROOT, 'tests', 'contract', 'fixtures', 'run-result');
   const fixtures = readdirSync(dir).filter((name) => name.endsWith('.json'));
   const load = (name: string): unknown => JSON.parse(readFileSync(join(dir, name), 'utf8'));

@@ -30,12 +30,12 @@ export const RUNTIME_GATE_IDS = ['gate.contract-compat', 'gate.runtime-journey']
 export const isRuntimeGate = (id: string): boolean => (RUNTIME_GATE_IDS as readonly string[]).includes(id);
 
 /** Journeys a person wrote; a sandboxed agent can read them but not change what it is checked against. */
-export const JOURNEYS_DIR = '.ai-agent-setup/journeys';
+export const JOURNEYS_DIR = '.syntra/journeys';
 /** How long a configured server may take to answer. */
 export const SERVER_READY_MS = 60_000;
 
 const PACKAGE_ROOT = join(__dirname, '..', '..');
-const JOURNEY_SCHEMA = 'urn:ai-agent-setup:contracts:v1:journey';
+const JOURNEY_SCHEMA = 'urn:syntra:contracts:v1:journey';
 const LISTED = 10;
 const SERVER_LOG_BYTES = 64 * 1024;
 const list = (items: string[]) => `${items.slice(0, LISTED).join('; ')}${items.length > LISTED ? `; … ${items.length - LISTED} more` : ''}`;
@@ -250,7 +250,7 @@ export class RuntimeGates {
     const evidence: GateEvidenceItem[] = [];
     const server = entry?.command ? await this.startServer(definition, entry.command, entry.url!, Math.min(SERVER_READY_MS, timeoutMs), evidence) : null;
     if (server && 'outcome' in server) return { ...server.outcome, command, evidence };
-    const profile = mkdtempSync(join(tmpdir(), 'ai-agent-setup-journey-'));
+    const profile = mkdtempSync(join(tmpdir(), 'syntra-journey-'));
     const results: JourneyResult[] = [];
     const errors: string[] = [];
     try {

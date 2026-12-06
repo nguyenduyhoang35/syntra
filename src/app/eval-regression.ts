@@ -14,7 +14,7 @@ import { evalItems, runRoutingEvaluation, runSensitivityEvaluation, type EvalFau
 const PACKAGE_ROOT = join(__dirname, '..', '..');
 
 export const EVAL_BASELINE_FILE = join('benchmarks', 'eval', 'baseline.json');
-const EVAL_BASELINE_SCHEMA = 'urn:ai-agent-setup:contracts:v1:eval-baseline';
+const EVAL_BASELINE_SCHEMA = 'urn:syntra:contracts:v1:eval-baseline';
 
 export interface EvalBaseline {
   schemaVersion: 'eval-baseline/v1';

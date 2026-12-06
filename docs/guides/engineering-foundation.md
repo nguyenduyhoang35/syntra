@@ -6,8 +6,8 @@ The design and the benchmark are in [docs/v2/20](../v2/20-engineering-foundation
 ## Find what fits a task
 
 ```bash
-npx ai-agent-setup foundation facts
-npx ai-agent-setup foundation select --task "add role-based access control to the orders API"
+npx create-syntra foundation facts
+npx create-syntra foundation select --task "add role-based access control to the orders API"
 ```
 
 - `facts` shows what the toolkit read from your manifests: languages, frameworks with versions, and
@@ -32,20 +32,20 @@ Other commands:
 ## Follow standards
 
 ```bash
-npx ai-agent-setup foundation adopt std.security std.testing
-npx ai-agent-setup foundation check
+npx create-syntra foundation adopt std.security std.testing
+npx create-syntra foundation check
 ```
 
-- `adopt` records the standards in `.ai-agent-setup/foundations.lock.json`.
+- `adopt` records the standards in `.syntra/foundations.lock.json`.
 - `check` runs their machine checks: layer boundaries, forbidden patterns and required files. Checks
   marked `manual` are listed for review.
 
 ## Reuse code
 
 ```bash
-npx ai-agent-setup foundation apply impl.backend.ts.rbac --dry-run
-npx ai-agent-setup foundation apply impl.backend.ts.rbac --to src/shared/rbac
-npx ai-agent-setup foundation status
+npx create-syntra foundation apply impl.backend.ts.rbac --dry-run
+npx create-syntra foundation apply impl.backend.ts.rbac --to src/shared/rbac
+npx create-syntra foundation status
 ```
 
 `apply`:
@@ -68,7 +68,7 @@ npx ai-agent-setup foundation status
 Add the gates to a profile, or run them directly:
 
 ```bash
-npx ai-agent-setup gates run --gate gate.foundation-standards --gate gate.foundation-provenance --gate gate.license-compliance
+npx create-syntra gates run --gate gate.foundation-standards --gate gate.foundation-provenance --gate gate.license-compliance
 ```
 
 | Gate | Checks |
@@ -86,10 +86,10 @@ A gate that cannot decide reports NOT_VERIFIED, with the reason. It never report
 ## Plan with roles
 
 ```bash
-npx ai-agent-setup team list
-npx ai-agent-setup team show backend-engineer
-npx ai-agent-setup team modes
-npx ai-agent-setup team plan --mode feature --task "add RBAC authorization to the orders REST API"
+npx create-syntra team list
+npx create-syntra team show backend-engineer
+npx create-syntra team modes
+npx create-syntra team plan --mode feature --task "add RBAC authorization to the orders REST API"
 ```
 
 A plan lists:
@@ -106,7 +106,7 @@ Roles are briefings for the catalog agents; no new agent is installed.
 ## Give an agent its foundation
 
 ```bash
-npx ai-agent-setup context pack --task "add RBAC to the orders API" --role backend-engineer
+npx create-syntra context pack --task "add RBAC to the orders API" --role backend-engineer
 ```
 
 The pack's `foundation` section holds what that role should reuse and follow. Without `--role`, it

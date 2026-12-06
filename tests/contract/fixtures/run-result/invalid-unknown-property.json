@@ -44,7 +44,7 @@
         }
       ],
       "evidence": [
-        ".ai-agent-setup/runs/run-20261124T100000Z-abcdef/gates/g1/gate.build.json"
+        ".syntra/runs/run-20261124T100000Z-abcdef/gates/g1/gate.build.json"
       ],
       "execution": {
         "evidenced": true,

@@ -140,16 +140,6 @@ const checkDefaultAgents: Check = ({ loaded, byId }) =>
       );
   });
 
-const checkAliases: Check = ({ loaded, byId }) =>
-  loaded.flatMap((item) => {
-    if (item.entry.kind !== 'Agent' || !item.entry.aliasOf) return [];
-    const target = byId.get(item.entry.aliasOf);
-    if (target?.kind === 'Agent' && target.aliasOf) {
-      return [error('E_ALIAS_CHAIN', item, `Alias target "${target.id}" is itself an alias of "${target.aliasOf}"`)];
-    }
-    return [];
-  });
-
 const checkStatusRules: Check = ({ loaded }) =>
   loaded.flatMap((item) => {
     const { entry } = item;
@@ -208,7 +198,6 @@ export const SEMANTIC_CHECKS: readonly Check[] = [
   checkDependencyCycles,
   checkDomainMembership,
   checkDefaultAgents,
-  checkAliases,
   checkStatusRules,
   checkContentFiles,
   checkDepthLevels,

@@ -1,10 +1,10 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
- * Module dependency rules from docs/v2/05 §4 and docs/v2/06 §4. The Core must stay
+ * Module dependency rules from docs/v2/05 §4 and docs/v2/06 §3. The Core must stay
  * provider-independent (ADR-003, NFR-03).
  */
 const SRC = join(REPO_ROOT, 'src');

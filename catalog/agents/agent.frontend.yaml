@@ -1,9 +1,9 @@
-apiVersion: catalog.ai-agent-setup/v1
+apiVersion: catalog.syntra/v1
 kind: Agent
 id: agent.frontend
 name: Frontend Developer
-description: V1 compatibility alias of agent.implementer. Expert frontend developer specializing in
-  Next.js, React, TypeScript, and modern UI development.
+description: Expert frontend developer specializing in
+  Next.js, React, TypeScript, and modern UI development
 version: 1.6.1
 category: agent
 status: experimental
@@ -32,8 +32,7 @@ tools:
     - vcs.push
 modelHint: balanced
 body: agent.frontend.md
-aliasOf: agent.implementer
 neutral:
   body: agent.frontend.neutral.md
-  description: V1 compatibility alias of agent.implementer. Expert frontend developer for accessible, fast user interfaces in this project's stack.
+  description: Expert frontend developer for accessible, fast user interfaces in this project's stack.
   purpose: Expert frontend developer for accessible, fast user interfaces in this project's stack

@@ -9,7 +9,7 @@ const DOMAIN_TERM_WEIGHT = 0.5;
 const MIN_DOMAIN_SCORE = 1.5;
 const MIN_CAPABILITY_SCORE = 1;
 
-/** Tunable scoring parameters; defaults were chosen by a sweep on the development set (docs/v2/08 §9). */
+/** Tunable scoring parameters; defaults were chosen by a sweep on the development set (docs/v2/08 §8). */
 export interface ClassifierOptions {
   /** Score added to a capability for each curated phrase match. */
   phraseWeight: number;

@@ -3,7 +3,7 @@ import { isRefusal, listProjectDirectory, readProjectFile } from '../shared/proj
 
 export const SPECS_DIR = 'specs';
 /** Copies of the locks `spec plan` wrote, where a sandboxed agent cannot write: they are the authority. */
-export const LOCK_COPIES_DIR = '.ai-agent-setup/spec-locks';
+export const LOCK_COPIES_DIR = '.syntra/spec-locks';
 
 export interface LockedSpec {
   id: string;
@@ -36,7 +36,7 @@ function parsed(root: string, path: string, id: string): { raw: string | null; l
 }
 
 /**
- * Every locked spec. The copy kept under .ai-agent-setup is the authority; a project lock that differs
+ * Every locked spec. The copy kept under .syntra is the authority; a project lock that differs
  * from it byte for byte, or is gone, is reported (the spec was changed after `spec plan`, for example
  * by an agent). Unreadable locks are named in `bad`, not skipped.
  */

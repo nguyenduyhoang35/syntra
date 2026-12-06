@@ -3,9 +3,9 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { catalogSummary, SUMMARY_BEGIN, SUMMARY_END } from '../../src/app/catalog-summary';
 import { validateCatalog } from '../../src/registry';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
-/** README numbers come from the catalog (TD-17); unmeasured performance claims stay out (F-28). */
+/** README numbers come from the catalog; unmeasured performance claims stay out. */
 const summary = catalogSummary(validateCatalog(join(REPO_ROOT, 'catalog')));
 
 describe.each(['README.md', 'README.vi.md'])('%s', (name) => {
@@ -19,9 +19,5 @@ describe.each(['README.md', 'README.vi.md'])('%s', (name) => {
 
   it.each(['57% fewer', '35% cheaper', '46% faster', '71% fewer', '30+ AI'])('should not repeat the unmeasured claim "%s"', (claim) => {
     expect(readme).not.toContain(claim);
-  });
-
-  it('should link to the V1 migration guide', () => {
-    expect(readme).toContain('docs/guides/migrating-from-v1.md');
   });
 });

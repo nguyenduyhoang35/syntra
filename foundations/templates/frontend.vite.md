@@ -2,7 +2,7 @@
 
 React 18 + Vite SPA starter with React Router, TanStack Query, Zustand and Tailwind for admin tools.
 
-Create it with `ai-agent-setup create --type frontend --framework vite`. The files come from `templates/frontend-vite` in the package.
+Create it with `npx create-syntra create --type frontend --framework vite`. The files come from `templates/frontend-vite` in the package.
 
 Status: experimental. The registry does not build or test templates, and the dependency ranges have not been checked against security advisories. Run `npm audit` after creating a project.
 

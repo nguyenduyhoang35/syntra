@@ -19,9 +19,6 @@ ghi cấu hình gốc của từng công cụ (`.claude/` cho Claude Code; `AGEN
 cho Codex) và quản lý nó như một phụ thuộc: mọi thay đổi đều xem trước được, cập nhật được và hoàn
 tác được.
 
-> **Tên gọi.** Syntra trước đây tên là AI Agent Setup. CLI và gói npm vẫn tên
-> `create-ai-agent-setup`, và bản cài vẫn ghi vào `.ai-agent-setup/`.
-
 ## Vì sao dùng Syntra
 
 - **Gốc cho cả hai công cụ.** Một catalog có phiên bản trở thành rule, skill, agent và slash command
@@ -43,7 +40,7 @@ tác được.
 
 ## Cài đặt
 
-Bản 2 mô tả ở đây chưa phát hành lên npm. Chạy từ mã nguồn (Node.js 20 trở lên):
+Syntra chưa phát hành lên npm. Chạy từ mã nguồn (Node.js 20 trở lên):
 
 ```bash
 git clone https://github.com/nguyenduyhoang35/syntra.git
@@ -61,8 +58,8 @@ node bin/cli.js setup ../my-project --adapter claude-code,codex --yes
 node bin/cli.js create my-api -t backend -f nestjs -y   # dự án mới từ template
 ```
 
-Gói npm `create-ai-agent-setup` hiện phát hành bản 1.x (bộ tạo dự án đời trước). Chạy
-`npx create-ai-agent-setup` sẽ ra bản 1.x, không có các lệnh dưới đây.
+Khi đã phát hành, chạy `npx create-syntra <lệnh>`. Đừng chạy `npx syntra`: tên đó trên npm
+là gói của người khác.
 
 Mở dự án bằng Claude Code hoặc Codex. Với Codex, hãy tin cậy (trust) dự án và duyệt hook bằng
 `/hooks`: Codex chỉ nạp cấu hình dự án trong dự án đã được tin cậy.
@@ -115,8 +112,8 @@ code) và các agent lập kế hoạch, triển khai, review và bảo mật.
 | An toàn | quyền `ask`/`deny` và policy hook trong `.claude/settings.json` | policy hook trong `.codex/hooks.json`; sandbox `workspace-write` với duyệt `on-request` |
 | MCP server | `.mcp.json`, chỉ những server bạn bật | `[mcp_servers]` trong `.codex/config.toml`, chỉ những server bạn bật |
 
-Mọi thứ được ghi đều nằm trong `.ai-agent-setup/manifest.json` (nên commit tệp này). Bản sao lưu và
-nhật ký giao dịch nằm cục bộ trong `.ai-agent-setup/`.
+Mọi thứ được ghi đều nằm trong `.syntra/manifest.json` (nên commit tệp này). Bản sao lưu và
+nhật ký giao dịch nằm cục bộ trong `.syntra/`.
 
 ## Catalog
 
@@ -128,7 +125,7 @@ năng lực, từ sản phẩm, thiết kế tới bảo mật, DevOps và dữ 
 |---|---|
 | Domains | 12 |
 | Capabilities | 123 |
-| Agents | 9 canonical + 10 V1 aliases |
+| Agents | 19 |
 | Skills | 25 |
 | Rules | 29 (6 always-scoped, 19 path-scoped, 4 capability-scoped) |
 | Workflows | 9 |
@@ -155,19 +152,14 @@ Những gì đã kiểm chứng, và những gì chưa:
   trợ Linux và Windows ([hướng dẫn](docs/guides/runtime-isolation.md)).
 - **Rào chắn không phải sandbox.** Policy hook chống sai sót, không chống được chương trình mà agent
   chạy dưới tài khoản của bạn ([mô hình đe doạ](docs/v2/11-runtime-threat-model.md)).
-- **Dự án V1** giữ nguyên các quyền allow sẵn có trong `.claude/settings.json` (kể cả quyền rộng như
+- **Dự án có sẵn** giữ nguyên các quyền allow trong `.claude/settings.json` (kể cả quyền rộng như
   `Bash(rm *)`); `setup` cảnh báo nhưng không xoá cấu hình của bạn.
 - `--db mysql` hoặc `sqlite` đổi provider của Prisma; schema của các template chưa được kiểm trên
   các cơ sở dữ liệu đó.
 
-## Nâng cấp từ 1.x
-
-Đọc [Chuyển từ V1](docs/guides/migrating-from-v1.md), rồi chạy `diff` trước `setup`.
-
 ## Tài liệu
 
 - [Tài liệu CLI](docs/guides/cli-reference.md)
-- [Chuyển từ V1](docs/guides/migrating-from-v1.md)
 - [Engineering foundation](docs/guides/engineering-foundation.md): chuẩn, bản cài đặt mẫu và template kèm bằng chứng
 - [Language pack và gate](docs/v2/16-language-packs.md)
 - [Regression gate](docs/v2/17-regression-gates.md)

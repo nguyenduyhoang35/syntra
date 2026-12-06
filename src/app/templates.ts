@@ -1,7 +1,7 @@
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 
-/** Ported from V1 bin/cli.js (copyTemplate, replacePlaceholders, mergeUIConfig) with F-06 fixed. */
+/** Copies a template, replaces its placeholders and merges UI overlays. */
 export const PROJECT_TYPES = ['backend', 'frontend', 'fullstack', 'mobile'] as const;
 export const FRAMEWORKS_BY_TYPE = {
   backend: ['express', 'nestjs'],
@@ -32,7 +32,7 @@ const TEXT_EXTENSIONS = new Set(['.md', '.json', '.js', '.ts', '.tsx', '.jsx', '
 /** The database `create --yes` picks: PostgreSQL where the template has one, none elsewhere. */
 export const defaultDatabase = (type: ProjectType): Database => (type === 'backend' || type === 'fullstack' ? 'postgresql' : 'none');
 
-/** Same mapping as V1 (bin/cli.js:419-428). */
+/** Template directory for each type and framework. */
 export function templateName(type: ProjectType, framework: Framework | null): string {
   if (type === 'frontend') return framework === 'nextjs' ? 'frontend-nextjs' : 'frontend-vite';
   if (type === 'mobile') return framework === 'expo' ? 'mobile-expo' : 'mobile-cli';
@@ -104,7 +104,7 @@ function patchTailwindConfig(projectDir: string, merge: NonNullable<UiConfig['ta
   writeFileSync(file, content);
 }
 
-/** Merges a UI library overlay into a frontend project (V1 mergeUIConfig). */
+/** Merges a UI library overlay into a frontend project. */
 export function mergeUiLibrary(templatesDir: string, ui: UiLibrary, projectDir: string, values: TemplateValues): void {
   const uiDir = join(templatesDir, 'ui-configs', ui);
   const config = JSON.parse(readFileSync(join(uiDir, 'config.json'), 'utf8')) as UiConfig;
@@ -137,7 +137,7 @@ const DATABASE_URLS: Record<Exclude<Database, 'postgresql' | 'none'>, (projectNa
 };
 
 /**
- * Applies `--db` to templates that use Prisma (fixes F-06: V1 ignored it). Returns warnings for
+ * Applies `--db` to templates that use Prisma. Returns warnings for
  * choices the template cannot honour.
  */
 export function applyDatabase(projectDir: string, db: Database, projectName: string): string[] {

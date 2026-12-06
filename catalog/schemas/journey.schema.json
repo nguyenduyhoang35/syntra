@@ -1,8 +1,8 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:journey",
+  "$id": "urn:syntra:contracts:v1:journey",
   "title": "User journey",
-  "description": "Steps gate.runtime-journey performs in a real headless browser (.ai-agent-setup/journeys/<id>.json). The journey fails when a step fails, or when the page logs a console error, throws, or a request fails, unless an allow pattern names it. Kept where a sandboxed agent cannot write, so the check it is held to is not its own.",
+  "description": "Steps gate.runtime-journey performs in a real headless browser (.syntra/journeys/<id>.json). The journey fails when a step fails, or when the page logs a console error, throws, or a request fails, unless an allow pattern names it. Kept where a sandboxed agent cannot write, so the check it is held to is not its own.",
   "type": "object",
   "required": ["schemaVersion", "id", "title", "steps"],
   "additionalProperties": false,

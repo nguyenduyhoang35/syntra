@@ -3,7 +3,7 @@ import { join, relative } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const ROOT = join(__dirname, '..', '..');
-const SKIPPED_DIRS = new Set(['.git', 'node_modules', 'dist', 'coverage', '.ai-agent-setup']);
+const SKIPPED_DIRS = new Set(['.git', 'node_modules', 'dist', 'coverage', '.syntra']);
 const BINARY = /\.(png|jpe?g|gif|ico|webp|woff2?|ttf|otf|pdf|zip|tgz|gz|tar)$/i;
 const MAX_FILE_BYTES = 2 * 1024 * 1024;
 /** Code pushed past the right edge of the editor by a long run of spaces: how the template payload hid. */

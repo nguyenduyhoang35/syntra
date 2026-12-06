@@ -70,11 +70,11 @@ describe('buildIsolationPolicy', () => {
 
     expect(policy.environment).toMatchObject({ HOME: home, ANTHROPIC_API_KEY: 'fake', FAKE_EXTRA: 'x' });
     expect(policy.environment).not.toHaveProperty('GITHUB_TOKEN');
-    expect(policy.environment).not.toHaveProperty('AI_AGENT_SETUP_KEY_DIR');
-    expect(policy.protected).toEqual(expect.arrayContaining([expect.stringContaining('ai-agent-setup-keys-') as unknown, expect.stringMatching(/\.ssh$/) as unknown, expect.stringMatching(/\.aws$/) as unknown]));
-    expect(policy.workspaceReadOnly[0]).toMatch(/\.ai-agent-setup$/);
+    expect(policy.environment).not.toHaveProperty('SYNTRA_KEY_DIR');
+    expect(policy.protected).toEqual(expect.arrayContaining([expect.stringContaining('syntra-keys-') as unknown, expect.stringMatching(/\.ssh$/) as unknown, expect.stringMatching(/\.aws$/) as unknown]));
+    expect(policy.workspaceReadOnly[0]).toMatch(/\.syntra$/);
     expect(policy.writable.some((path) => path.endsWith('.claude'))).toBe(true);
-    expect(keyDirectory()).toBe(process.env.AI_AGENT_SETUP_KEY_DIR);
+    expect(keyDirectory()).toBe(process.env.SYNTRA_KEY_DIR);
   });
 
   it('should let a host installed with npm read and run its own install, not only its launcher', () => {

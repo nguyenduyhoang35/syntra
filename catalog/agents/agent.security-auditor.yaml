@@ -1,4 +1,4 @@
-apiVersion: catalog.ai-agent-setup/v1
+apiVersion: catalog.syntra/v1
 kind: Agent
 id: agent.security-auditor
 name: Security auditor
@@ -40,6 +40,5 @@ tools:
     - vcs.push
 modelHint: deep
 body: agent.security-auditor.md
-aliasOf: null
 neutral:
   body: agent.security-auditor.neutral.md

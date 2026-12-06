@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: MIT
-# From ai-agent-setup foundation impl.backend.py.problem-details 1.0.0
+# From Syntra foundation impl.backend.py.problem-details 1.0.0
 """A framework-neutral handler; in FastAPI register to_problem in an exception handler instead."""
 from typing import Any, Dict, Tuple
 

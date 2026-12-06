@@ -32,7 +32,7 @@ import {
 import { agentFiles } from '../../src/adapters/common/spec-agent-files';
 import { contractProblem } from '../../src/quality';
 import { SchemaValidator } from '../../src/registry/schema-validator';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 const CONTEXT: LockContext = {
   gates: new Set(['gate.unit-tests', 'gate.build', 'gate.no-regression', 'gate.design-system', 'gate.design-render']),
@@ -422,7 +422,7 @@ describe('Spec intelligence: context packages and checkpoints', () => {
     const tight = buildContextPackage(lockOf(), 'T-001', { constitution: null, constitutionSha256: null, files, memory, related, budgetBytes: 900 });
     expect(tight.dropped.map((item) => item.kind)).toEqual(expect.arrayContaining(['related', 'memory']));
     const validator = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas'));
-    for (const context of [full, tight]) expect(validator.validate('urn:ai-agent-setup:contracts:v1:spec-context', context)).toEqual({ valid: true, errors: [] });
+    for (const context of [full, tight]) expect(validator.validate('urn:syntra:contracts:v1:spec-context', context)).toEqual({ valid: true, errors: [] });
   });
 
   it('should resume at the next ready task and hold back tasks behind a blocked one', () => {

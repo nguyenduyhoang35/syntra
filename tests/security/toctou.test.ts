@@ -120,7 +120,7 @@ posixOnly('a file swapped for a link out of the project after the check', () => 
     const journal: Journal = { id: ID, op: 'setup', status: 'pending', startedAt: now().toISOString(), created: [], modified: [], createdDirs: [] };
     saveJournal(root, journal);
     const before = snapshotTree(outside);
-    const file = join(root, '.ai-agent-setup', 'transactions', `${ID}.json`);
+    const file = join(root, '.syntra', 'transactions', `${ID}.json`);
 
     hook.armed = {
       names: ID,
@@ -138,12 +138,12 @@ posixOnly('a file swapped for a link out of the project after the check', () => 
   it('should not write the backup through a link planted at its predictable name', () => {
     const { root, outside } = sandbox({ 'a.md': 'user text\n' });
     const before = snapshotTree(outside);
-    const target = join(root, '.ai-agent-setup', 'backups', ID, 'a.md');
+    const target = join(root, '.syntra', 'backups', ID, 'a.md');
 
     hook.armed = {
       names: ID,
       run: () => {
-        mkdirSync(join(root, '.ai-agent-setup', 'backups', ID), { recursive: true });
+        mkdirSync(join(root, '.syntra', 'backups', ID), { recursive: true });
         symlinkSync(join(outside, 'keep.txt'), target);
       },
     };
@@ -242,7 +242,7 @@ describe('installer errors after the change', () => {
       op: 'setup',
       now,
     });
-    unlinkSync(join(root, '.ai-agent-setup', 'backups', transactionId, 'docs', 'a.md'));
+    unlinkSync(join(root, '.syntra', 'backups', transactionId, 'docs', 'a.md'));
 
     expect(() => restoreJournal(root, readJournal(root, `${transactionId}.json`), true)).toThrow(/backup .* is missing/);
     expect(readFileSync(join(root, 'docs', 'a.md'), 'utf8')).toBe('managed\n');
@@ -268,7 +268,7 @@ posixOnly('run and gate records written while a directory is swapped for a link 
     const { runId } = createRun(root, PLAN_ID);
     const before = snapshotTree(outside);
 
-    hook.armed = { names: 'events.jsonl', run: swapFor(join(root, '.ai-agent-setup', 'runs', runId), outside) };
+    hook.armed = { names: 'events.jsonl', run: swapFor(join(root, '.syntra', 'runs', runId), outside) };
     attempt(() => approveRun(root, runId, 'user'));
 
     expect(hook.armed).toBeNull();
@@ -281,7 +281,7 @@ posixOnly('run and gate records written while a directory is swapped for a link 
     await runQualityGates({ root, gates: ['gate.build'], profileId: 'profile.starter' });
     const before = snapshotTree(outside);
 
-    hook.armed = { names: 'history.jsonl', run: swapFor(join(root, '.ai-agent-setup', 'gates'), outside) };
+    hook.armed = { names: 'history.jsonl', run: swapFor(join(root, '.syntra', 'gates'), outside) };
     await runQualityGates({ root, gates: ['gate.build'], profileId: 'profile.starter' }).catch((error: unknown) => error);
 
     expect(hook.armed).toBeNull();
@@ -291,8 +291,8 @@ posixOnly('run and gate records written while a directory is swapped for a link 
 
 posixOnly('gate files swapped for a link out of the project after the check', () => {
   it('should not create the report .gitignore outside', () => {
-    const { root, outside } = sandbox({ '.ai-agent-setup/reports/old.xml': '<x/>\n' });
-    const reports = join(root, '.ai-agent-setup', 'reports');
+    const { root, outside } = sandbox({ '.syntra/reports/old.xml': '<x/>\n' });
+    const reports = join(root, '.syntra', 'reports');
     const before = snapshotTree(outside);
 
     hook.armed = {

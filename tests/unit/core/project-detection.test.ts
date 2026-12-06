@@ -2,11 +2,11 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { detectProject } from '../../../src/core/project-detection';
 import { writeTree } from '../../helpers/fs-tree';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const template = (name: string) => detectProject(join(REPO_ROOT, 'templates', name));
 
-describe('detectProject — V1 template stacks', () => {
+describe('detectProject — template stacks', () => {
   it('should detect Express + Prisma + Vitest in the backend template', () => {
     const profile = template('backend');
 

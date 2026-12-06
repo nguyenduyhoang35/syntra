@@ -128,7 +128,7 @@ describe('decision memory', () => {
     const proposedOnly = proposeMemory(root, { kind: 'decision', title: 'Queue retries', statement: 'Retry the queue three times', scope: ['src/**'], evidence: [] }).id;
     // Approved, but neither signed on this machine nor committed: memory does not trust it.
     const unsigned = decided('Queue naming', 'Queues are named app.entity.action');
-    const path = join(root, '.ai-agent-setup/memory', `${unsigned}.json`);
+    const path = join(root, '.syntra/memory', `${unsigned}.json`);
     const record = JSON.parse(readFileSync(path, 'utf8')) as MemoryRecord;
     writeFileSync(path, JSON.stringify({ ...record, versions: record.versions.map((version) => ({ ...version, signature: null })) }));
     const ids = buildContextPack(root, { task: 'change the queue naming', files: ['src/a.ts'], budgetBytes: 65536 }).items.map((item) => item.id.split('@')[0]);

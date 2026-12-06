@@ -56,9 +56,9 @@ describe('doctor — managed sections and JSON merges', () => {
 
 describe('manifest versions', () => {
   it('should refuse a manifest written by an unknown schema version', () => {
-    const root = writeTree({ '.ai-agent-setup/manifest.json': JSON.stringify({ schema: 'manifest/v9', files: [], sections: [] }) });
+    const root = writeTree({ '.syntra/manifest.json': JSON.stringify({ schema: 'manifest/v9', files: [], sections: [] }) });
 
-    expect(() => readManifest(root)).toThrow('Unsupported manifest schema in .ai-agent-setup/manifest.json: manifest/v9');
+    expect(() => readManifest(root)).toThrow('Unsupported manifest schema in .syntra/manifest.json: manifest/v9');
     expect(() => planInstall({ root, operations: [write('a.md', 'A')], meta: META })).toThrow(/Unsupported manifest schema/);
   });
 });
@@ -77,7 +77,7 @@ describe('backup-overwrite on a shared file', () => {
     expect(after).toContain('# Mine');
     expect(after).toContain('v2');
     expect(after).not.toContain('hand edit');
-    expect(readFileSync(join(root, '.ai-agent-setup', 'backups', result.transactionId, 'AGENTS.md'), 'utf8')).toContain('hand edit');
+    expect(readFileSync(join(root, '.syntra', 'backups', result.transactionId, 'AGENTS.md'), 'utf8')).toContain('hand edit');
   });
 });
 
@@ -85,7 +85,7 @@ describe('doctor — transactions', () => {
   it('should report a journal it cannot trust instead of crashing, and a pending one', () => {
     const root = writeTree({});
     const { result } = install(root, [write('docs/a.md', 'A')]);
-    const dir = join(root, '.ai-agent-setup', 'transactions');
+    const dir = join(root, '.syntra', 'transactions');
     writeFileSync(join(dir, 'txn-20200101T000000Z.json'), '{ broken');
     const pending = { ...(JSON.parse(readFileSync(join(dir, `${result.transactionId}.json`), 'utf8')) as object), status: 'pending' };
     writeFileSync(join(dir, `${result.transactionId}.json`), JSON.stringify(pending));
@@ -99,7 +99,7 @@ describe('doctor — transactions', () => {
   it('should not let an unreadable older journal block the rollback of the latest one', () => {
     const root = writeTree({});
     install(root, [write('docs/a.md', 'A')]);
-    writeFileSync(join(root, '.ai-agent-setup', 'transactions', 'txn-20200101T000000Z.json'), '{ broken');
+    writeFileSync(join(root, '.syntra', 'transactions', 'txn-20200101T000000Z.json'), '{ broken');
 
     expect(rollback(root).removed).toContain('docs/a.md');
     expect(() => rollback(root)).toThrow(/txn-20200101T000000Z\.json is not a valid transaction/);

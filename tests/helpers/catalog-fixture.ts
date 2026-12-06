@@ -2,7 +2,7 @@ import { copyFileSync, cpSync, mkdirSync, mkdtempSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { stringify } from 'yaml';
-import { REPO_ROOT } from './v1-cli';
+import { REPO_ROOT } from './repo-root';
 
 type Entry = Record<string, unknown> & { kind: string; id: string };
 
@@ -19,7 +19,7 @@ const KIND_DIRS: Record<string, string> = {
 
 function envelope(kind: string, id: string, category: string): Entry {
   return {
-    apiVersion: 'catalog.ai-agent-setup/v1',
+    apiVersion: 'catalog.syntra/v1',
     kind,
     id,
     name: id,
@@ -70,7 +70,6 @@ export const fixtures = {
       tools: { allow: ['fs.read'], deny: [] },
       modelHint: 'balanced',
       body: null,
-      aliasOf: null,
       ...overrides,
     };
   },

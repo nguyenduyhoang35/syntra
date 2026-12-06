@@ -27,7 +27,7 @@ run them by hand, or make them required for a project:
 { "required": ["gate.no-regression"] }
 ```
 
-in `.ai-agent-setup/gates.json`.
+in `.syntra/gates.json`.
 
 ## 2. How they work
 
@@ -39,7 +39,7 @@ in `.ai-agent-setup/gates.json`.
 3. **Base run.** The base is checked out in a temporary git worktree outside the project; the
    project's `node_modules`, `.venv`, `venv` and `vendor` folders are linked in, so it runs with the
    same installed packages. The worktree is removed afterwards. The result is cached under
-   `.ai-agent-setup/gates/baselines/` per base commit and command, so repeated runs during a fix do
+   `.syntra/gates/baselines/` per base commit and command, so repeated runs during a fix do
    not rerun the base.
 4. **Regression proof.** The base checkout receives the current version of every changed test file
    (by the usual conventions: `test/`, `tests/`, `__tests__/`, `spec/`, `*.test.*`, `*.spec.*`,
@@ -58,21 +58,21 @@ The gates need a per-test report. Defaults per stack:
 
 | Stack | Command | Report |
 |---|---|---|
-| Node (Vitest) | `npm run test -- --reporter=json --outputFile=.ai-agent-setup/reports/test-results.json` | Jest/Vitest JSON |
-| Node (Jest) | `npm run test -- --json --outputFile=.ai-agent-setup/reports/test-results.json` | Jest JSON |
-| Go | `go test -json ./... > .ai-agent-setup/reports/go-test.json` | go test JSON |
-| Rust | `cargo test --no-fail-fast > .ai-agent-setup/reports/cargo-test.txt` | libtest output |
-| Python | `pytest -q --junitxml=.ai-agent-setup/reports/junit.xml` | JUnit XML |
+| Node (Vitest) | `npm run test -- --reporter=json --outputFile=.syntra/reports/test-results.json` | Jest/Vitest JSON |
+| Node (Jest) | `npm run test -- --json --outputFile=.syntra/reports/test-results.json` | Jest JSON |
+| Go | `go test -json ./... > .syntra/reports/go-test.json` | go test JSON |
+| Rust | `cargo test --no-fail-fast > .syntra/reports/cargo-test.txt` | libtest output |
+| Python | `pytest -q --junitxml=.syntra/reports/junit.xml` | JUnit XML |
 | Maven | `mvn -q test -Dmaven.test.failure.ignore=true` | `target/surefire-reports/TEST-*.xml` |
 | Gradle | `./gradlew cleanTest test --continue` | `build/test-results/test/*.xml` |
-| .NET | `dotnet test --logger "trx;LogFileName=test.trx" --results-directory .ai-agent-setup/reports` | TRX |
-| RSpec | `bundle exec rspec --format progress --format json --out .ai-agent-setup/reports/rspec.json` | RSpec JSON |
-| PHPUnit / Pest | `vendor/bin/phpunit --log-junit .ai-agent-setup/reports/junit.xml` | JUnit XML |
-| SwiftPM | `swift test --parallel --xunit-output .ai-agent-setup/reports/junit.xml` | JUnit XML |
+| .NET | `dotnet test --logger "trx;LogFileName=test.trx" --results-directory .syntra/reports` | TRX |
+| RSpec | `bundle exec rspec --format progress --format json --out .syntra/reports/rspec.json` | RSpec JSON |
+| PHPUnit / Pest | `vendor/bin/phpunit --log-junit .syntra/reports/junit.xml` | JUnit XML |
+| SwiftPM | `swift test --parallel --xunit-output .syntra/reports/junit.xml` | JUnit XML |
 | Flutter / Dart | `flutter test --machine` / `dart test --reporter json`, redirected to a file | Dart JSON |
 | CMake | build, then `ctest --test-dir build --output-junit junit.xml` | JUnit XML |
 
-`.ai-agent-setup/reports/` is created with a `.gitignore`. Other runners (Mocha, `node --test`,
+`.syntra/reports/` is created with a `.gitignore`. Other runners (Mocha, `node --test`,
 Minitest, Gradle multi-project) need a command in `gates.json`; the NOT_VERIFIED reason gives the
 exact setting, for example:
 
@@ -80,8 +80,8 @@ exact setting, for example:
 {
   "gates": {
     "gate.no-regression": {
-      "command": "node --test --test-reporter=junit --test-reporter-destination=.ai-agent-setup/reports/junit.xml",
-      "artifact": ".ai-agent-setup/reports/junit.xml"
+      "command": "node --test --test-reporter=junit --test-reporter-destination=.syntra/reports/junit.xml",
+      "artifact": ".syntra/reports/junit.xml"
     }
   }
 }

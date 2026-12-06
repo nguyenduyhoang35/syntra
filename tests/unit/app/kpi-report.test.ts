@@ -38,7 +38,7 @@ describe('KPI report (W2.2-07)', () => {
 
   it('should count an invocation that fails a gate whose previous verified result passed', () => {
     const root = writeTree({});
-    mkdirSync(join(root, '.ai-agent-setup', 'gates'), { recursive: true });
+    mkdirSync(join(root, '.syntra', 'gates'), { recursive: true });
     const entry = (runId: string, gate: string, status: string, at: string) => ({ runId, gate, status, at, durationMs: 1, commit: null, reason: null });
     for (const line of [
       entry('run-20261120T100000Z-000001', 'gate.unit-tests', 'PASS', '2026-11-20T10:00:00Z'),
@@ -49,7 +49,7 @@ describe('KPI report (W2.2-07)', () => {
       entry('run-20261123T100000Z-000004', 'gate.build', 'FAIL', '2026-11-23T10:00:00Z'),
       entry('run-20261124T100000Z-000005', 'gate.lint', 'NOT_VERIFIED', '2026-11-24T10:00:00Z'),
     ]) {
-      appendFileSync(join(root, '.ai-agent-setup', 'gates', 'history.jsonl'), `${JSON.stringify(line)}\n`);
+      appendFileSync(join(root, '.syntra', 'gates', 'history.jsonl'), `${JSON.stringify(line)}\n`);
     }
     // Only invocation 2 breaks a passing gate; a gate that keeps failing, or starts failing, is not a regression.
     expect(byId(root)['regression-rate']).toMatchObject({ status: 'MEASURED', values: [{ scope: 'gate invocations', value: 0.25, unit: 'ratio', n: 4 }], notes: ['1 breaking invocation(s)'] });
@@ -64,7 +64,7 @@ describe('KPI report (W2.2-07)', () => {
     const changed = approveRun(root, createRun(root, PLAN_ID).runId, 'user');
     recordEvent(root, changed.runId, { type: 'RUN_STARTED', source: 'orchestrator' }, new Date('2026-11-24T10:00:00Z'));
     recordEvent(root, changed.runId, { type: 'RUN_COMPLETED', source: 'host' }, new Date('2026-11-24T10:00:01Z'));
-    const events = join(root, '.ai-agent-setup', 'runs', changed.runId, 'events.jsonl');
+    const events = join(root, '.syntra', 'runs', changed.runId, 'events.jsonl');
     writeFileSync(events, readFileSync(events, 'utf8').replace('10:00:01', '10:00:02'));
 
     const kpis = byId(root);

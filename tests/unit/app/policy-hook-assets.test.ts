@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { compiledDir, loadPolicyHookAssets } from '../../../src/app/policy-hook-assets';
 import { writeTree } from '../../helpers/fs-tree';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const RUNTIME = ['adapters/hook-runtime/policy-check', 'core/policy/index', 'core/policy/command-matcher', 'core/policy/policy-engine', 'shared/glob', 'shared/key-location'];
 

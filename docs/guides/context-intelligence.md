@@ -11,16 +11,16 @@ adds no planner, runtime, task engine, gate engine or second memory store. Conte
 preview and is not part of 2.1.2.
 
 ```bash
-npx create-ai-agent-setup context status                       # which context providers are available here
-npx create-ai-agent-setup context index --full                 # store the indexes; compare with a full rebuild
-npx create-ai-agent-setup context impact src/money.ts          # dependents, tests, symbols, decisions, risk
-npx create-ai-agent-setup context impact --since main          # the same for the files changed since main
-npx create-ai-agent-setup context pack --task "round prices half up" --files src/money.ts --budget 8192
-npx create-ai-agent-setup context run --intent fail -- npm test   # keep the output; print a summary
-npx create-ai-agent-setup context search "refund rounded"      # search the stored outputs
-npx create-ai-agent-setup context show o-20261205T101500-3fa2c1 --lines 400-420
-npx create-ai-agent-setup context note --blocker "waiting for finance to confirm the rounding rule"
-npx create-ai-agent-setup handoff write                        # includes the session since the last handoff
+npx create-syntra context status                       # which context providers are available here
+npx create-syntra context index --full                 # store the indexes; compare with a full rebuild
+npx create-syntra context impact src/money.ts          # dependents, tests, symbols, decisions, risk
+npx create-syntra context impact --since main          # the same for the files changed since main
+npx create-syntra context pack --task "round prices half up" --files src/money.ts --budget 8192
+npx create-syntra context run --intent fail -- npm test   # keep the output; print a summary
+npx create-syntra context search "refund rounded"      # search the stored outputs
+npx create-syntra context show o-20261205T101500-3fa2c1 --lines 400-420
+npx create-syntra context note --blocker "waiting for finance to confirm the rounding rule"
+npx create-syntra handoff write                        # includes the session since the last handoff
 ```
 
 `--json` gives the same data for other tools, and `--project <dir>` points at another directory.
@@ -86,7 +86,7 @@ The exit code is the command's own, so a failing test run still fails. A command
 is a shell command line, such as `context run -- "npm test 2>&1 | tail -50"`. Several arguments are one
 command with those arguments, quoted as given.
 
-Outputs are kept in `.ai-agent-setup/context/outputs/`, which git ignores, with mode 0600:
+Outputs are kept in `.syntra/context/outputs/`, which git ignores, with mode 0600:
 - Secrets in a known format are redacted before anything is written, in the output, the command and
   the journal.
 - At most 64 MB are kept. The oldest outputs are removed first, and the command says which.
@@ -101,7 +101,7 @@ like `rm -rf build`.
 ## Session journal and handoff
 
 `context run`, `context search`, `context pack` and `context note` each add one line to
-`.ai-agent-setup/context/journal.jsonl`. The journal is redacted and ignored by git. It keeps the newer
+`.syntra/context/journal.jsonl`. The journal is redacted and ignored by git. It keeps the newer
 half when it passes 1 MB.
 
 `context note "<text>"` records a note, and `--blocker` marks the note as a blocker. `context journal`
@@ -118,7 +118,7 @@ Project memory already keeps decisions with evidence and a person's approval
 ([project-memory.md](project-memory.md)). A decision can now also record:
 
 ```bash
-npx create-ai-agent-setup memory propose --kind decision --title "Queue" --statement "Use RabbitMQ" \
+npx create-syntra memory propose --kind decision --title "Queue" --statement "Use RabbitMQ" \
   --scope "src/jobs/**" --evidence commit:3f2a1b9 \
   --alternative "BullMQ: simpler, but Redis only" --alternative "Kafka" \
   --tradeoff "one more service to run" --supersedes DEC-004
@@ -138,7 +138,7 @@ Entries without these fields are stored and signed exactly as before.
 
 | Provider | Kind | What it is |
 |---|---|---|
-| `builtin` | code graph | The repository index (imports, extracted) and top-level declarations (heuristic), cached by file digest in `.ai-agent-setup/index/symbols.json` |
+| `builtin` | code graph | The repository index (imports, extracted) and top-level declarations (heuristic), cached by file digest in `.syntra/index/symbols.json` |
 | `graphify` | code graph, external | Reads `graphify-out/graph.json` when the user generated one with Graphify. The toolkit never runs, installs or bundles Graphify |
 | `builtin-runtime` | context runtime | `context run`, the stored outputs and the journal |
 | `context-mode` | context runtime, external | Never enabled. Reported as a conflict when a host loads it (see below) |
@@ -172,7 +172,7 @@ or the Claude Code plugin list), `context status` reports a conflict. Use one co
 |---|---|
 | `impact` lists a file under `notCovered` | The file is new, or not a language the index parses. Its dependents are unknown; check by hand |
 | A dependent is missing | It is reached through a dynamic import with a computed name, dependency injection, or a path alias the index does not read. `repo index` covers `tsconfig`/`jsconfig` paths and `go.mod` |
-| `context index --full` says the rebuild differs | Report it with the two indexes. Delete `.ai-agent-setup/index/` and index again |
+| `context index --full` says the rebuild differs | Report it with the two indexes. Delete `.syntra/index/` and index again |
 | `context show` says the file changed after it was stored | Something edited the stored output. Purge it (`context purge --id <id>`) and run the command again |
 | `context status` reports a `context-mode` conflict | Remove context-mode from the listed configuration, or stop using `context run` in that project |
 | `graphify` is not available | No `graphify-out/graph.json`, or it was refused (the reason is shown). Generate it with Graphify's code-only mode if you use Graphify |

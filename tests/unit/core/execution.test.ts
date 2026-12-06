@@ -19,14 +19,14 @@ import {
 import { TaskClassifier } from '../../../src/core/planning';
 import { routeTask } from '../../../src/core/routing';
 import { KnowledgeIndex, Registry, SchemaValidator, validateCatalog, type ProfileEntry } from '../../../src/registry';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const report = validateCatalog(join(REPO_ROOT, 'catalog'));
 const registry = new Registry(report.entries);
 const classifier = new TaskClassifier(registry);
 const AT = '2026-11-24T10:00:00.000Z';
 const schemas = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas'));
-const RUN_RESULT = 'urn:ai-agent-setup:contracts:v1:run-result';
+const RUN_RESULT = 'urn:syntra:contracts:v1:run-result';
 
 function routed(task: string, overrides: PlanOverrides = {}) {
   return routeTask({

@@ -77,7 +77,7 @@ function liveProbe(): Capability {
 function probe(): Capability {
   const bwrap = bwrapPath();
   if (process.platform !== 'linux' || !bwrap) return { status: 'UNSUPPORTED', reason: `bubblewrap is not installed (${CANDIDATES.join(' or ')})` };
-  const dir = mkdtempSync(join(tmpdir(), 'ai-agent-setup-probe-'));
+  const dir = mkdtempSync(join(tmpdir(), 'syntra-probe-'));
   try {
     const secret = join(dir, 'secret');
     writeFileSync(secret, 'probe');
@@ -128,7 +128,7 @@ export const bubblewrapProvider: IsolationProvider = {
     if (!bwrap) throw new Error('bubblewrap is not installed; nothing was started');
     // Runtime state must exist to be mounted read-only; otherwise the agent could create it.
     for (const path of policy.workspaceReadOnly) mkdirSync(path, { recursive: true });
-    const scratch = realPathLoose(mkdtempSync(join(tmpdir(), 'ai-agent-setup-sandbox-')));
+    const scratch = realPathLoose(mkdtempSync(join(tmpdir(), 'syntra-sandbox-')));
     const env = { ...policy.environment, TMPDIR: `${scratch}/`, [RUN_MARK_ENV]: randomBytes(16).toString('hex') };
     return {
       requested: policy.profile,

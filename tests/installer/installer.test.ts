@@ -136,7 +136,7 @@ describe('conflict strategies', () => {
     install(root, [write('a.md', 'A')]);
 
     expect(readFileSync(join(root, 'a.md'), 'utf8')).toBe('mine');
-    expect(readFileSync(join(root, 'a.md.ai-agent-setup.new'), 'utf8')).toBe('A');
+    expect(readFileSync(join(root, 'a.md.syntra.new'), 'utf8')).toBe('A');
   });
 
   it('should leave a conflicting file alone with skip', () => {
@@ -154,7 +154,7 @@ describe('conflict strategies', () => {
     const { result } = install(root, [write('a.md', 'A')], 'backup-overwrite');
 
     expect(readFileSync(join(root, 'a.md'), 'utf8')).toBe('A');
-    expect(readFileSync(join(root, '.ai-agent-setup', 'backups', result.transactionId, 'a.md'), 'utf8')).toBe('mine');
+    expect(readFileSync(join(root, '.syntra', 'backups', result.transactionId, 'a.md'), 'utf8')).toBe('mine');
   });
 
   it('should refuse to apply a plan when a file changed after planning', () => {
@@ -184,7 +184,7 @@ describe('apply, manifest and rollback', () => {
     expect(manifest.files).toEqual([expect.objectContaining({ path: 'a.md', class: 'managed', source: 'skill.x@1.0.0' })]);
     expect(manifest.sections).toEqual([expect.objectContaining({ path: 'AGENTS.md', marker: 't0' })]);
     expect(manifest.transactions.at(-1)).toMatchObject({ id: result.transactionId, op: 'setup' });
-    expect(readFileSync(join(root, '.ai-agent-setup', '.gitignore'), 'utf8')).toContain('backups/');
+    expect(readFileSync(join(root, '.syntra', '.gitignore'), 'utf8')).toContain('backups/');
   });
 
   it('should restore the exact previous state on rollback', () => {
@@ -235,8 +235,8 @@ describe('apply, manifest and rollback', () => {
     expect(() => applyPlan(plan, { op: 'setup', now })).toThrow(/rolled back/);
     chmodSync(join(root, 'locked'), 0o700);
     expect(hashTree(root)).toEqual(before);
-    const journals = readdirSync(join(root, '.ai-agent-setup', 'transactions'));
-    expect((JSON.parse(readFileSync(join(root, '.ai-agent-setup', 'transactions', journals[0]!), 'utf8')) as { status: string }).status).toBe('rolled-back');
+    const journals = readdirSync(join(root, '.syntra', 'transactions'));
+    expect((JSON.parse(readFileSync(join(root, '.syntra', 'transactions', journals[0]!), 'utf8')) as { status: string }).status).toBe('rolled-back');
   });
 });
 

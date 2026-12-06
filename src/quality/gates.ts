@@ -85,18 +85,18 @@ export const COVERAGE_ARTIFACTS: Partial<Record<Ecosystem, string>> = {
  * REPORT_DIR unless the tool has a fixed place. Node test scripts are handled in resolve.ts.
  */
 export const TEST_REPORT_DEFAULTS: Partial<Record<Ecosystem, { command: string; artifact: string }>> = {
-  go: { command: 'go test -json ./... > .ai-agent-setup/reports/go-test.json', artifact: '.ai-agent-setup/reports/go-test.json' },
-  rust: { command: 'cargo test --no-fail-fast > .ai-agent-setup/reports/cargo-test.txt', artifact: '.ai-agent-setup/reports/cargo-test.txt' },
-  python: { command: 'pytest -q --junitxml=.ai-agent-setup/reports/junit.xml', artifact: '.ai-agent-setup/reports/junit.xml' },
+  go: { command: 'go test -json ./... > .syntra/reports/go-test.json', artifact: '.syntra/reports/go-test.json' },
+  rust: { command: 'cargo test --no-fail-fast > .syntra/reports/cargo-test.txt', artifact: '.syntra/reports/cargo-test.txt' },
+  python: { command: 'pytest -q --junitxml=.syntra/reports/junit.xml', artifact: '.syntra/reports/junit.xml' },
   maven: { command: 'mvn -q test -Dmaven.test.failure.ignore=true', artifact: 'target/surefire-reports/TEST-*.xml' },
   gradle: { command: './gradlew cleanTest test --continue', artifact: 'build/test-results/test/*.xml' },
-  dotnet: { command: 'dotnet test --logger "trx;LogFileName=test.trx" --results-directory .ai-agent-setup/reports', artifact: '.ai-agent-setup/reports/test.trx' },
-  rspec: { command: 'bundle exec rspec --format progress --format json --out .ai-agent-setup/reports/rspec.json', artifact: '.ai-agent-setup/reports/rspec.json' },
-  phpunit: { command: 'vendor/bin/phpunit --log-junit .ai-agent-setup/reports/junit.xml', artifact: '.ai-agent-setup/reports/junit.xml' },
-  pest: { command: 'vendor/bin/pest --log-junit .ai-agent-setup/reports/junit.xml', artifact: '.ai-agent-setup/reports/junit.xml' },
-  swiftpm: { command: 'swift test --parallel --xunit-output .ai-agent-setup/reports/junit.xml', artifact: '.ai-agent-setup/reports/junit.xml' },
-  flutter: { command: 'flutter test --machine > .ai-agent-setup/reports/flutter-test.json', artifact: '.ai-agent-setup/reports/flutter-test.json' },
-  dart: { command: 'dart test --reporter json > .ai-agent-setup/reports/dart-test.json', artifact: '.ai-agent-setup/reports/dart-test.json' },
+  dotnet: { command: 'dotnet test --logger "trx;LogFileName=test.trx" --results-directory .syntra/reports', artifact: '.syntra/reports/test.trx' },
+  rspec: { command: 'bundle exec rspec --format progress --format json --out .syntra/reports/rspec.json', artifact: '.syntra/reports/rspec.json' },
+  phpunit: { command: 'vendor/bin/phpunit --log-junit .syntra/reports/junit.xml', artifact: '.syntra/reports/junit.xml' },
+  pest: { command: 'vendor/bin/pest --log-junit .syntra/reports/junit.xml', artifact: '.syntra/reports/junit.xml' },
+  swiftpm: { command: 'swift test --parallel --xunit-output .syntra/reports/junit.xml', artifact: '.syntra/reports/junit.xml' },
+  flutter: { command: 'flutter test --machine > .syntra/reports/flutter-test.json', artifact: '.syntra/reports/flutter-test.json' },
+  dart: { command: 'dart test --reporter json > .syntra/reports/dart-test.json', artifact: '.syntra/reports/dart-test.json' },
   ctest: { command: `${CMAKE_BUILD} && ctest --test-dir build --output-junit junit.xml`, artifact: 'build/junit.xml' },
 };
 

@@ -5,7 +5,7 @@ import { checkEvalRegressions, EVAL_BASELINE_FILE, recordEvalBaseline, renderEva
 import { evalItems, type EvalFaults } from '../../src/app/routing-eval-run';
 import type { LabelledTask } from '../../src/core/evaluation';
 import { writeTree } from '../helpers/fs-tree';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * W2.2-06 acceptance: regressions seeded into the classifier or the router are detected in the

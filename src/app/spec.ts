@@ -29,7 +29,7 @@ function readSpecText(root: string, id: string): string {
 
 const lockCopyPath = (id: string) => `${LOCK_COPIES_DIR}/${assertSpecId(id)}.json`;
 
-/** The lock `spec plan` wrote: the copy under .ai-agent-setup when there is one, else the project's. */
+/** The lock `spec plan` wrote: the copy under .syntra when there is one, else the project's. */
 export function readLock(root: string, id: string): SpecLock {
   const raw = readProjectFile(root, lockCopyPath(id)) ?? readProjectFile(root, lockPath(id));
   if (!raw) throw new Error(`No ${lockPath(id)}; lock the spec with: spec plan ${id}`);

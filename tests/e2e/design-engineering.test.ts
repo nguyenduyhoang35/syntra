@@ -6,7 +6,7 @@ import { approveBaseline, checkDesign, critiqueDesign, exportAgentInstructions, 
 import { BASELINE_DIR } from '../../src/quality';
 import { writeTree } from '../helpers/fs-tree';
 import { usableBrowser } from '../helpers/browser';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * Design engineering end to end: the anti-slop gate, stack themes, extraction, critique from gate

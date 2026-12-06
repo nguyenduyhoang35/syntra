@@ -74,7 +74,7 @@ export async function commandSpec(args: ParsedArgs, io: IO): Promise<number> {
         return 1;
       }
       io.write(`Locked specs/${outcome.lock.id}/spec.lock.json (${outcome.lock.requirements.length} requirement(s), ${outcome.lock.tasks.length} task(s)).\n`);
-      io.write(outcome.savedTo ? `Plan ${outcome.plan!.id} saved (${outcome.savedTo}); final steps verify the spec. Next: run create ${outcome.plan!.id}\n` : 'No plan saved: the project has no ai-agent-setup install (run setup first).\n');
+      io.write(outcome.savedTo ? `Plan ${outcome.plan!.id} saved (${outcome.savedTo}); final steps verify the spec. Next: run create ${outcome.plan!.id}\n` : 'No plan saved: the project has no Syntra install (run setup first).\n');
       return 0;
     }
     case 'tasks': {

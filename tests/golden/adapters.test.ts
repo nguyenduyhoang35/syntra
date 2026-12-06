@@ -11,11 +11,11 @@ import { loadPolicyHookAssets } from '../../src/app/policy-hook-assets';
 import { applyInMemory } from '../../src/installer/apply-in-memory';
 import { KnowledgeIndex, Registry, validateCatalog, type ProfileEntry } from '../../src/registry';
 import { sectionMarkers } from '../../src/shared/file-operations';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * Golden tests for W2.0-09/10 (docs/v2/09 §3.1): deterministic generation, host-format validity
- * (verified against host docs 2026-11-24), V1 parity and safety properties.
+ * (verified against host docs 2026-11-24) and safety properties.
  */
 const report = validateCatalog(join(REPO_ROOT, 'catalog'));
 const registry = new Registry(report.entries);
@@ -101,7 +101,7 @@ describe.each([
   });
 
   it('should install the self-contained policy hook with the catalog policies', () => {
-    const hookDir = id === 'claude-code' ? '.claude/hooks/ai-agent-setup' : '.codex/hooks/ai-agent-setup';
+    const hookDir = id === 'claude-code' ? '.claude/hooks/syntra' : '.codex/hooks/syntra';
 
     expect(files.has(`${hookDir}/policy-check.cjs`)).toBe(true);
     expect(files.has(`${hookDir}/policy/policy-engine.cjs`)).toBe(true);
@@ -182,7 +182,7 @@ describe.each([
 describe('Claude Code adapter specifics', () => {
   const { result, files } = generateTree(claudeCodeAdapter);
 
-  it('should keep every V1 agent and command name (V1 parity, docs/v2/07 §3)', () => {
+  it('should write every agent that has instructions, and every workflow command', () => {
     const agents = ['backend', 'code-reviewer', 'copywriter-seo', 'frontend', 'mobile', 'project-manager', 'qa', 'security-auditor', 'systems-architect', 'test-engineer', 'ui-ux-designer'];
     const commands = ['build', 'debug', 'deploy', 'fix-issue', 'plan', 'review', 'simplify', 'spec', 'test'];
 
@@ -220,7 +220,7 @@ describe('Claude Code adapter specifics', () => {
     expect(files.get('.claude/skills/react-frontend/SKILL.md')).toContain('(references/performance-checklist.md)');
   });
 
-  it('should warn that the deploy skill shadows the /deploy command, as in V1', () => {
+  it('should warn that the deploy skill shadows the /deploy command', () => {
     expect(result.diagnostics.map((diagnostic) => diagnostic.code)).toContain('W_COMMAND_SHADOWED');
   });
 
@@ -236,7 +236,7 @@ describe('Claude Code adapter specifics', () => {
     expect(settings.permissions.ask.some((rule) => rule.startsWith('Bash(rm'))).toBe(false);
     expect(settings.hooks.PreToolUse[0]).toEqual({
       matcher: 'Bash|Write|Edit|MultiEdit|Read|Grep|Glob',
-      hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/ai-agent-setup/policy-check.cjs" --host claude-code' }],
+      hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/syntra/policy-check.cjs" --host claude-code' }],
     });
   });
 

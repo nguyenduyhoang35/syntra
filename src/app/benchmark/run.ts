@@ -11,7 +11,7 @@ import { killTree } from '../../quality';
 import { SchemaValidator } from '../../registry';
 import { projectIdentity } from '../run-files';
 import { hostAvailable } from '../runs';
-import { ARMS, prepareArms, prepareWorkspace, V1_BASELINE_COMMIT, type Arm, type BenchmarkHost } from './arms';
+import { ARMS, prepareArms, prepareWorkspace, type Arm, type BenchmarkHost } from './arms';
 import { CHECK_ROOMS, EVALUATOR_VERSION, judge, snapshotTree, treeDigest } from './oracle';
 import { buildBenchmarkReport, renderBenchmarkReport, seededRandom, shuffle, type BenchmarkReport, type Controls, type Trial } from './report';
 import { benchmarkSecrets, subjectPrefix } from './subject';
@@ -24,7 +24,7 @@ import { loadSuite, type BenchmarkTask } from './tasks';
  * Nothing runs without the host CLI: a missing host stops the run before any trial.
  */
 const PACKAGE_ROOT = join(__dirname, '..', '..', '..');
-const BENCHMARK_REPORT_SCHEMA = 'urn:ai-agent-setup:contracts:v1:benchmark-report';
+const BENCHMARK_REPORT_SCHEMA = 'urn:syntra:contracts:v1:benchmark-report';
 const HOSTS: Record<BenchmarkHost, HostDelivery> = { 'claude-code': claudeCodeDelivery, codex: codexDelivery };
 
 export interface BenchmarkOptions {
@@ -157,7 +157,7 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
   if (!hostAvailable(delivery.executable)) throw new Error(`${delivery.executable} is not on PATH: the benchmark cannot run (NOT_VERIFIED); install and sign in to ${options.host} first`);
   const tasks = selectTasks(loadSuite(options.suiteDir), options.taskIds);
   const hostVersion = spawnSync(delivery.executable, ['--version'], { encoding: 'utf8' }).stdout?.trim() || 'unknown';
-  const armDirs = prepareArms(packageRoot, options.host);
+  const armDirs = prepareArms(options.host);
   mkdirSync(CHECK_ROOMS, { recursive: true });
   mkdirSync(options.outDir, { recursive: true });
   const secrets = hostSecretsPrefix(options.host, options.suiteDir, options.outDir);
@@ -184,7 +184,6 @@ export async function runBenchmark(options: BenchmarkOptions): Promise<Benchmark
     packageDirty: identity.dirty,
     toolkitVersion: (JSON.parse(readFileSync(join(packageRoot, 'package.json'), 'utf8')) as { version: string }).version,
     evaluatorVersion: EVALUATOR_VERSION,
-    v1Commit: V1_BASELINE_COMMIT,
     arms: [...arms],
     fixtures: Object.fromEntries(tasks.map((task) => [task.id, treeDigest(join(options.suiteDir, task.fixture))])),
     timeLimits: Object.fromEntries(tasks.map((task) => [task.id, task.timeLimit])),
@@ -210,15 +209,15 @@ if (require.main === module) {
   const host = (argument('host') ?? 'claude-code') as BenchmarkHost;
   const model = argument('model');
   const dryRun = process.argv.includes('--dry-run');
-  if ((!model && !dryRun) || !(host in HOSTS)) {
-    process.stderr.write('Usage: npm run bench -- --model <model id> [--host claude-code|codex] [--suite benchmarks/suite] [--tasks id,id] [--n 3] [--seed 1] [--arms A,B,C] [--out dir] [--keep] [--dry-run]\n');
+  const arms = (argument('arms')?.split(',') as Arm[] | undefined) ?? ARMS;
+  if ((!model && !dryRun) || !(host in HOSTS) || arms.some((arm) => !ARMS.includes(arm))) {
+    process.stderr.write('Usage: npm run bench -- --model <model id> [--host claude-code|codex] [--suite benchmarks/suite] [--tasks id,id] [--n 3] [--seed 1] [--arms A,C] [--out dir] [--keep] [--dry-run]\n');
     process.exit(2);
   }
   const suiteDir = argument('suite') ?? join(PACKAGE_ROOT, 'benchmarks', 'suite');
   const taskIds = argument('tasks')?.split(',');
   const n = Number(argument('n') ?? 3);
   const seed = Number(argument('seed') ?? 1);
-  const arms = (argument('arms')?.split(',') as Arm[] | undefined) ?? ARMS;
   if (dryRun) {
     try {
       process.stdout.write(`${describePlan(planTrials(selectTasks(loadSuite(suiteDir), taskIds), arms, n, seed))}\nNo host was started.\n`);

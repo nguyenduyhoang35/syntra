@@ -1,9 +1,9 @@
-apiVersion: catalog.ai-agent-setup/v1
+apiVersion: catalog.syntra/v1
 kind: Agent
 id: agent.qa
 name: QA Engineer
-description: V1 compatibility alias of agent.tester. Senior QA engineer who ensures quality through
-  testing strategy, automation, and validation.
+description: Senior QA engineer who ensures quality through
+  testing strategy, automation, and validation
 version: 1.6.1
 category: agent
 status: experimental
@@ -32,6 +32,5 @@ tools:
     - vcs.push
 modelHint: balanced
 body: agent.qa.md
-aliasOf: agent.tester
 neutral:
   body: agent.qa.neutral.md

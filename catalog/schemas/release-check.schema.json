@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:release-check",
+  "$id": "urn:syntra:contracts:v1:release-check",
   "title": "Release check report",
   "description": "Release readiness (V2.2, W2.2-08): automated gates measured as PASS, FAIL or NOT_VERIFIED, and the sign-off list read from docs/v2/13-release-checklist.md. READY only when every gate passed and every sign-off is ticked.",
   "type": "object",
@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "properties": {
     "schemaVersion": { "const": "release-check/v1" },
-    "generatedAt": { "$ref": "urn:ai-agent-setup:contracts:v1:gate-record#/$defs/timestamp" },
+    "generatedAt": { "$ref": "urn:syntra:contracts:v1:gate-record#/$defs/timestamp" },
     "package": {
       "type": "object",
       "required": ["name", "version"],

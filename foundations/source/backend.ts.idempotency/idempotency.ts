@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From ai-agent-setup foundation impl.backend.ts.idempotency 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
+// From Syntra foundation impl.backend.ts.idempotency 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
 import { createHash } from 'node:crypto';
 
 export type StoredState<R> = { state: 'in-progress'; fingerprint: string; expiresAt: number } | { state: 'done'; fingerprint: string; expiresAt: number; result: R };

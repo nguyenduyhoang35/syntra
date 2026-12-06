@@ -11,7 +11,7 @@ import { ADAPTER_IDS } from '../../src/registry/types';
 import { SchemaValidator } from '../../src/registry/schema-validator';
 import { writeTree } from '../helpers/fs-tree';
 import { PLAN_ID, projectWithPlan } from '../helpers/run-project';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 async function cli(cwd: string, argv: string[]) {
   let out = '';
@@ -52,7 +52,7 @@ describe('host capability matrix (P3)', () => {
   });
 
   it('should be a valid host-matrix document', () => {
-    const check = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas')).validate('urn:ai-agent-setup:contracts:v1:host-matrix', JSON.parse(JSON.stringify(hostMatrix())));
+    const check = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas')).validate('urn:syntra:contracts:v1:host-matrix', JSON.parse(JSON.stringify(hostMatrix())));
     expect(check).toEqual({ valid: true, errors: [] });
   });
 

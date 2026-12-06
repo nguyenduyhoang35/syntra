@@ -13,7 +13,7 @@ export function writeTree(files: Record<string, string>, prefix = 'tree-'): stri
   return root;
 }
 
-const IGNORED = ['.git', '.ai-agent-setup/backups', '.ai-agent-setup/transactions'];
+const IGNORED = ['.git', '.syntra/backups', '.syntra/transactions'];
 
 /** Path → sha256 of every file, ignoring git data and the installer's history directories. */
 export function hashTree(root: string): Record<string, string> {

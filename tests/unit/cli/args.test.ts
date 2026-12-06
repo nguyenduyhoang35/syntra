@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { parseArgs, UsageError } from '../../../src/cli/args';
 
 describe('parseArgs', () => {
-  it('should treat a leading non-command as the V1 project name', () => {
+  it('should treat a leading non-command as the project name', () => {
     const args = parseArgs(['my-app', '-t', 'backend', '-y']);
 
     expect(args.command).toBe('create');

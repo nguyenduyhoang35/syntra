@@ -6,7 +6,7 @@ import { cssValue, flattenTokens, type TokenTree } from './tokens';
  */
 export type StackOutput = 'tailwind' | 'shadcn' | 'antd' | 'theme-ts';
 
-const HEADER = 'Generated from design/tokens.json by create-ai-agent-setup design; edit the tokens, not this file.';
+const HEADER = 'Generated from design/tokens.json by create-syntra design; edit the tokens, not this file.';
 
 const leaves = (tree: TokenTree) => new Map(flattenTokens(tree).map((token) => [token.name, cssValue(token.type, token.value)]));
 

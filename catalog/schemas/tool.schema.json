@@ -1,12 +1,12 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:catalog:v1:tool",
+  "$id": "urn:syntra:catalog:v1:tool",
   "title": "Tool",
   "description": "An executable capability: local command, MCP server or host tool. See docs/v2/05 §6.3.",
   "required": ["type", "platforms", "network"],
   "properties": {
     "kind": { "const": "Tool" },
-    "id": { "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/toolId" },
+    "id": { "$ref": "urn:syntra:catalog:v1:envelope#/$defs/toolId" },
     "type": { "enum": ["command", "mcp", "host"] },
     "command": { "type": "string", "minLength": 1 },
     "mcp": { "type": "object" },
@@ -15,7 +15,7 @@
   },
   "type": "object",
   "allOf": [
-    { "$ref": "urn:ai-agent-setup:catalog:v1:envelope" },
+    { "$ref": "urn:syntra:catalog:v1:envelope" },
     { "if": { "properties": { "type": { "const": "command" } } }, "then": { "required": ["command"] } },
     { "if": { "properties": { "type": { "const": "mcp" } } }, "then": { "required": ["mcp"] } }
   ],

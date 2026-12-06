@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import { CAPABILITIES, HOSTS, hostById, type Capability, type HostId, type HostProfile } from '../adapters/common/host-matrix';
 import { resolveExecutable } from './isolation';
 
-/** Contract `urn:ai-agent-setup:contracts:v1:host-matrix` (catalog/schemas/host-matrix.schema.json). */
+/** Contract `urn:syntra:contracts:v1:host-matrix` (catalog/schemas/host-matrix.schema.json). */
 export interface HostMatrixDocument {
   schemaVersion: 'host-matrix/v1';
   capabilities: Capability[];

@@ -27,7 +27,7 @@ import { renderImpact, renderPlan } from './plan-output';
 import { resolveCreateConfig, type Ask } from './create-config';
 
 const PACKAGE_ROOT = join(__dirname, '..', '..');
-const BIN = 'create-ai-agent-setup';
+const BIN = 'create-syntra';
 const STRATEGIES: readonly ConflictStrategy[] = ['write-new', 'skip', 'backup-overwrite'];
 
 export interface CliIO {
@@ -42,16 +42,16 @@ export interface CliIO {
 const HELP = `${BIN} — AI engineering configuration for Claude Code and Codex
 
 Usage:
-  ${BIN} [project-name] [options]        Create a new project (V1 compatible)
+  ${BIN} [project-name] [options]        Create a new project
   ${BIN} create <project-name> [options]
   ${BIN} setup [dir] [options]           Add AI engineering configuration to an existing project
   ${BIN} diff [dir] [options]            Show what setup would change (no writes)
-  ${BIN} update [dir] [options]          Update a V2 installation to this version's catalog (keeps adapters and profile)
+  ${BIN} update [dir] [options]          Update an installation to this version's catalog (keeps adapters and profile)
   ${BIN} doctor [dir]                    Check an install against its manifest
   ${BIN} rollback [dir] [--force]        Undo the latest install transaction
   ${BIN} gates list|run|history [dir]    Quality gates: support status, run with evidence, history
 
-Create options (V1):
+Create options:
   -t, --type <type>        backend, frontend, fullstack, mobile
   -f, --framework <fw>     backend: express, nestjs · frontend: nextjs, vite · mobile: expo, cli
   -u, --ui <library>       frontend only: shadcn, antd, chakra, semantic
@@ -143,7 +143,7 @@ Plan options:
 Run options:
       --host <id>          deliver: claude-code or codex (needs the CLI on PATH; --dry-run prints it)
       --timeout <seconds>  deliver: stop the host after this long (default 3600); Ctrl-C cancels
-      --event-command <c>  deliver: how the agent reports events (default: npx create-ai-agent-setup run event <run-id>)
+      --event-command <c>  deliver: how the agent reports events (default: npx create-syntra run event <run-id>)
       --isolation <p>      deliver: none (default), restricted (OS sandbox), isolated (separate OS user); refused if not enforceable
       --network <m>        deliver: allow (default) or deny, with --isolation
       --pass-env <names>   deliver: extra environment variable names the isolated agent may see (comma-separated)
@@ -221,14 +221,14 @@ async function commandSetup(args: ParsedArgs, io: CliIO, diffOnly: boolean, defa
 }
 
 /**
- * `update` (docs/v2/07 §4.4, Path D): setup again with the adapters and profile recorded in the
- * manifest, after showing whether the bundled catalog changed. Only for projects installed by V2.
+ * `update`: setup again with the adapters and profile recorded in the manifest, after showing
+ * whether the bundled catalog changed. Only for projects that `setup` installed.
  */
 async function commandUpdate(args: ParsedArgs, io: CliIO): Promise<number> {
   const root = resolve(io.cwd, args.positionals[0] ?? '.');
   const manifest = readManifest(root);
   if (!manifest) {
-    io.error(`No V2 installation in ${root} (${MANIFEST_PATH} is missing); run ${BIN} setup first.\n`);
+    io.error(`No Syntra installation in ${root} (${MANIFEST_PATH} is missing); run ${BIN} setup first.\n`);
     return 1;
   }
   const installed = { adapters: Object.keys(manifest.adapters) as AdapterId[], profileId: manifest.profile };
@@ -267,7 +267,7 @@ function commandPlan(args: ParsedArgs, io: CliIO): number {
   });
   io.write(args.switches.has('json') ? `${JSON.stringify(plan, null, 2)}\n` : renderPlan(plan));
   if (!args.switches.has('json')) {
-    io.write(savedTo ? `Saved: ${savedTo}. Show it again with: ${BIN} explain ${plan.id}\n` : 'Not saved: the project has no ai-agent-setup install (run setup first).\n');
+    io.write(savedTo ? `Saved: ${savedTo}. Show it again with: ${BIN} explain ${plan.id}\n` : 'Not saved: the project has no Syntra install (run setup first).\n');
   }
   return plan.status === 'invalid' ? 1 : 0;
 }

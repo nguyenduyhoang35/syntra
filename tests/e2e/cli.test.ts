@@ -4,9 +4,9 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { hashTree } from '../helpers/fs-tree';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
-/** The V2 CLI through bin/cli.js, as a user runs it (W2.0-13; V1 compatibility per docs/v2/07 §3). */
+/** The CLI through bin/cli.js, as a user runs it (W2.0-13). */
 const CLI = join(REPO_ROOT, 'bin', 'cli.js');
 
 function workdir(): string {
@@ -33,21 +33,21 @@ function cli(cwd: string, args: string[], input = '') {
 }
 
 const read = (path: string) => readFileSync(path, 'utf8');
-const manifestOf = (project: string) => JSON.parse(read(join(project, '.ai-agent-setup', 'manifest.json'))) as { profile: string };
+const manifestOf = (project: string) => JSON.parse(read(join(project, '.syntra', 'manifest.json'))) as { profile: string };
 const lastCommit = (project: string) => spawnSync('git', ['-C', project, 'log', '-1', '--format=%s'], { encoding: 'utf8' }).stdout.trim();
 
 describe('V2 CLI — basics', () => {
-  it('should report the package version (fixes F-02) under the published name (fixes F-03)', () => {
+  it('should report the package version under the published name', () => {
     const { version } = JSON.parse(read(join(REPO_ROOT, 'package.json'))) as { version: string };
 
-    expect(cli(workdir(), ['--version']).stdout.trim()).toBe(`create-ai-agent-setup ${version}`);
+    expect(cli(workdir(), ['--version']).stdout.trim()).toBe(`create-syntra ${version}`);
   });
 
   it.each([
     [['help'], /Usage:/],
     [['help', '-y'], /Usage:/],
     [['help', 'run'], /Advanced commands:\n/],
-    [['version'], /^create-ai-agent-setup \d/],
+    [['version'], /^create-syntra \d/],
   ])('should answer %j without creating anything', (args, output) => {
     const cwd = workdir();
     const before = hashTree(cwd);
@@ -68,8 +68,8 @@ describe('V2 CLI — basics', () => {
   });
 });
 
-describe('V2 CLI — create (V1 flags)', () => {
-  it('should honour -f nestjs (fixes F-04) and install a managed, path-free configuration', () => {
+describe('CLI — create', () => {
+  it('should honour -f nestjs and install a managed, path-free configuration', () => {
     const cwd = workdir();
 
     const result = cli(cwd, ['api', '-t', 'backend', '-f', 'nestjs', '-y']);
@@ -84,7 +84,7 @@ describe('V2 CLI — create (V1 flags)', () => {
     expect(cli(project, ['doctor']).status).toBe(0);
   });
 
-  it('should honour --db sqlite (fixes F-06)', () => {
+  it('should honour --db sqlite', () => {
     const cwd = workdir();
 
     cli(cwd, ['lite', '-t', 'backend', '--db', 'sqlite', '-y']);
@@ -93,7 +93,7 @@ describe('V2 CLI — create (V1 flags)', () => {
     expect(read(join(cwd, 'lite', '.env.example'))).toContain('DATABASE_URL="file:./dev.db"');
   });
 
-  it('should apply -T strict as the profile (fixes F-05)', () => {
+  it('should apply -T strict as the profile', () => {
     const cwd = workdir();
 
     cli(cwd, ['strict-app', '-t', 'backend', '-T', 'strict', '-y']);
@@ -130,10 +130,10 @@ describe('V2 CLI — create (V1 flags)', () => {
     const second = cli(cwd, ['dup', '-t', 'backend', '-y']);
 
     expect(second.status).toBe(1);
-    expect(second.stderr).toContain('create-ai-agent-setup setup dup');
+    expect(second.stderr).toContain('create-syntra setup dup');
   });
 
-  it('should run the interactive prompts in V1 order from piped answers', () => {
+  it('should run the interactive prompts in order from piped answers', () => {
     const cwd = workdir();
     // name, type=frontend, framework=vite, ui=chakra, tier=starter, author, email, host=both, codegraph=n, honesty=y
     const answers = ['piped', '2', '2', '3', '1', 'Ann', 'ann@example.com', '3', 'n', 'y'].join('\n');

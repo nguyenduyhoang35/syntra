@@ -29,7 +29,7 @@ export async function resolveBase(exec: Exec, root: string, configured?: string)
     if (outcome.exitCode === 0 && /^[0-9a-f]{40,64}$/.test(sha)) return { sha, ref };
   }
   if (configured) return { error: `cannot find the merge base of HEAD and ${configured}; is it fetched?` };
-  return { error: `no base branch found (${DEFAULT_BASES.join(', ')}); set "base" for this gate in .ai-agent-setup/gates.json` };
+  return { error: `no base branch found (${DEFAULT_BASES.join(', ')}); set "base" for this gate in .syntra/gates.json` };
 }
 
 export interface WorkingChanges {
@@ -75,7 +75,7 @@ const DEPENDENCY_DIRS = ['node_modules', '.venv', 'venv', 'vendor'];
  * same installed packages.
  */
 export async function inBaseCheckout<T>(exec: Exec, root: string, sha: string, work: (dir: string) => Promise<T>): Promise<T> {
-  const parent = realpathSync(mkdtempSync(join(tmpdir(), 'ai-agent-setup-base-')));
+  const parent = realpathSync(mkdtempSync(join(tmpdir(), 'syntra-base-')));
   const dir = join(parent, 'tree');
   const added = await exec(`git worktree add --detach "${dir}" ${sha}`, { cwd: root, timeoutMs: 5 * MINUTE });
   if (added.exitCode !== 0) {

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:policy",
+  "$id": "urn:syntra:contracts:v1:policy",
   "title": "Policy document",
   "description": "Layered policy evaluated by the Policy Engine. Effective effect = most restrictive match across layers; lower layers can only narrow (docs/v2/05 §7.4, §9).",
   "type": "object",
@@ -87,7 +87,7 @@
                 "type": "array",
                 "minItems": 1,
                 "items": {
-                  "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/permissionIntent"
+                  "$ref": "urn:syntra:catalog:v1:envelope#/$defs/permissionIntent"
                 }
               },
               "contentRegex": {

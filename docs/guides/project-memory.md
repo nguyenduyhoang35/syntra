@@ -1,6 +1,6 @@
 # Project memory and handoff (preview)
 
-`create-ai-agent-setup memory` keeps the anti-patterns, decisions and conventions of a project, with
+`create-syntra memory` keeps the anti-patterns, decisions and conventions of a project, with
 the evidence behind each one. `handoff` records where work stands for the next session. Both are a
 preview and not part of 2.1.2.
 
@@ -10,7 +10,7 @@ entry reaches an agent only after a person approves it.
 ## Entries
 
 An entry has a kind (`anti-pattern`, `decision`, `convention`), a title, a statement, a scope (path
-globs) and evidence. It is stored in `.ai-agent-setup/memory/<id>.json` and committed with the project.
+globs) and evidence. It is stored in `.syntra/memory/<id>.json` and committed with the project.
 An agent running under `--isolation restricted` can read it but not write it.
 
 | Evidence | Checked how | Counts as |
@@ -65,7 +65,7 @@ items of kind `memory`. A package built before an entry changed is reported stal
 - the next steps that follow from all of the above.
 
 Task states are claims; only verification decides PASS. Handoffs are written to
-`.ai-agent-setup/handoff/` and are not committed.
+`.syntra/handoff/` and are not committed.
 
 ## Limits
 

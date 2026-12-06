@@ -1,5 +1,5 @@
 {
-  "name": "create-ai-agent-setup",
+  "name": "create-syntra",
   "version": "2.1.1",
   "description": "Universal AI engineering configuration for Claude Code and Codex: create or set up projects from a versioned catalog with a safety policy and a safe installer",
   "author": "Hoang Nguyen <hoang.nguyen@angelhack.com>",
@@ -38,7 +38,7 @@
     "claude-code"
   ],
   "bin": {
-    "create-ai-agent-setup": "bin/cli.js"
+    "create-syntra": "bin/cli.js"
   },
   "files": [
     "bin",
@@ -46,8 +46,6 @@
     "catalog",
     "foundations",
     "templates",
-    "!templates/.claude",
-    "!templates/.agents",
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"

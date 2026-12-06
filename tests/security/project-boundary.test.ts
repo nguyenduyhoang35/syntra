@@ -13,7 +13,7 @@ import { prepareReportDir } from '../../src/quality/report-files';
 import type { FileOperation } from '../../src/shared/file-operations';
 import { snapshotTree, writeTree } from '../helpers/fs-tree';
 import { PLAN_ID, projectWithPlan } from '../helpers/run-project';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * Nothing the toolkit does in a project may touch a file outside it. Every case compares the whole
@@ -61,15 +61,15 @@ async function expectRefusedWithoutSideEffect(base: string, action: () => unknow
 }
 
 describe('rollback of a journal the toolkit did not write', () => {
-  const PAYLOAD = '.ai-agent-setup/backups/payload';
+  const PAYLOAD = '.syntra/backups/payload';
 
   function withJournal(journal: unknown, project: Record<string, string> = {}, fileName = `${ID}.json`) {
     return sandbox({
       'notes/mine.md': 'my notes',
       [PAYLOAD]: 'planted content',
-      [`.ai-agent-setup/backups/${ID}/README.md`]: '# Older\n',
+      [`.syntra/backups/${ID}/README.md`]: '# Older\n',
       ...project,
-      [`.ai-agent-setup/transactions/${fileName}`]: typeof journal === 'string' ? journal : JSON.stringify(journal),
+      [`.syntra/transactions/${fileName}`]: typeof journal === 'string' ? journal : JSON.stringify(journal),
     });
   }
   const journal = (parts: Partial<Record<keyof Journal, unknown>>) => ({ id: ID, op: 'setup', status: 'committed', startedAt: now().toISOString(), created: [], modified: [], createdDirs: [], ...parts });
@@ -110,7 +110,7 @@ describe('rollback of a journal the toolkit did not write', () => {
   it.each(FORGED)('should refuse, before any side effect, a journal that %s', async (_name, build) => {
     const { base, root, outside } = withJournal('{}');
     const content = build(outside);
-    writeFileSync(join(root, '.ai-agent-setup', 'transactions', `${ID}.json`), typeof content === 'string' ? content : JSON.stringify(content));
+    writeFileSync(join(root, '.syntra', 'transactions', `${ID}.json`), typeof content === 'string' ? content : JSON.stringify(content));
 
     for (const force of [true, false]) await expectRefusedWithoutSideEffect(base, () => rollback(root, { force }));
   });
@@ -129,7 +129,7 @@ describe('rollback of a journal the toolkit did not write', () => {
   posixOnly('through a symlink', () => {
     it('should refuse to write or delete through a linked directory inside the project', async () => {
       for (const content of [journal({ modified: [{ path: 'linked/bin/tool.sh', sha256: '0'.repeat(64), backup: `backups/${ID}/linked/bin/tool.sh` }] }), created('linked/keep.txt'), journal({ createdDirs: ['linked/empty'] })]) {
-        const { base, root, outside } = withJournal(content, { [`.ai-agent-setup/backups/${ID}/linked/bin/tool.sh`]: 'planted content' });
+        const { base, root, outside } = withJournal(content, { [`.syntra/backups/${ID}/linked/bin/tool.sh`]: 'planted content' });
         symlinkSync(outside, join(root, 'linked'));
 
         await expectRefusedWithoutSideEffect(base, () => rollback(root, { force: true }));
@@ -138,7 +138,7 @@ describe('rollback of a journal the toolkit did not write', () => {
 
     it('should refuse to restore over a file that is a link to the outside', async () => {
       const { base, root, outside } = withJournal(journal({ modified: [{ path: 'notes/link.md', sha256: '0'.repeat(64), backup: `backups/${ID}/notes/link.md` }] }), {
-        [`.ai-agent-setup/backups/${ID}/notes/link.md`]: 'planted content',
+        [`.syntra/backups/${ID}/notes/link.md`]: 'planted content',
       });
       symlinkSync(join(outside, 'keep.txt'), join(root, 'notes', 'link.md'));
 
@@ -147,8 +147,8 @@ describe('rollback of a journal the toolkit did not write', () => {
 
     it('should refuse a backup that is a link to the outside', async () => {
       const { base, root, outside } = withJournal(journal({ modified: [valid] }));
-      rmSync(join(root, '.ai-agent-setup', 'backups', ID, 'README.md'));
-      symlinkSync(join(outside, 'secret.txt'), join(root, '.ai-agent-setup', 'backups', ID, 'README.md'));
+      rmSync(join(root, '.syntra', 'backups', ID, 'README.md'));
+      symlinkSync(join(outside, 'secret.txt'), join(root, '.syntra', 'backups', ID, 'README.md'));
 
       await expectRefusedWithoutSideEffect(base, () => rollback(root, { force: true }));
     });
@@ -171,7 +171,7 @@ describe('rollback of a journal the toolkit did not write', () => {
 
     rollback(root);
 
-    const after = Object.fromEntries(Object.entries(snapshotTree(base)).filter(([path]) => !path.startsWith('project/.ai-agent-setup')));
+    const after = Object.fromEntries(Object.entries(snapshotTree(base)).filter(([path]) => !path.startsWith('project/.syntra')));
     expect(after).toEqual(before);
   });
 });
@@ -183,11 +183,11 @@ posixOnly('install through a symlink', () => {
     ['.claude/rules/r.md', 'keep.txt'],
     ['.claude/rules/r.md', 'does-not-exist.md'],
     ['.claude', 'does-not-exist'],
-    ['.ai-agent-setup', ''],
-    ['.ai-agent-setup/transactions', ''],
-    ['.ai-agent-setup/backups', ''],
-    ['.ai-agent-setup/manifest.json', 'does-not-exist.json'],
-    ['.ai-agent-setup/.gitignore', 'does-not-exist'],
+    ['.syntra', ''],
+    ['.syntra/transactions', ''],
+    ['.syntra/backups', ''],
+    ['.syntra/manifest.json', 'does-not-exist.json'],
+    ['.syntra/.gitignore', 'does-not-exist'],
   ];
 
   it.each(LINKS)('should refuse, before any side effect, when %s is a link to outside/%s', async (path, target) => {
@@ -224,7 +224,7 @@ posixOnly('install through a symlink', () => {
   it('should not write through a link planted at the temporary file name', () => {
     const { root, outside } = sandbox();
     const before = snapshotTree(outside);
-    symlinkSync(join(outside, 'keep.txt'), join(root, `CLAUDE.md.ai-agent-setup.tmp-${ID}`));
+    symlinkSync(join(outside, 'keep.txt'), join(root, `CLAUDE.md.syntra.tmp-${ID}`));
 
     applyPlan(planInstall({ root, operations: [write('CLAUDE.md')], meta: META }), { op: 'setup', now });
 
@@ -234,8 +234,8 @@ posixOnly('install through a symlink', () => {
 
   it('should not follow a link planted as the backup of a file', async () => {
     const { base, root, outside } = sandbox({ 'CLAUDE.md': 'mine' });
-    mkdirSync(join(root, '.ai-agent-setup', 'backups', ID), { recursive: true });
-    symlinkSync(join(outside, 'keep.txt'), join(root, '.ai-agent-setup', 'backups', ID, 'CLAUDE.md'));
+    mkdirSync(join(root, '.syntra', 'backups', ID), { recursive: true });
+    symlinkSync(join(outside, 'keep.txt'), join(root, '.syntra', 'backups', ID, 'CLAUDE.md'));
     const plan = planInstall({ root, operations: [{ kind: 'section', path: 'CLAUDE.md', marker: 't0', style: 'html', content: 'managed', source: null }], meta: META });
 
     await expectRefusedWithoutSideEffect(base, () => applyPlan(plan, { op: 'setup', now }));
@@ -288,7 +288,7 @@ posixOnly('install through a symlink', () => {
     }
     await expectRefusedWithoutSideEffect(base, () => backupFile(root, ID, 'linked/secret.txt'));
     await expectRefusedWithoutSideEffect(base, () => saveJournal(root, { id: '../../../outside/planted', op: 'setup', status: 'committed', startedAt: '', created: [], modified: [], createdDirs: [] }));
-    symlinkSync(outside, join(root, '.ai-agent-setup'));
+    symlinkSync(outside, join(root, '.syntra'));
     await expectRefusedWithoutSideEffect(base, () => newTransactionId(root, now()));
   });
 });
@@ -301,12 +301,12 @@ posixOnly('run and gate artifacts through a symlink', () => {
   }
 
   it.each([
-    ['.ai-agent-setup', ''],
-    ['.ai-agent-setup/runs', ''],
-    ['.ai-agent-setup/runs/.gitignore', 'does-not-exist'],
-    ['.ai-agent-setup/gates', ''],
-    ['.ai-agent-setup/gates/history.jsonl', 'keep.txt'],
-    ['.ai-agent-setup/gates/.gitignore', 'does-not-exist'],
+    ['.syntra', ''],
+    ['.syntra/runs', ''],
+    ['.syntra/runs/.gitignore', 'does-not-exist'],
+    ['.syntra/gates', ''],
+    ['.syntra/gates/history.jsonl', 'keep.txt'],
+    ['.syntra/gates/.gitignore', 'does-not-exist'],
   ])('should not write gate results when %s is a link to outside/%s', async (path, target) => {
     const { base, root, outside } = sandbox();
     link(root, path, join(outside, target));
@@ -321,7 +321,7 @@ posixOnly('run and gate artifacts through a symlink', () => {
   it.each(['evidence', 'gates', 'gates/g2'])('should not write into an existing run whose %s is a link to the outside', async (path) => {
     const { root, outside } = sandbox();
     const runId = 'run-20261204T090000Z-abcdef';
-    link(root, `.ai-agent-setup/runs/${runId}/${path}`, path === 'gates/g2' ? join(outside, 'does-not-exist') : outside);
+    link(root, `.syntra/runs/${runId}/${path}`, path === 'gates/g2' ? join(outside, 'does-not-exist') : outside);
     const before = snapshotTree(outside);
 
     await expect(runQualityGates({ root, runId, gates: ['gate.security-scan'], profileId: 'profile.starter' })).rejects.toThrow(/outside the project/);
@@ -330,7 +330,7 @@ posixOnly('run and gate artifacts through a symlink', () => {
   });
 
   it('should not write the report directory through a link', () => {
-    for (const path of ['.ai-agent-setup/reports', '.ai-agent-setup/reports/.gitignore']) {
+    for (const path of ['.syntra/reports', '.syntra/reports/.gitignore']) {
       const { root, outside } = sandbox();
       link(root, path, path.endsWith('reports') ? outside : join(outside, 'does-not-exist'));
       const before = snapshotTree(outside);
@@ -361,7 +361,7 @@ posixOnly('run and gate artifacts through a symlink', () => {
   it('should not save a plan through a link', () => {
     const { root, outside } = sandbox();
     runSetup({ root, adapters: ['claude-code'], distDir: DIST, now });
-    link(root, '.ai-agent-setup/runs', outside);
+    link(root, '.syntra/runs', outside);
     const before = snapshotTree(outside);
 
     expect(() => runPlan({ root, task: 'Add an orders endpoint' })).toThrow(/outside the project/);
@@ -372,7 +372,7 @@ posixOnly('run and gate artifacts through a symlink', () => {
     const root = projectWithPlan();
     const outside = writeTree({ 'keep.txt': 'not yours' });
     const { runId } = createRun(root, PLAN_ID);
-    const path = join('.ai-agent-setup', 'runs', runId, file);
+    const path = join('.syntra', 'runs', runId, file);
     const target = join(outside, 'target.json');
     if (file === 'execution-plan.json') writeFileSync(target, readFileSync(join(root, path)));
     link(root, path, target);

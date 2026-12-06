@@ -15,15 +15,15 @@ agent. The script reads the list below as written: keep each item on one line in
 | Gate | Checks | Source |
 |---|---|---|
 | `build` | `npm run build` | — |
-| `typecheck` | `npm run typecheck` | [typescript rules](../../.claude/rules/typescript-patterns.md) |
+| `typecheck` | `npm run typecheck` | [typescript rules](../../catalog/rules/rule.typescript-patterns.md) |
 | `lint` | `npm run lint` (no warnings) | — |
 | `tests` | `npm run test:coverage`: every test passes, coverage thresholds met | [09 §2](09-testing-and-benchmark-strategy.md) |
 | `catalog` | The bundled catalog validates | FR-17 ([04](04-product-specification.md)) |
 | `eval-regressions` | No regression against `benchmarks/eval/baseline.json` | W2.2-06 |
-| `audit` | `npm audit`: no high or critical advisory | [security rules](../../.claude/rules/security.md) |
-| `cli-version` | `--version` prints the package version | F-02 ([07 §3](07-migration-strategy.md)) |
-| `package-contents` | `npm pack --dry-run`: `package.json`, `README.md`, `LICENSE`, `bin/cli.js`, `dist/`, `catalog/schemas/` present; no environment file (`.env.example` allowed), key material, tests, coverage, run state, local settings, or `templates/.claude` / `templates/.agents` (removed in 2.0, [07 §5](07-migration-strategy.md#5-deprecations)) | — |
-| `package-secrets` | High-confidence secret rules over every published text file; example connection strings to `localhost`, `127.0.0.1` or an upper-case placeholder host are not credentials | [security rules](../../.claude/rules/security.md) |
+| `audit` | `npm audit`: no high or critical advisory | [security rules](../../catalog/rules/rule.security.md) |
+| `cli-version` | `--version` prints the package version | — |
+| `package-contents` | `npm pack --dry-run`: `package.json`, `README.md`, `LICENSE`, `bin/cli.js`, `dist/`, `catalog/schemas/` present; no environment file (`.env.example` allowed), key material, tests, coverage, run state, or local settings | — |
+| `package-secrets` | High-confidence secret rules over every published text file; example connection strings to `localhost`, `127.0.0.1` or an upper-case placeholder host are not credentials | [security rules](../../catalog/rules/rule.security.md) |
 | `docs-links` | Every relative link in README, CHANGELOG, `docs/` and `benchmarks/` points to a file in the repository | — |
 | `engines` | The lowest Node version in `engines.node` is one the CI matrix tests | OQ-07 ([10](10-architecture-decisions.md)) |
 | `changelog` | `CHANGELOG.md` has a heading for the package version | — |
@@ -40,7 +40,7 @@ agent. The script reads the list below as written: keep each item on one line in
 - [x] **S8** Evaluation set labelled by a second reviewer with a held-out split (09 §4), or the release notes call the routing figures development-set figures — owner: Maintainer and reviewer
 - [x] **S9** Support window for 1.x decided (OQ-08) — owner: Maintainer
 - [x] **S10** Package and directory names decided (OQ-02) — owner: Maintainer
-- [x] **S11** Release notes list the behaviour changes of 07 §3 and the known limitations (NOT_VERIFIED and PARTIAL items of 08 §9); draft in [14](14-release-notes-2.0.0.md) — owner: Maintainer
+- [x] **S11** Release notes list the behaviour changes of 07 §3 and the known limitations (NOT_VERIFIED and PARTIAL items of 08 §8); draft in 14 (deleted by ADR-031) — owner: Maintainer
 
 ## 3. Sign-off record
 
@@ -97,4 +97,4 @@ has to confirm and tick it.
 | S8 | No human second reviewer yet; an AI first review is in [15](15-eval-benchmark-review.md). Release notes call the routing figures development-set figures: condition met | Maintainer and reviewer: tick on the release-notes condition; the full review stays open for the benchmark |
 | S9 | Proposed answer in [10 §5 OQ-08](10-architecture-decisions.md#5-open-questions) | Maintainer: approve or change; tick |
 | S10 | Proposed answer in [10 §5 OQ-02](10-architecture-decisions.md#5-open-questions): keep both names | Maintainer: approve or change; tick |
-| S11 | Release notes checked against 07 §3 (all behaviour changes listed) and the PARTIAL items of 08 §9 (Codex, isolation, benchmark, KPIs, routing set, costs, V1 adoption, Codex trust, database switches) | Maintainer: read [14](14-release-notes-2.0.0.md) against the release commit; tick |
+| S11 | Release notes checked against 07 §3 (all behaviour changes listed) and the PARTIAL items of 08 §8 (Codex, isolation, benchmark, KPIs, routing set, costs, V1 adoption, Codex trust, database switches) | Maintainer: read 14 (deleted by ADR-031) against the release commit; tick |

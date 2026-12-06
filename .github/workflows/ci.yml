@@ -28,9 +28,6 @@ jobs:
             node: 22
     steps:
       - uses: actions/checkout@v4
-        with:
-          # V1 characterization tests read the baseline commit with `git archive` (docs/v2/09 §3.2).
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}

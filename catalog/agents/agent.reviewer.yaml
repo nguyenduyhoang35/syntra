@@ -1,4 +1,4 @@
-apiVersion: catalog.ai-agent-setup/v1
+apiVersion: catalog.syntra/v1
 kind: Agent
 id: agent.reviewer
 name: Reviewer
@@ -31,4 +31,3 @@ tools:
     - vcs.push
 modelHint: deep
 body: null
-aliasOf: null

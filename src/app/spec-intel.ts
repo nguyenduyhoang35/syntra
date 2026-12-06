@@ -41,7 +41,7 @@ import { memoryForFiles } from './memory';
 import { indexedRelatedFiles } from './repo-index';
 
 /** Local state of the spec workflow; git-ignored like every other run artifact. */
-export const SPEC_WORK_DIR = '.ai-agent-setup/spec';
+export const SPEC_WORK_DIR = '.syntra/spec';
 const sha = (content: string | Buffer) => createHash('sha256').update(content).digest('hex');
 const write = (root: string, path: string, value: unknown) => writeProjectFile(root, path, `${JSON.stringify(value, null, 2)}\n`, 'spec', { createParents: true });
 const specText = (root: string, id: string): string => {
@@ -246,7 +246,7 @@ const TASK_STATES: readonly TaskState[] = ['pending', 'in-progress', 'done', 'bl
 export function checkpointTask(root: string, id: string, task: string, state: string, note?: string, now = new Date()): SpecState {
   if (!TASK_STATES.includes(state as TaskState)) throw new Error(`state must be one of ${TASK_STATES.join(', ')}`);
   const next = checkpoint(readTaskState(root, id), task, { state: state as TaskState, ...(note ? { note } : {}), now });
-  ensureIgnoredDir(root, '.ai-agent-setup/spec-state');
+  ensureIgnoredDir(root, '.syntra/spec-state');
   write(root, specStatePath(id), next);
   return next;
 }

@@ -105,7 +105,7 @@
   },
   {
     "path": ".agents/skills/debug/SKILL.md",
-    "sha256": "f7b94d7a46cbf64e5b9ceeeaa2b91f26a7be9203ba97062837316563ea0d3d7c"
+    "sha256": "fb3002b69f0a1c2574ce64876f260397c712d615105cfc708f9d6d720aa5cc76"
   },
   {
     "path": ".agents/skills/deploy-workflow/SKILL.md",
@@ -121,7 +121,7 @@
   },
   {
     "path": ".agents/skills/fix-issue/SKILL.md",
-    "sha256": "9ac8588cac5f22d2775a6db0dcb46098e08444ee923c9702a16f191090318eac"
+    "sha256": "8aecfb57f9f82745eeb30fe2b87d7703153478e6a945d13989a97eb024747551"
   },
   {
     "path": ".agents/skills/go-patterns/SKILL.md",
@@ -249,7 +249,7 @@
   },
   {
     "path": ".agents/skills/tech-stack/SKILL.md",
-    "sha256": "00c35df36fe5b91b29dd6e3ce4e35447a82cfa5fe39d12b662a3f40835cda9d2"
+    "sha256": "dee3d6e3655924a9dfae7a72624ee882310eec5308456207a5406f48a3f4f186"
   },
   {
     "path": ".agents/skills/test/SKILL.md",
@@ -309,42 +309,42 @@
   },
   {
     "path": ".codex/config.toml",
-    "sha256": "9c2e425204af2093cdf7b24c4b13e6b8b4c3ec2406941c5af2dd9cf0ebe58636"
+    "sha256": "7b9f1459ebdf412031a019a2ba37b788745b1e9b1161ce86ee911f3c2e2ef9f7"
   },
   {
     "path": ".codex/hooks.json",
-    "sha256": "89e25965d0fc314f71f483b6591140735a394ad7a279cc519dcc77d8f95c6399"
+    "sha256": "0150599c423e983307450512a13058ee0c3ac4162c0e623b1c1fb233e5d6b476"
   },
   {
-    "path": ".codex/hooks/ai-agent-setup/policies.json",
-    "sha256": "a41fef4dbef6c6e231c5b3397c5643be287bdd5cfa4bcf09102bb0d1dddedafb"
+    "path": ".codex/hooks/syntra/policies.json",
+    "sha256": "14306a2af3cf704fd0f34793c2299037df1c94eeddb0ef84514447abdd408c67"
   },
   {
-    "path": ".codex/hooks/ai-agent-setup/policy-check.cjs",
-    "sha256": "30803642f5e760ac0d71385cb97871c80f064f0343bca36e0f9a8d26ddbd225b"
+    "path": ".codex/hooks/syntra/policy-check.cjs",
+    "sha256": "26b3713ab0571e6882be8022f4fe8891f4f387ac2b46044acbee6018d0b08019"
   },
   {
-    "path": ".codex/hooks/ai-agent-setup/policy/command-matcher.cjs",
-    "sha256": "f8c47bd859b35e61b7066552faf112433155f889e776e643e1df5ce7037bc93d"
+    "path": ".codex/hooks/syntra/policy/command-matcher.cjs",
+    "sha256": "ea38e154674416b7e67362528ebe3a5fbf8e28c30fc021c8c13a0f72993f98de"
   },
   {
-    "path": ".codex/hooks/ai-agent-setup/policy/glob.cjs",
+    "path": ".codex/hooks/syntra/policy/glob.cjs",
     "sha256": "1f32b32ec2190f339f1b4a1c356951bf785f79f2f5535dd5594bd8f48d0361cd"
   },
   {
-    "path": ".codex/hooks/ai-agent-setup/policy/index.cjs",
+    "path": ".codex/hooks/syntra/policy/index.cjs",
     "sha256": "7be2b47eb3b4360ff4184329ebb9faef5ed59afa100449577a240346ee08159e"
   },
   {
-    "path": ".codex/hooks/ai-agent-setup/policy/key-location.cjs",
-    "sha256": "14cb7e04c236dd2e25b5212e1336da6dba2a5a15408f96ff83777511a6dc56f7"
+    "path": ".codex/hooks/syntra/policy/key-location.cjs",
+    "sha256": "8d79c1947044dbd2592f38d8900dda7f878556962bac869eb0449276e5b12de3"
   },
   {
-    "path": ".codex/hooks/ai-agent-setup/policy/policy-engine.cjs",
+    "path": ".codex/hooks/syntra/policy/policy-engine.cjs",
     "sha256": "b430a3fea76a3f0028cf9204e03afc3486b241b66c7b2745f549a07f3554bd9d"
   },
   {
     "path": "AGENTS.md",
-    "sha256": "b92121ceb0b9265f88b3564bb3fa79e455acebf948c0101d28fd7c2983556cf1"
+    "sha256": "46de3d86ac6a4c607fc9827bca00d819fea8ca7a495a7637828f75a9bfda63f9"
   }
 ]

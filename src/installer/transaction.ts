@@ -13,7 +13,7 @@ export interface JournalEntry {
   backup?: string;
 }
 
-/** Write-ahead journal of one transaction (`.ai-agent-setup/transactions/<id>.json`). */
+/** Write-ahead journal of one transaction (`.syntra/transactions/<id>.json`). */
 export interface Journal {
   id: string;
   op: string;

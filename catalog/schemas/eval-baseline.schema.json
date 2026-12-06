@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:eval-baseline",
+  "$id": "urn:syntra:contracts:v1:eval-baseline",
   "title": "Evaluation baseline",
   "description": "Per-case results and metrics of the bundled evaluation sets, committed with the code (V2.2, W2.2-06). Regression detection compares every case check and metric against it; a case whose text or labels changed has a different digest and is not compared.",
   "type": "object",

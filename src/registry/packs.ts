@@ -46,7 +46,7 @@ const CONTROL_IN_VALUE = /[\u0000-\u0008\u000b-\u001f\u007f-\u009f]/;
  */
 const HIDDEN = /[\p{Cf}\u{E0100}-\u{E01EF}]/u;
 /** The toolkit's managed-section markers; pack text may not forge them. */
-const SECTION_MARKER = /ai-agent-setup:/i;
+const SECTION_MARKER = /syntra:/i;
 export const PACK_LIMITS = { files: 2000, fileBytes: 1024 * 1024, totalBytes: 20 * 1024 * 1024 };
 
 export interface PackDependency {
@@ -54,9 +54,9 @@ export interface PackDependency {
   version: string;
 }
 
-/** Contract `urn:ai-agent-setup:contracts:v1:pack` (catalog/schemas/pack.schema.json). */
+/** Contract `urn:syntra:contracts:v1:pack` (catalog/schemas/pack.schema.json). */
 export interface PackManifest {
-  apiVersion: 'pack.ai-agent-setup/v1';
+  apiVersion: 'pack.syntra/v1';
   id: string;
   name: string;
   version: string;
@@ -133,7 +133,7 @@ function textProblem(path: string, content: Buffer): string | null {
 function contentProblem(where: string, text: string): string | null {
   if (HIDDEN.test(text)) return `${where}: invisible or direction-changing characters are not allowed`;
   if (SHELL_PREPROCESSING.test(text)) return `${where}: !\`command\` and \`\`\`! blocks are not allowed (hosts run them before the model reads the file)`;
-  if (SECTION_MARKER.test(text)) return `${where}: the text "ai-agent-setup:" is reserved for the toolkit's section markers`;
+  if (SECTION_MARKER.test(text)) return `${where}: the text "syntra:" is reserved for the toolkit's section markers`;
   return null;
 }
 
@@ -192,7 +192,7 @@ function walk(root: string, dir: string, out: Walked) {
  * directory is left behind. Refuses what `inspectPack` would refuse about the files themselves.
  */
 export function snapshotPack(source: string): { dir: string; problems: string[]; cleanup: () => void } {
-  const work = mkdtempSync(join(tmpdir(), 'ai-agent-setup-pack-snapshot-'));
+  const work = mkdtempSync(join(tmpdir(), 'syntra-pack-snapshot-'));
   const dir = join(work, 'pack');
   const cleanup = () => rmSync(work, { recursive: true, force: true });
   const found: Walked = { files: [], bytes: 0, problems: [] };
@@ -267,7 +267,6 @@ function entryProblems(root: string, files: ReadonlySet<string>, value: Record<s
     if (allow.length === 0) problems.push(`${where}: an agent must list the tools it needs (tools.allow); without a list the host gives it every tool`);
     const unknown = allow.filter((intent) => !KNOWN_INTENTS.has(basePermission(intent)));
     if (unknown.length) problems.push(`${where}: unknown permission(s) ${unknown.join(', ')}; use ${[...KNOWN_INTENTS].join(', ')}`);
-    if (value.aliasOf !== null && value.aliasOf !== undefined) problems.push(`${where}: aliasOf is for the toolkit's own agents`);
   }
   return problems;
 }

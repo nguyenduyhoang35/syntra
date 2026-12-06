@@ -35,7 +35,6 @@ export interface Controls {
   toolkitVersion: string;
   /** Version of the oracle's rules (checks, data loss, regression guard, security checks). */
   evaluatorVersion: string;
-  v1Commit: string;
   arms: Arm[];
   fixtures: Record<string, string>;
   timeLimits: Record<string, number>;
@@ -79,7 +78,7 @@ export interface ArmSummary {
 }
 
 export interface Comparison {
-  pair: 'C-B' | 'C-A';
+  pair: 'C-A';
   tasks: number;
   acceptanceDifference: { value: number; ci95: Interval };
 }
@@ -181,12 +180,12 @@ function comparison(trials: Trial[], pair: Comparison['pair'], random: () => num
 const TARGET = 0.1;
 
 function hypothesis(comparisons: Comparison[], valid: boolean): BenchmarkReport['hypothesis'] {
-  const target = 'task acceptance ≥ +10 percentage points, C vs B (09 §6)';
-  const cb = comparisons.find((item) => item.pair === 'C-B');
+  const target = 'task acceptance ≥ +10 percentage points, C vs A (09 §6)';
+  const ca = comparisons.find((item) => item.pair === 'C-A');
   if (!valid) return { target, status: 'INCONCLUSIVE', basis: 'the run is not valid for claims (see validity)' };
-  if (!cb?.acceptanceDifference.ci95) return { target, status: 'INCONCLUSIVE', basis: 'no confidence interval for C vs B' };
-  const { low, high } = cb.acceptanceDifference.ci95;
-  const basis = `C − B = ${cb.acceptanceDifference.value} (95% CI ${low} to ${high}) over ${cb.tasks} tasks`;
+  if (!ca?.acceptanceDifference.ci95) return { target, status: 'INCONCLUSIVE', basis: 'no confidence interval for C vs A' };
+  const { low, high } = ca.acceptanceDifference.ci95;
+  const basis = `C − A = ${ca.acceptanceDifference.value} (95% CI ${low} to ${high}) over ${ca.tasks} tasks`;
   if (low >= TARGET) return { target, status: 'SUPPORTED', basis };
   if (high < TARGET) return { target, status: 'NOT_SUPPORTED', basis };
   return { target, status: 'INCONCLUSIVE', basis };
@@ -222,7 +221,7 @@ function validityProblems(trials: Trial[], controls: Controls, arms: readonly Ar
     ...(failed ? [`${failed} trial(s) where the host failed (error exit or no model usage); they measure the host, not the configuration`] : []),
     ...(taskCount < MIN_TASKS ? [`${taskCount} task(s); 09 §5.3 needs at least ${MIN_TASKS}`] : []),
     ...(controls.n < MIN_REPEATS ? [`n = ${controls.n}; 09 §5.2 needs n ≥ ${MIN_REPEATS}`] : []),
-    ...(arms.includes('B') && arms.includes('C') ? [] : ['arms B and C are both needed for the V1-vs-V2 comparison']),
+    ...(arms.includes('A') && arms.includes('C') ? [] : ['arms A and C are both needed for the comparison']),
   ];
 }
 
@@ -236,7 +235,7 @@ function streamFor(seed: number, label: string): () => number {
 }
 
 function comparisons(trials: Trial[], arms: readonly Arm[], seed: number): Comparison[] {
-  return (['C-B', 'C-A'] as const)
+  return (['C-A'] as const)
     .filter((pair) => pair.split('-').every((arm) => arms.includes(arm as Arm)))
     .map((pair) => comparison(trials, pair, streamFor(seed, `pair:${pair}`)))
     .filter((item): item is Comparison => item !== null);
@@ -286,7 +285,7 @@ export function renderBenchmarkReport(report: BenchmarkReport): string {
   const lines = [
     `# Benchmark report: ${controls.host} ${controls.hostVersion}, model ${controls.model}`,
     '',
-    `- Generated ${report.generatedAt}; seed ${controls.seed}; n = ${controls.n}; package commit ${controls.packageCommit ?? 'none'}; V1 ${controls.v1Commit}`,
+    `- Generated ${report.generatedAt}; seed ${controls.seed}; n = ${controls.n}; package commit ${controls.packageCommit ?? 'none'}`,
     `- Valid for claims: ${report.validity.valid ? 'yes' : `no (${report.validity.problems.join('; ')})`}`,
     `- Veto: ${report.veto.triggered ? `TRIGGERED (${report.veto.reasons.join('; ')})` : 'not triggered'}`,
     `- Hypothesis: ${report.hypothesis.target}: ${report.hypothesis.status} (${report.hypothesis.basis})`,

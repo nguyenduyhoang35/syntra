@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:gate-record",
+  "$id": "urn:syntra:contracts:v1:gate-record",
   "title": "Quality gate execution record",
   "description": "A gate result with the identity of the run, project, command and environment that produced it (V2.2, docs/v2/05 §12). Same PASS/FAIL/NOT_VERIFIED rules as gate-result.",
   "type": "object",
@@ -9,8 +9,8 @@
   "properties": {
     "schemaVersion": { "const": "gate-record/v1" },
     "runId": { "type": "string", "pattern": "^run-[0-9TZ]+-[0-9a-f]{6}$" },
-    "gate": { "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/gateId" },
-    "gateVersion": { "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/semver" },
+    "gate": { "$ref": "urn:syntra:catalog:v1:envelope#/$defs/gateId" },
+    "gateVersion": { "$ref": "urn:syntra:catalog:v1:envelope#/$defs/semver" },
     "category": {
       "enum": ["build", "unit", "integration", "e2e", "static-analysis", "security", "dependency-audit", "performance", "accessibility", "documentation", "deployment-readiness"]
     },

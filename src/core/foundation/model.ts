@@ -4,7 +4,7 @@
  * `foundations/schemas/foundation.schema.json` is normative; these types mirror it.
  */
 
-export const FOUNDATION_API_VERSION = 'foundation.ai-agent-setup/v1';
+export const FOUNDATION_API_VERSION = 'foundation.syntra/v1';
 export const FOUNDATION_KINDS = ['Standard', 'Implementation', 'Template'] as const;
 export type FoundationKind = (typeof FOUNDATION_KINDS)[number];
 

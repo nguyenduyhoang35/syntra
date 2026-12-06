@@ -26,7 +26,7 @@ export function ensureIgnoredDir(root: string, relative: string): string {
   safeProjectPath(root, `${relative}/.gitignore`);
   makeProjectDirectories(root, relative);
   try {
-    createProjectFile(root, `${relative}/.gitignore`, '# Local run artifacts (ai-agent-setup): never committed by default.\n*\n');
+    createProjectFile(root, `${relative}/.gitignore`, '# Local run artifacts (Syntra): never committed by default.\n*\n');
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
   }

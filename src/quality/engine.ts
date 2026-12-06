@@ -26,7 +26,7 @@ export interface GateEvidenceItem {
   summary?: Record<string, unknown>;
 }
 
-/** Contract `urn:ai-agent-setup:contracts:v1:gate-record`. */
+/** Contract `urn:syntra:contracts:v1:gate-record`. */
 export interface GateRecord {
   schemaVersion: 'gate-record/v1';
   runId: string;

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { hashTree } from '../helpers/fs-tree';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /** `plan` and `explain` through bin/cli.js (W2.1-05/07). */
 const CLI = join(REPO_ROOT, 'bin', 'cli.js');
@@ -37,7 +37,7 @@ describe('plan and explain', () => {
     expect(cli(root, ['setup', '--yes']).status).toBe(0);
 
     const planned = cli(root, ['plan', 'Fix the N+1 query in the GET /users endpoint', '--mode', 'automatic']);
-    const id = /Saved: \.ai-agent-setup\/runs\/(plan-[^/]+)\/plan\.json/.exec(planned.stdout)?.[1];
+    const id = /Saved: \.syntra\/runs\/(plan-[^/]+)\/plan\.json/.exec(planned.stdout)?.[1];
 
     expect(id).toBeDefined();
     const explained = cli(root, ['explain', id!, '--json']);
@@ -58,7 +58,7 @@ describe('plan and explain', () => {
     const manual = cli(root, ['plan', 'Add an endpoint', '--mode', 'manual', '--agent', 'agent.backend', '--approve-at', 'plan', '--json']);
     const invalid = cli(root, ['plan', 'Add an endpoint', '--exclude-agent', 'agent.implementer']);
 
-    expect(JSON.parse(manual.stdout)).toMatchObject({ mode: 'manual', status: 'needs-approval', agents: ['agent.implementer'] });
+    expect(JSON.parse(manual.stdout)).toMatchObject({ mode: 'manual', status: 'needs-approval', agents: ['agent.backend'] });
     expect(invalid.status).toBe(1);
     expect(invalid.stdout).toContain('not re-added silently');
   });

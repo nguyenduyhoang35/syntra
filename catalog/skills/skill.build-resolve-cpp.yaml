@@ -1,4 +1,4 @@
-apiVersion: catalog.ai-agent-setup/v1
+apiVersion: catalog.syntra/v1
 kind: Skill
 id: skill.build-resolve-cpp
 name: C and C++ build resolution

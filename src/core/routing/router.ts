@@ -160,7 +160,7 @@ function selectCapabilities(input: RouteInput, domains: string[], state: RouteSt
 }
 
 function agentsDeclaring(registry: Registry, capabilityId: string): AgentEntry[] {
-  return registry.list('Agent').filter((agent) => agent.aliasOf === null && agent.capabilities.includes(capabilityId));
+  return registry.list('Agent').filter((agent) => agent.capabilities.includes(capabilityId));
 }
 
 function declares(registry: Registry, agentId: string, capabilityId: string): boolean {
@@ -175,8 +175,7 @@ function preferredAgent(registry: Registry, capability: CapabilityEntry, forcedI
 
 function resolveAgentId(registry: Registry, id: string): string | null {
   const entry = registry.get(id);
-  if (entry?.kind !== 'Agent') return null;
-  return entry.aliasOf ?? entry.id;
+  return entry?.kind === 'Agent' ? entry.id : null;
 }
 
 /** Assigns an agent to each capability, applying forced and excluded agents (05 §7.4–7.5). */

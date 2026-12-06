@@ -39,7 +39,7 @@ function insidePath(realRoot: string, target: string): string | null {
  * paths are returned, shallowest first. The previous working directory is always restored.
  */
 function inDirectory<T>(root: string, path: string, dir: readonly string[], create: boolean, action: (realRoot: string) => T): { value: T; created: string[] } {
-  if (!isMainThread) throw new Error('ai-agent-setup changes project files only from the main thread');
+  if (!isMainThread) throw new Error('Syntra changes project files only from the main thread');
   const absoluteRoot = resolve(root);
   const previous = process.cwd();
   const created: string[] = [];
@@ -157,7 +157,7 @@ export function writeProjectFile(
   return inDirectory(root, path, dir, createParents, () => {
     const replaced = lstatSync(name, { throwIfNoEntry: false });
     const keptMode = mode ?? (replaced?.isFile() ? replaced.mode & 0o7777 : undefined);
-    const temporary = `${name}.ai-agent-setup.tmp-${tag}-${randomBytes(8).toString('hex')}`;
+    const temporary = `${name}.syntra.tmp-${tag}-${randomBytes(8).toString('hex')}`;
     try {
       const fd = openSync(temporary, 'wx', keptMode === undefined ? 0o666 : 0o600);
       try {

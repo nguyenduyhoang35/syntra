@@ -31,7 +31,7 @@ export interface PlanOptions {
 
 export interface PlanOutcome {
   plan: Plan;
-  /** Relative path of the saved plan, or null when the project has no ai-agent-setup install. */
+  /** Relative path of the saved plan, or null when the project has no Syntra install. */
   savedTo: string | null;
 }
 
@@ -52,7 +52,7 @@ function detectedProject(root: string): ProjectProfile | null {
   return profile.languages.length === 0 && profile.frameworks.length === 0 ? null : profile;
 }
 
-/** Plan use case (W2.1-05/07): classify, route, explain; save under .ai-agent-setup/runs when installed. */
+/** Plan use case (W2.1-05/07): classify, route, explain; save under .syntra/runs when installed. */
 export function runPlan(options: PlanOptions): PlanOutcome {
   const { report } = projectCatalog(options.root, options.catalogDir ?? join(PACKAGE_ROOT, 'catalog'));
   if (!report.ok) throw new Error('Catalog is invalid; run catalog validate (and pack verify when packs are installed)');

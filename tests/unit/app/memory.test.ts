@@ -8,7 +8,7 @@ import { parseEvidence, type MemoryContent, type MemoryRecord } from '../../../s
 import { SchemaValidator } from '../../../src/registry/schema-validator';
 import { writeTree } from '../../helpers/fs-tree';
 import { PLAN_ID, projectWithPlan } from '../../helpers/run-project';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const NOW = new Date('2026-12-04T10:00:00.000Z');
 const git = (root: string, ...args: string[]) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: root, encoding: 'utf8' });
@@ -44,7 +44,7 @@ describe('project memory store (P1)', () => {
     const { root, runId } = projectWithEvidence();
     expect(proposeMemory(root, content([`run:${runId}`]), NOW)).toEqual({ id: 'AP-001', path: `${MEMORY_DIR}/AP-001.json` });
     expect(proposeMemory(root, content([`run:${runId}`]), NOW).id).toBe('AP-002');
-    const check = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas')).validate('urn:ai-agent-setup:contracts:v1:memory-record', readRecord(root, 'AP-001'));
+    const check = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas')).validate('urn:syntra:contracts:v1:memory-record', readRecord(root, 'AP-001'));
     expect(check).toEqual({ valid: true, errors: [] });
   });
 
@@ -133,7 +133,7 @@ describe('project memory store (P1)', () => {
     const root = writeTree({ [`${MEMORY_DIR}/AP-001.json`]: '{"schemaVersion":"memory-record/v1"}', [`${MEMORY_DIR}/AP-002.json`]: 'not json', [`${MEMORY_DIR}/README.md`]: 'x' });
     const { records, problems } = loadMemory(root);
     expect(records).toEqual([]);
-    expect(problems).toEqual([expect.stringMatching(/^\.ai-agent-setup\/memory\/AP-001\.json: /), `${MEMORY_DIR}/AP-002.json: not valid JSON`]);
+    expect(problems).toEqual([expect.stringMatching(/^\.syntra\/memory\/AP-001\.json: /), `${MEMORY_DIR}/AP-002.json: not valid JSON`]);
   });
 
   it('should refuse a record whose file name and id differ', () => {

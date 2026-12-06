@@ -7,15 +7,15 @@ import tseslint from 'typescript-eslint';
 
 /**
  * Lint for the toolkit's own code (src, tests, scripts, bin). Not linted: build output, dependencies,
- * and content the toolkit ships to other projects or shows as samples (templates/, examples/, catalog
- * bodies, .claude/, .agents/): it follows the target project's conventions and dependencies, not this
+ * and content the toolkit ships to other projects (templates/, catalog bodies, and host files such as
+ * .claude/ and .agents/): it follows the target project's conventions and dependencies, not this
  * repository's.
  */
 export default tseslint.config(
   {
     // benchmarks/suite holds the benchmark's fixture projects, with deliberate bugs for agents to fix;
     // tests/benchmark/suite.test.ts checks every task against the oracle instead.
-    ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'templates/**', 'examples/**', 'catalog/**', 'benchmarks/suite/**', 'benchmarks/v1-baseline/**', '.claude/**', '.agents/**', '.codex/**', '.ai-agent-setup/**'],
+    ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'templates/**', 'catalog/**', 'benchmarks/suite/**', '.claude/**', '.agents/**', '.codex/**', '.syntra/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,

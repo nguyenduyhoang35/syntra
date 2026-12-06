@@ -1,4 +1,4 @@
-apiVersion: catalog.ai-agent-setup/v1
+apiVersion: catalog.syntra/v1
 kind: Agent
 id: agent.writer
 name: Writer
@@ -36,4 +36,3 @@ tools:
   deny: []
 modelHint: fast
 body: null
-aliasOf: null

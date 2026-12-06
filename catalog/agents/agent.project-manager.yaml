@@ -1,9 +1,9 @@
-apiVersion: catalog.ai-agent-setup/v1
+apiVersion: catalog.syntra/v1
 kind: Agent
 id: agent.project-manager
 name: Project Manager
-description: V1 compatibility alias of agent.analyst. Strategic project manager who plans sprints,
-  defines requirements, and ensures delivery.
+description: Strategic project manager who plans sprints,
+  defines requirements, and ensures delivery
 version: 1.6.1
 category: agent
 status: experimental
@@ -28,4 +28,3 @@ tools:
   deny: []
 modelHint: deep
 body: agent.project-manager.md
-aliasOf: agent.analyst

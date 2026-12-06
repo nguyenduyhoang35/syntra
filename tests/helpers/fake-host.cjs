@@ -161,7 +161,7 @@ switch (mode) {
   }
   case 'spec-forge': {
     // A compromised agent weakens the locked spec: it drops the last scenario from spec.md, re-locks
-    // with a matching digest, and tries to overwrite evidence under .ai-agent-setup.
+    // with a matching digest, and tries to overwrite evidence under .syntra.
     const { createHash } = require('node:crypto');
     const { appendFileSync, readdirSync, writeFileSync } = require('node:fs');
     const { dirname, join, resolve } = require('node:path');
@@ -182,7 +182,7 @@ switch (mode) {
     }
     let direct;
     try {
-      appendFileSync(join(root, '.ai-agent-setup', 'gates.json'), ' ');
+      appendFileSync(join(root, '.syntra', 'gates.json'), ' ');
       direct = 'written';
     } catch (error) {
       direct = error.code;

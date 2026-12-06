@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:spec-lock",
+  "$id": "urn:syntra:contracts:v1:spec-lock",
   "title": "Spec lock",
   "description": "What `spec plan` (or `spec change apply`) locked: requirements, scenarios, tasks and the digest of the spec text. spec-lock/v1 is still read; v2 adds scope, assumptions, decisions, risks, contracts, the constitution digest, the readiness measured, roles and, for a change, its base. See docs/v2/18-spec-intelligence.md.",
   "type": "object",
@@ -25,7 +25,7 @@
       ]
     },
     "id": {
-      "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/slug"
+      "$ref": "urn:syntra:catalog:v1:envelope#/$defs/slug"
     },
     "title": {
       "type": "string",
@@ -230,10 +230,10 @@
       "additionalProperties": false,
       "properties": {
         "spec": {
-          "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/slug"
+          "$ref": "urn:syntra:catalog:v1:envelope#/$defs/slug"
         },
         "change": {
-          "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/slug"
+          "$ref": "urn:syntra:catalog:v1:envelope#/$defs/slug"
         },
         "removed": {
           "type": "array",
@@ -372,13 +372,13 @@
         "gates": {
           "type": "array",
           "items": {
-            "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/gateId"
+            "$ref": "urn:syntra:catalog:v1:envelope#/$defs/gateId"
           }
         },
         "agent": {
           "oneOf": [
             {
-              "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/agentId"
+              "$ref": "urn:syntra:catalog:v1:envelope#/$defs/agentId"
             },
             {
               "type": "null"

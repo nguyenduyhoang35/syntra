@@ -18,7 +18,7 @@ The user guide is [docs/guides/engineering-foundation.md](../guides/engineering-
 | Project facts | `detectProject` | `core/foundation/project-facts.ts`: versions from manifests, the stack and its architecture signals |
 | Running tests | The repository's vitest for Node; system Python and Maven | `verifyImplementation`, which records evidence bound to a digest of the source |
 | Quality gates | Gate engine, evidence store, profiles | `gate.foundation-standards`, `gate.foundation-provenance`, `gate.license-compliance` (opt-in) |
-| Agents | The 9 canonical catalog agents (`aliasOf: null`) | 18 roles over them (`core/team/roles.ts`); no new agent |
+| Agents | The 9 canonical catalog agents | 18 roles over them (`core/team/roles.ts`); no new agent |
 | Workflows | Catalog workflows `wf.*`, spec, plan, run, gates | 8 delivery modes mapping stages to those (`core/team/workflow.ts`); no new engine |
 | Context | Context pack assembler and budget | A `foundation` category, narrowed by `--role` |
 
@@ -128,7 +128,7 @@ reasons and cautions.
 
 ## 5. Applying and adopting
 
-- **`foundation adopt <std…>`** records standards in `.ai-agent-setup/foundations.lock.json`.
+- **`foundation adopt <std…>`** records standards in `.syntra/foundations.lock.json`.
   `foundation check` and `gate.foundation-standards` then run their checks.
 - **`foundation apply <impl>`** copies an implementation's files into the project:
   - it adopts the standards the implementation depends on;

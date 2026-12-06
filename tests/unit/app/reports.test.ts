@@ -8,10 +8,10 @@ import { gateReportErrors, type GateRecord, type GateReport } from '../../../src
 import { SchemaValidator } from '../../../src/registry';
 import { writeTree } from '../../helpers/fs-tree';
 import { PLAN_ID, projectWithPlan } from '../../helpers/run-project';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const schemas = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas'));
-const validateReport = (value: unknown) => schemas.validate('urn:ai-agent-setup:contracts:v1:gate-report', value);
+const validateReport = (value: unknown) => schemas.validate('urn:syntra:contracts:v1:gate-report', value);
 
 function record(gate: string, status: GateRecord['status']): GateRecord {
   return {
@@ -80,8 +80,8 @@ describe('gate report contract (W2.2-05)', () => {
 });
 
 function history(root: string, entries: Array<Record<string, unknown>>): void {
-  mkdirSync(join(root, '.ai-agent-setup', 'gates'), { recursive: true });
-  for (const entry of entries) appendFileSync(join(root, '.ai-agent-setup', 'gates', 'history.jsonl'), `${JSON.stringify({ reason: null, ...entry })}\n`);
+  mkdirSync(join(root, '.syntra', 'gates'), { recursive: true });
+  for (const entry of entries) appendFileSync(join(root, '.syntra', 'gates', 'history.jsonl'), `${JSON.stringify({ reason: null, ...entry })}\n`);
 }
 
 describe('execution report across runs (W2.2-05)', () => {
@@ -98,7 +98,7 @@ describe('execution report across runs (W2.2-05)', () => {
     const cancelled = approveRun(root, createRun(root, PLAN_ID).runId, 'user');
     recordEvent(root, cancelled.runId, { type: 'RUN_CANCELLED', source: 'user', reason: 'stopped' });
     const tampered = approveRun(root, createRun(root, PLAN_ID).runId, 'user');
-    const planFile = join(root, '.ai-agent-setup', 'runs', tampered.runId, 'execution-plan.json');
+    const planFile = join(root, '.syntra', 'runs', tampered.runId, 'execution-plan.json');
     writeFileSync(planFile, readFileSync(planFile, 'utf8').replace('"revision": 1', '"revision": 7'));
 
     const report = buildExecutionReport(root);
@@ -108,7 +108,7 @@ describe('execution report across runs (W2.2-05)', () => {
     expect(report.runs.items.find((run) => run.runId === tampered.runId)).toMatchObject({ status: 'UNREADABLE', integrity: null });
     expect(report.runs.items.find((run) => run.runId === pending.runId)).toMatchObject({ status: 'NOT_VERIFIED', steps: 2, stepsSucceeded: 0 });
     // Read-only: no result.json written.
-    expect(() => readFileSync(join(root, '.ai-agent-setup', 'runs', pending.runId, 'result.json'))).toThrow();
+    expect(() => readFileSync(join(root, '.syntra', 'runs', pending.runId, 'result.json'))).toThrow();
   });
 
   it('should summarise gate history: verified pass rate, measured durations, mixed results on one commit', () => {

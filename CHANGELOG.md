@@ -32,7 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   They may not ask for more than `fs.read`/`fs.write` without a grant, and their agents must list their
   tools; pack agents are not written for Codex, whose agent files cannot limit tools. An entry that
   would write a file another entry writes is refused (`E_OUTPUT_COLLISION`), and so is one that takes a
-  toolkit name (`E_PACK_NAME_TAKEN`). The digest is locked in `.ai-agent-setup/packs.lock.json`. Each
+  toolkit name (`E_PACK_NAME_TAKEN`). The digest is locked in `.syntra/packs.lock.json`. Each
   install is also approved on this machine with a key that is not in the project, so a lock and pack
   copied in by someone else are not used until a person runs `pack approve`, and `pack update` does not
   take the source or grants of an unapproved lock. Every setup checks both. `rollback` undoes pack
@@ -55,7 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   locked spec or in `gates.json`) with its version at the base commit, and fails on a change that can
   break an existing client. Intended breaking changes are accepted by a person in `gates.json`; protobuf
   contracts are NOT_VERIFIED.
-- `gate.runtime-journey` (preview): runs the journeys in `.ai-agent-setup/journeys/` in headless Chrome
+- `gate.runtime-journey` (preview): runs the journeys in `.syntra/journeys/` in headless Chrome
   (DevTools protocol over a pipe). It can start the project's server, and fails on a failed step, a
   console error, an uncaught exception or a failed request, with screenshots as evidence. See
   docs/guides/runtime-verification.md.
@@ -65,7 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is append-only, decisions are signed, and only approved, trusted entries reach an agent, as advice
   in the spec context package. See docs/guides/project-memory.md.
 - `handoff write|show`: where work stands (spec tasks and notes, recent runs, changed files, memory,
-  next steps), written to `.ai-agent-setup/handoff/`.
+  next steps), written to `.syntra/handoff/`.
 - Runtime isolation on Linux: profile `restricted` through bubblewrap (`linux-bubblewrap` provider),
   with a live probe that refuses when bwrap is missing or user namespaces are blocked. Verified on one
   kernel (6.8 aarch64); see docs/v2/12 §1b for the differences from macOS.
@@ -74,7 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its count and what it is out of. Not measured shows as `n/a`, not 0.
 
 ### Security
-- The policy hook now also checks the command run by `create-ai-agent-setup context run -- <command>`
+- The policy hook now also checks the command run by `create-syntra context run -- <command>`
   (with `npx`, `npx -y` or `node`), so offloading output does not hide a command from a policy. Generated
   hook files change accordingly.
 - `setup`, `update` and `rollback` refuse, before any write, paths and links that lead outside the project
@@ -92,10 +92,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `.git/hooks/`, `.git/config`), so an agent cannot change the hooks or settings that check it.
 - CLI output and errors replace control characters with `?`, and the schema validator quotes unknown
   property names, so a crafted lock, index or argument cannot send terminal escapes.
-- V1 `settings.json` (downloaded by 1.x into every new project) no longer pre-approves every `rm`, `curl`,
-  `git`, `node`, `docker`, file change, page fetch or MCP tool, and no longer contains paths of the
-  maintainer's machine. Read-only, test and bookkeeping commands stay allowed; deleting, pushing and
-  publishing ask first. Existing projects are not changed: see step 4 of the migration guide.
 
 ### Added
 - Spec intelligence (opt-in, [doc 18](docs/v2/18-spec-intelligence.md)), built on Spec Core. Specs
@@ -143,6 +139,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `THIRD_PARTY_NOTICES.md` in the package.
 
 ### Changed
+- The benchmark compares two arms, A (Syntra permissions and policy hook only) and C (Syntra default
+  profile); the +10 pp hypothesis is C vs A. A full plan is 216 trials.
+- `setup` warns `W_EXISTING_PERMISSIONS` (was `W_V1_PERMISSIONS`, 1.x projects only) for every
+  project whose `.claude/settings.json` keeps allow rules; it still never deletes them.
+- The ten agents that were aliases (backend, code-reviewer, copywriter-seo, frontend, mobile,
+  project-manager, qa, systems-architect, test-engineer, ui-ux-designer) are plain agents: they now get
+  least-privilege `tools` and `disallowedTools` like the others, where they had no tool limits. Their
+  instructions are unchanged. The catalog lists 19 agents.
+- `update` on a project without an installation says "No Syntra installation".
+- **Renamed to Syntra** (ADR-030). The npm package and CLI are `create-syntra`, the project
+  directory is `.syntra/`, managed sections are marked `syntra:begin`/`syntra:end`, hooks live in
+  `.claude/hooks/syntra/` and `.codex/hooks/syntra/`, environment variables start with `SYNTRA_`,
+  contracts are `urn:syntra:…` and entries use `catalog.syntra/v1`, `foundation.syntra/v1` and
+  `pack.syntra/v1`. Projects installed by an earlier 2.x build are not migrated: roll back with that
+  build, then run `setup` again. The repository is `nguyenduyhoang35/syntra`.
 - The install journal also records deleted files, with a backup, so `rollback` restores them.
 - Commands piped into a reader that stops early (`| head`) exit quietly instead of printing an EPIPE error.
 - `run deliver --host` with a known host that has no delivery adapter now says UNSUPPORTED and what to
@@ -158,7 +169,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Projects with a language other than JavaScript and TypeScript get neutral text for `/build`, `/test`,
   `/debug`, `/review`, `/plan`, `/simplify`, `/deploy`, the deploy skill, and the backend, frontend, mobile,
   QA, security-auditor and systems-architect agents: they use the project's own stack, commands and gates
-  instead of npm, Prisma or React. JavaScript-only projects keep the V1 text word for word.
+  instead of npm, Prisma or React. JavaScript-only projects keep the JavaScript text word for word.
 - Projects without JavaScript or TypeScript no longer get the React, React Native, Prisma, Node and NestJS
   skills, nor the JavaScript `code-style`, `project-structure` and `tech-stack` rules: framework signals
   were ignored, so these went to every project. JavaScript and TypeScript projects and empty directories
@@ -177,7 +188,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tool.mcp-slack`: its npm package is no longer supported and the official server needs an OAuth app
   registered by each workspace.
 
+### Removed
+- Everything left from the 1.x product (ADR-031): the pinned 1.x baseline and benchmark arm B, the
+  characterization and 1.x tests, the detection of 1.x projects, the agent alias field (`aliasOf`), the
+  `.claude/`, `.agents/` and `templates/.claude`/`templates/.agents` folders, `AGENTS.md`, `examples/`,
+  `Makefile`, `.env.example`, `scripts/compile-skills.js`, `scripts/create-project.js`,
+  `scripts/init.sh`, the migration guide and the design documents 01, 02, 03, 07 and 14.
+- `benchmark-report` no longer has `v1Commit`; arms are `A` and `C`, and the only pair is `C-A`.
+
 ### Fixed
+- Documentation and the honesty rule told users to run a command under an npm name the project
+  does not own, so it would have downloaded and run someone else's code. They now say
+  `npx create-syntra …`. Do not run `npx syntra`: that name also belongs to an unrelated package.
 - Packs from git or a registry: the fetched files no longer depend on the user's git line-ending settings
   (`core.autocrlf`, on by default in Git for Windows). Such a setting turned LF into CRLF, so a correct
   pack failed the digest its registry published.
@@ -209,9 +231,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `UPSTASH_API_KEY` instead. Vercel, Linear, Cloudflare, Stripe and Browserbase now sign in with OAuth.
 - Codex: MCP credentials were written as a literal `${NAME}`, which Codex does not expand; they are now
   passed with `env_vars` / `bearer_token_env_var`, and remote servers use only fields Codex accepts.
-- V1 hooks (downloaded by 1.x): they read a `$TOOL_INPUT` variable that does not exist; they now read
-  stdin, never block, never download tools and use paths that survive a directory change. The secret
-  scan now matches private keys, and the type check uses the project's tsconfig.
 
 ## [2.1.1] - 2026-11-26
 
@@ -223,7 +242,7 @@ below.
 - The README is rewritten around what users need (quick start, supported languages, everyday
   commands, current limitations); the full command reference moves to
   [docs/guides/cli-reference.md](docs/guides/cli-reference.md).
-- The repository moved to `nguyenduyhoang35/ai-agent-setup`; `package.json` links point there.
+- The repository moved to `nguyenduyhoang35/syntra`; `package.json` links point there.
 - The CLI help no longer calls V2 a preview.
 
 ## [2.1.0] - 2026-11-25
@@ -234,7 +253,7 @@ breaking change: Node projects get the same configuration as with 2.0.0.
 Known limitations: the audit tools' result sentences (Go, Python, Rust, Ruby, PHP, .NET) follow
 their documentation and were not verified against installed tools; a mismatch gives NOT_VERIFIED,
 never a false PASS. No benchmark per language has run yet, so no effectiveness claim is made. The
-2.0.0 limitations still apply ([release notes](docs/v2/14-release-notes-2.0.0.md)).
+2.0.0 limitations still apply (release notes, docs/v2/14, deleted by ADR-031).
 
 ### Added
 - Gates for every stack ([docs/v2/16 §4](docs/v2/16-language-packs.md)): the dependency audit runs
@@ -261,15 +280,14 @@ never a false PASS. No benchmark per language has run yet, so no effectiveness c
 
 First stable V2 release, on the npm dist-tag `latest`; the content is that of 2.0.0-alpha.0. 1.x gets
 security fixes until 2027-05-25 (OQ-08). The known limitations of the
-[release notes](docs/v2/14-release-notes-2.0.0.md) still apply: Codex is partly verified, no
+release notes (docs/v2/14, deleted by ADR-031) still apply: Codex is partly verified, no
 V1-vs-V2 benchmark has run, `--isolation restricted` is a macOS preview (ADR-017 proposed), and the
 routing figures come from a development set.
 
 ## [2.0.0-alpha.0] - 2026-11-25
 
 First V2 pre-release, on the npm dist-tag `next`. Design:
-[docs/v2](docs/v2/README.md). Upgrade steps: [Migrating from V1](docs/guides/migrating-from-v1.md).
-Release notes: [docs/v2/14](docs/v2/14-release-notes-2.0.0.md).
+[docs/v2](docs/v2/README.md). Release notes: docs/v2/14 (deleted by ADR-031).
 
 ### Added
 - `npm run smoke:host -- --host claude-code|codex`: a bounded smoke test of plan delivery on an
@@ -325,7 +343,7 @@ Release notes: [docs/v2/14](docs/v2/14-release-notes-2.0.0.md).
 - Runtime Isolation (W2.2-09, ADR-017 proposed): `isolation check` and `run deliver --isolation
   none|restricted|isolated --network allow|deny --pass-env names`. On macOS, `restricted` runs the host
   in a Seatbelt kernel sandbox (key, credentials, home and temporary directories closed; workspace
-  only; `.ai-agent-setup/` read-only; no signals to other processes; optional network deny-all);
+  only; `.syntra/` read-only; no signals to other processes; optional network deny-all);
   step events go through a host-side inbox signed by the orchestrator; every descendant is killed at
   the end of the run. `isolated` (separate OS user), Linux and Windows are refused with the reason;
   nothing falls back to a weaker profile. Security tests: docs/v2/12.
@@ -336,7 +354,7 @@ Release notes: [docs/v2/14](docs/v2/14-release-notes-2.0.0.md).
 - Policy hook for both hosts: asks before destructive commands and blocks writing credentials in
   known token formats.
 - Safe installer: dry-run, unified diff, conflict strategies, journaled atomic apply with backups,
-  automatic rollback on failure, `rollback`, `doctor`, and `.ai-agent-setup/manifest.json`.
+  automatic rollback on failure, `rollback`, `doctor`, and `.syntra/manifest.json`.
 - Commands `setup`, `diff`, `doctor`, `rollback` and `catalog validate`, plus `--adapter`, `--profile`,
   `--strategy` and `--enable-tool`.
 - Project detection for JavaScript/TypeScript, Python, Java/Kotlin, Go, .NET, Rust, Ruby, PHP,
@@ -381,7 +399,7 @@ Release notes: [docs/v2/14](docs/v2/14-release-notes-2.0.0.md).
   `DEPENDENCY_ORDER_VIOLATION`; gates run only after the dependencies succeeded; a pending approval is
   never lost and keeps the run from SUCCEEDED. `run-result` rules version 2 (`deferred`,
   `approval.pending`); `run status` reports what changed when an old log is replayed.
-- Runtime state protection: mandatory policy rules deny agent writes to `.ai-agent-setup/**` (file
+- Runtime state protection: mandatory policy rules deny agent writes to `.syntra/**` (file
   tools, Codex patches and shell writes) and ask before other shell access; policies can now match
   written paths (`match.paths`). A gate never passes on a command that checks nothing. A guard, not
   a security boundary against code the agent runs under the same account.
@@ -456,262 +474,6 @@ Release notes: [docs/v2/14](docs/v2/14-release-notes-2.0.0.md).
 ### Deprecated
 - `scripts/init.sh`, `scripts/create-project.js`, `make init` and `make copy` (removal planned for
   2.1).
-
-### Also on `main` since 1.6.1 (not in any npm release)
-- `data-transform` skill (a993136, a47a057, 51bfc3a).
-- Vietnamese README (182e046).
-
-## [1.6.1] - 2026-06-02
-
-- Published the changes listed under 1.6.0 below; there is no separate `v1.6.0` tag in git.
-- Redesigned README (0c42fd1).
-- Known issue: `--version` printed `1.5.1` (fixed in 2.0).
-
-## [1.6.0] - 2026-06-02
-
-### Added
-- **Hooks System** — Automated checks before/after tool operations
-  - PreToolUse hooks: `security-scan.sh` (block secrets), `lint-check.sh`
-  - PostToolUse hooks: `auto-format.sh`, `typescript-check.sh`, `console-log-warn.sh`
-  - Lifecycle hooks: `session-summary.sh`, `cost-tracker.sh`
-  - `.claude/hooks/README.md` with documentation
-- **MCP Server Configs** — Pre-configured MCP servers collection
-  - `mcp-servers.json` — Full collection (16 servers)
-  - `mcp-servers.minimal.json` — Minimal set (3 servers)
-  - `.env.example` — Environment variables template
-  - Servers: Supabase, Vercel, Playwright, GitHub, Sentry, and more
-- **Build Resolver Agents** — Specialized agents for fixing build errors
-  - `react-build-resolver.md` — React/Next.js build errors
-  - `react-native-resolver.md` — Metro, iOS, Android build errors
-  - `node-build-resolver.md` — npm, TypeScript, ESM/CJS issues
-  - `prisma-resolver.md` — Migration, schema, query errors
-- **Language-Specific Rules** — Best practices for specific languages
-  - `typescript-patterns.md` — Type safety, generics, utility types
-  - `python-patterns.md` — PEP8, type hints, async patterns
-  - `sql-patterns.md` — Query optimization, N+1 prevention, indexes
-
-### Changed
-- Updated CLAUDE.md with Hooks System and MCP Configs sections
-- Updated README.md with new features documentation
-- Agent count increased from 11 to 15
-- Rule count increased from 14 to 17
-
----
-
-## [1.5.1] - 2026-05-26
-
-### Added
-- **Honesty Rule** — Optional rule to reduce AI hallucinations
-  - New CLI flag `--honesty` / `-H` to include honesty rule
-  - Interactive prompt (Step 8) asking user to include rule
-  - Rule instructs Claude to:
-    - Acknowledge uncertainty instead of fabricating answers
-    - Never invent sources, statistics, or quotes
-    - Flag information that may be outdated
-- **Honesty Guide** — Documentation for setting up honesty prompt
-  - `docs/guides/claude-honesty-prompt.md` (English)
-  - `docs/guides/claude-honesty-prompt-vi.md` (Vietnamese)
-
-### Changed
-- CLI now has 9 steps (added honesty rule step after CodeGraph)
-- Updated rules count from 13 to 14
-
----
-
-## [1.5.0] - 2026-05-25
-
-### Added
-- **UI Library Selection** for frontend projects
-  - New CLI flag `--ui` / `-u` to specify UI library
-  - Interactive prompt for UI library selection
-  - 4 UI library options: `shadcn`, `antd`, `chakra`, `semantic`
-- **UI Config Templates** (`templates/ui-configs/`)
-  - `shadcn/` — Radix UI + Tailwind CSS components (Button, Input, Card)
-  - `antd/` — Ant Design components with Tailwind integration
-  - `chakra/` — Chakra UI components with theme provider
-  - `semantic/` — Semantic UI React components
-- **Tailwind + Ant Design Compatibility**
-  - Automatic `important: true` in tailwind.config for antd
-  - Automatic `preflight: false` to prevent Tailwind resetting antd styles
-- **Component Files**: Each UI library includes Button, Input, Card components
-
-### Changed
-- CLI now shows UI library in configuration summary
-- Commit label includes UI (e.g., `frontend/nextjs/antd`, `frontend/vite/shadcn`)
-- Updated README with UI library examples
-
-### Technical Details
-- New `mergeUIConfig()` function handles:
-  - Dependency merging into package.json
-  - File copying from ui-configs to project
-  - Tailwind config modifications for antd compatibility
-
----
-
-## [1.4.0] - 2026-05-25
-
-### Added
-- **NestJS Backend Template** (`templates/backend-nestjs/`)
-  - Full NestJS setup with TypeScript
-  - Prisma ORM with User model and Role enum
-  - JWT authentication with Passport
-  - Role-based access control (RBAC) with `@Roles()` decorator
-  - Redis caching via `@nestjs/cache-manager`
-  - Swagger/OpenAPI documentation at `/api-docs`
-  - Global HTTP exception filter
-  - Custom decorators (`@CurrentUser`, `@Roles`)
-  - Repository pattern for data access
-  - Modular structure (auth, users modules)
-- **Backend Framework Selection** in CLI
-  - New prompt: "Backend framework: Express or NestJS?"
-  - Express remains the default for quick setup
-  - NestJS option for enterprise/DI patterns
-
-### Changed
-- CLI now shows framework in summary for backend projects
-- Commit label includes framework (e.g., `backend/nestjs`, `backend/express`)
-- Updated README with NestJS documentation
-
----
-
-## [1.3.5] - 2026-05-25
-
-### Added
-- **NestJS Skill**: New `nestjs-backend` skill for enterprise NestJS development
-  - Dependency Injection patterns
-  - Guards, Interceptors, Pipes
-  - TypeORM/Prisma integration
-  - Microservices patterns
-- **Impact Levels**: All skills now include severity levels (CRITICAL, HIGH, MEDIUM)
-- **Compile Script**: `scripts/compile-skills.js` generates `AGENTS.md` from all skills
-- **AGENTS.md**: Auto-generated compiled output of all skills
-
-### Changed
-- **Skills Updated**: All 6 skills now have impact level annotations
-- **Better Organization**: Skills follow agent-nestjs-skills patterns
-
----
-
-## [1.3.3] - 2026-05-25
-
-### Added
-- **Agent Skills (Open Standard)**: Added 5 skills following [agentskills.io](https://agentskills.io) standard
-  - `nodejs-backend` — Express, Prisma, Redis, BullMQ patterns
-  - `react-frontend` — Next.js/Vite, TailwindCSS, Zustand, TanStack Query
-  - `react-native-mobile` — Expo/RN CLI, NativeWind, React Navigation
-  - `code-review` — Five-axis code review framework
-  - `tdd` — Test-Driven Development workflow
-- **`.agents/skills/` Directory**: Skills compatible with 30+ AI agents
-- **Agent Skills Badge**: Added compatibility badge to README
-
-### Changed
-- **README Reorganization**: Complete restructure for better readability
-  - Added Table of Contents
-  - Grouped installation methods together
-  - Created dedicated Integrations section
-  - Added compatible agents table with install commands
-  - Added Related Projects section
-
-### Compatible Agents
-Claude Code, Cursor, VS Code Copilot, OpenAI Codex, Gemini CLI, Junie, OpenCode, OpenHands, and 20+ more
-
----
-
-## [1.3.2] - 2026-05-25
-
-### Added
-- **CodeGraph Integration**: Optional MCP server for semantic code exploration
-  - New CLI flag `--codegraph` / `-c` to setup during project creation
-  - Interactive prompt (step 7) asking about CodeGraph setup
-  - Auto-runs `npx @colbymchenry/codegraph init -i` when enabled
-- **Documentation**: Added "Recommended Tools" section to CLAUDE.md with CodeGraph benefits and usage
-
-### CodeGraph Benefits
-- 57% fewer tokens processed
-- 35% cost reduction on average
-- 46% faster responses
-- 71% fewer tool calls
-
----
-
-## [1.3.1] - 2026-05-21
-
-### Changed
-- Version bump for npm publish fix
-
----
-
-## [1.3.0] - 2026-05-21
-
-### Added
-- **Pre-built Templates**: All project types now use pre-built templates instead of generating code inline
-- **Template Directory**: `templates/` folder with ready-to-use project structures
-
-### Changed
-- CLI now copies from `templates/` directory for faster project creation
-- Improved placeholder replacement for project configuration
-
----
-
-## [1.2.0] - 2026-05-20
-
-### Added
-- **Project Templates**: Added `templates/` folder with pre-configured project structures
-- **Improved Permissions**: Better default permissions in settings.json
-
----
-
-## [1.1.0] - 2026-04-29
-
-### Added
-- **Mobile Support**: Full React Native development support with both Expo and React Native CLI
-- **Mobile Developer Agent**: New agent (`agents/mobile.md`) for React Native development
-- **Mobile References**: 
-  - `mobile-performance-checklist.md` — FPS, memory, bundle size optimization
-  - `mobile-release-checklist.md` — App Store & Play Store submission requirements
-- **Mobile Examples**: 
-  - `examples/mobile-expo/` — 10 example files for Expo projects
-  - `examples/mobile-cli/` — 8 example files for React Native CLI projects
-- **Mobile Templates**:
-  - `templates/mobile-expo/` — Ready-to-use Expo project template
-  - `templates/mobile-cli/` — Ready-to-use React Native CLI project template
-- **Create Project Script**: Added `mobile-expo` and `mobile-cli` options to `scripts/create-project.js`
-
-### Changed
-- **tech-stack.md**: Added 15 new entries for mobile development (React Native, Expo, NativeWind, React Navigation, MMKV, Reanimated, etc.)
-- **CLAUDE.md**: Added Mobile Developer agent and mobile references to documentation
-
-### Tech Stack (Mobile)
-- Framework: React Native 0.74+ / Expo SDK 51+
-- Navigation: React Navigation 6 / Expo Router
-- Styling: NativeWind (Tailwind CSS)
-- State: Zustand + MMKV
-- Server State: TanStack Query
-- Forms: React Hook Form + Zod
-- Animations: react-native-reanimated
-- Images: expo-image / FastImage
-- Storage: expo-secure-store / react-native-keychain
-
----
-
-## [1.0.0] - 2026-04-28
-
-### Added
-- Initial release with production-ready Claude Code configuration
-- **Workflow**: `/spec` → `/plan` → `/build` → `/test` → `/review` → `/deploy`
-- **10 Agents**: Frontend, Backend, Systems Architect, Code Reviewer, Test Engineer, Security Auditor, QA, Project Manager, UI/UX Designer, Copywriter/SEO
-- **13 Rules**: clean-code, code-style, error-handling, tech-stack, system-design, project-structure, api-conventions, naming-conventions, database, security, monitoring, testing, git-workflow
-- **5 Skills**: TDD, code-review, incremental-implementation, deploy, security-review
-- **4 References**: security-checklist, testing-patterns, performance-checklist, accessibility-checklist
-- **Examples**: Backend (11 files) and Frontend (4 files) sample implementations
-
-### Tech Stack
-- Frontend: Next.js 14, React, Vite, Tailwind CSS, shadcn/ui, Zustand, TanStack Query
-- Backend: Express.js, TypeScript, Prisma, PostgreSQL, Redis, BullMQ
-- Testing: Vitest, Playwright
-- Monitoring: Prometheus, Grafana, Pino
-
----
 
 ## Version Guidelines
 

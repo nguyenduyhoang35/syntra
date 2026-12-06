@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { analyzeImpact, buildProjectModel } from '../../../src/core/project-intelligence';
 import { detectProject } from '../../../src/core/project-detection';
 import { writeTree } from '../../helpers/fs-tree';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 function nestProject(): string {
   const root = mkdtempSync(join(tmpdir(), 'intel-'));

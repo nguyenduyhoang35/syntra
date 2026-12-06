@@ -7,8 +7,8 @@ import { ensureIgnoredDir } from '../run-files';
  * note, a handoff). Append-only JSON lines in the project's ignored state directory; redacted before
  * it is written. When it passes its size limit, the older half is dropped.
  */
-export const JOURNAL = '.ai-agent-setup/context/journal.jsonl';
-const JOURNAL_DIR = '.ai-agent-setup/context';
+export const JOURNAL = '.syntra/context/journal.jsonl';
+const JOURNAL_DIR = '.syntra/context';
 export const MAX_JOURNAL_BYTES = 1024 * 1024;
 
 export type JournalKind = 'command' | 'search' | 'note' | 'handoff' | 'pack';

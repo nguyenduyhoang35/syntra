@@ -72,7 +72,7 @@ function liveProbe(): Capability {
     probeResult = { status: 'UNSUPPORTED', reason: `${SANDBOX_EXEC} is not available` };
     return probeResult;
   }
-  const dir = mkdtempSync(join(tmpdir(), 'ai-agent-setup-probe-'));
+  const dir = mkdtempSync(join(tmpdir(), 'syntra-probe-'));
   try {
     const secret = join(dir, 'secret');
     writeFileSync(secret, 'probe');
@@ -118,7 +118,7 @@ export const seatbeltProvider: IsolationProvider = {
     };
   },
   prepare(policy, command, args): PreparedLaunch {
-    const scratch = realPathLoose(mkdtempSync(join(tmpdir(), 'ai-agent-setup-sandbox-')));
+    const scratch = realPathLoose(mkdtempSync(join(tmpdir(), 'syntra-sandbox-')));
     const profile = seatbeltProfile(policy, scratch);
     const env = { ...policy.environment, TMPDIR: `${scratch}/`, [RUN_MARK_ENV]: randomBytes(16).toString('hex') };
     return {

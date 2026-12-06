@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:gate-result",
+  "$id": "urn:syntra:contracts:v1:gate-result",
   "title": "Quality gate result",
   "description": "PASS requires executed evidence; FAIL and NOT_VERIFIED require a reason (ADR-008). See docs/v2/05 §12.1.",
   "type": "object",
   "required": ["gate", "category", "status", "measured", "evidence", "reason"],
   "additionalProperties": false,
   "properties": {
-    "gate": { "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/gateId" },
+    "gate": { "$ref": "urn:syntra:catalog:v1:envelope#/$defs/gateId" },
     "category": {
       "enum": ["build", "unit", "integration", "e2e", "static-analysis", "security", "dependency-audit", "performance", "accessibility", "documentation", "deployment-readiness"]
     },

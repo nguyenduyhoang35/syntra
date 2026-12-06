@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From ai-agent-setup foundation impl.backend.ts.app-error 1.0.0
+// From Syntra foundation impl.backend.ts.app-error 1.0.0
 import { AppError, withErrorBoundary } from './app-error';
 
 const users = new Map([['u1', { id: 'u1', name: 'Ada' }]]);

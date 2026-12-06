@@ -10,10 +10,6 @@ import { loadCatalogFiles } from '../../../src/registry/loader';
 
 const ROOT = join(__dirname, '../../..');
 const catalog = new Map(loadCatalogFiles(join(ROOT, 'catalog')).raw.map((entry) => [String(entry.value.id), entry.value]));
-const canonical = (id: string) => {
-  const alias = catalog.get(id)?.aliasOf;
-  return typeof alias === 'string' ? alias : id;
-};
 const roleIds = new Set(TEAM_ROLES.map((role) => role.id));
 const gateIds = new Set(GATES.map((gate) => gate.id));
 const isCommand = (line: string) => (COMMANDS as readonly string[]).includes(line.split(' ')[0]!);
@@ -24,9 +20,8 @@ describe('team roles', () => {
     expect(roleIds.size).toBe(18);
   });
 
-  it.each(TEAM_ROLES.map((role) => [role.id, role] as const))('%s is played by a canonical catalog agent and names real assets', (_id, role) => {
+  it.each(TEAM_ROLES.map((role) => [role.id, role] as const))('%s is played by a catalog agent and names real assets', (_id, role) => {
     expect(catalog.get(role.agent)?.kind).toBe('Agent');
-    expect(catalog.get(role.agent)?.aliasOf ?? null).toBeNull();
     for (const skill of role.skills) expect(catalog.get(skill)?.kind, skill).toBe('Skill');
     for (const rule of role.rules) expect(catalog.get(rule)?.kind, rule).toBe('Rule');
     const { registry } = foundationRegistry();
@@ -38,11 +33,11 @@ describe('team roles', () => {
     expect(role.handoff.doneWhen.length).toBeGreaterThan(0);
   });
 
-  it('plays each spec role with the same agent the spec uses', () => {
+  it('links each spec role to a role the spec defines, played by a catalog agent', () => {
     for (const role of TEAM_ROLES.filter((item) => item.specRole)) {
       const spec = ROLES.find((item) => item.id === role.specRole);
       expect(spec, role.id).toBeDefined();
-      expect(canonical(spec!.agent), role.id).toBe(role.agent);
+      expect(catalog.get(spec!.agent)?.kind, role.id).toBe('Agent');
     }
   });
 

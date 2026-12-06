@@ -25,8 +25,8 @@ import { mac, macMatches, readProjectKey, type ProjectKey } from './integrity';
 import { computeRunResult, ensureProjectKey } from './runs';
 
 /** Committed with the project: the team's memory. A sandboxed agent can read it but not write it. */
-export const MEMORY_DIR = '.ai-agent-setup/memory';
-const SCHEMA = 'urn:ai-agent-setup:contracts:v1:memory-record';
+export const MEMORY_DIR = '.syntra/memory';
+const SCHEMA = 'urn:syntra:contracts:v1:memory-record';
 const PACKAGE_ROOT = join(__dirname, '..', '..');
 
 /**

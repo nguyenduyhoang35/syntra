@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { runRoutingEvaluation } from '../../src/app/routing-eval-run';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * Regression floors for the routing evaluation (docs/v2/09 §4). The floors equal the values measured

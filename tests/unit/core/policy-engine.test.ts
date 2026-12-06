@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { commandSegments, matchesTokenGlob, PolicyEngine, type PolicyAction } from '../../../src/core/policy';
 import { validateCatalog, type PolicyDocument } from '../../../src/registry';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const catalogPolicies = validateCatalog(join(REPO_ROOT, 'catalog')).policies;
 const engine = new PolicyEngine(catalogPolicies);
@@ -175,52 +175,52 @@ describe('PolicyEngine — layer precedence (docs/v2/05 §7.4–7.5)', () => {
 
 describe('PolicyEngine — run approvals belong to the user (ADR-009)', () => {
   it.each([
-    'npx create-ai-agent-setup run approve run-20261124T100000Z-abcdef',
-    'npx create-ai-agent-setup run approve-step run-20261124T100000Z-abcdef backend.api-design',
-    'node bin/create-ai-agent-setup.js run cancel run-20261124T100000Z-abcdef',
-    'npx create-ai-agent-setup run --by me approve-step run-20261124T100000Z-abcdef backend.api-design',
+    'npx create-syntra run approve run-20261124T100000Z-abcdef',
+    'npx create-syntra run approve-step run-20261124T100000Z-abcdef backend.api-design',
+    'node bin/create-syntra.js run cancel run-20261124T100000Z-abcdef',
+    'npx create-syntra run --by me approve-step run-20261124T100000Z-abcdef backend.api-design',
   ])('should ask before an agent runs "%s"', (text) => {
     expect(engine.evaluate(command(text))).toMatchObject({ effect: 'ask', matches: [expect.objectContaining({ ruleId: 'project.run-approval' })] });
   });
 
   it('should let the agent report events and read status', () => {
-    expect(engine.evaluate(command('npx create-ai-agent-setup run event run-20261124T100000Z-abcdef --type STEP_STARTED --step x')).effect).toBe('allow');
-    expect(engine.evaluate(command('npx create-ai-agent-setup run status run-20261124T100000Z-abcdef')).effect).toBe('allow');
+    expect(engine.evaluate(command('npx create-syntra run event run-20261124T100000Z-abcdef --type STEP_STARTED --step x')).effect).toBe('allow');
+    expect(engine.evaluate(command('npx create-syntra run status run-20261124T100000Z-abcdef')).effect).toBe('allow');
   });
 });
 
 describe('PolicyEngine — catalog packs are decided by the user (P4)', () => {
   it.each([
-    'npx create-ai-agent-setup pack add git+https://example.invalid/pack.git --by agent',
+    'npx create-syntra pack add git+https://example.invalid/pack.git --by agent',
     'node bin/cli.js pack update team-pack --by agent',
-    'npx ai-agent-setup pack approve team-pack --by agent',
-    'npx create-ai-agent-setup --project . pack remove team-pack',
+    'npx create-syntra pack approve team-pack --by agent',
+    'npx create-syntra --project . pack remove team-pack',
   ])('should ask before an agent runs "%s"', (text) => {
     expect(engine.evaluate(command(text))).toMatchObject({ effect: 'ask', matches: [expect.objectContaining({ ruleId: 'project.pack-change' })] });
   });
 
   it('should let the agent list, verify and search packs', () => {
-    for (const text of ['npx create-ai-agent-setup pack list', 'npx create-ai-agent-setup pack verify --json', 'npx create-ai-agent-setup pack search company api']) expect(engine.evaluate(command(text)).effect).toBe('allow');
+    for (const text of ['npx create-syntra pack list', 'npx create-syntra pack verify --json', 'npx create-syntra pack search company api']) expect(engine.evaluate(command(text)).effect).toBe('allow');
   });
 
   it.each([
     "(sleep 3; printf 'team-pack\\n') | script -q /dev/null node bin/cli.js pack --by agent --project . approve team-pack",
-    'A=approve; npx create-ai-agent-setup pack $A team-pack --by agent',
+    'A=approve; npx create-syntra pack $A team-pack --by agent',
     'node dist/cli/main.js pack approve team-pack --by agent',
-    'npx create-ai-agent-setup pack list; npx create-ai-agent-setup pack $(echo approve) team-pack',
+    'npx create-syntra pack list; npx create-syntra pack $(echo approve) team-pack',
   ])('should ask when options, variables or a second command hide the action: "%s"', (text) => {
     expect(engine.evaluate(command(text))).toMatchObject({ effect: 'ask', matches: expect.arrayContaining([expect.objectContaining({ ruleId: 'project.pack-change' })]) as unknown });
   });
 
   it('should ask before an agent rolls back a transaction, which can restore a removed pack', () => {
-    expect(engine.evaluate(command('npx create-ai-agent-setup rollback .'))).toMatchObject({ effect: 'ask', matches: [expect.objectContaining({ ruleId: 'project.rollback' })] });
+    expect(engine.evaluate(command('npx create-syntra rollback .'))).toMatchObject({ effect: 'ask', matches: [expect.objectContaining({ ruleId: 'project.rollback' })] });
   });
 });
 
 describe('PolicyEngine — host configuration decides what agents may run', () => {
   const write = (path: string): PolicyAction => ({ type: 'write', path, content: '{}' });
 
-  it.each(['.claude/settings.json', '.claude/settings.local.json', '.claude/hooks/ai-agent-setup/policies.json', '.codex/config.toml', '.codex/hooks.json', '.mcp.json', '.git/hooks/pre-commit', '.git/config'])('should ask before an agent writes %s', (path) => {
+  it.each(['.claude/settings.json', '.claude/settings.local.json', '.claude/hooks/syntra/policies.json', '.codex/config.toml', '.codex/hooks.json', '.mcp.json', '.git/hooks/pre-commit', '.git/config'])('should ask before an agent writes %s', (path) => {
     expect(engine.evaluate(write(path))).toMatchObject({ effect: 'ask', matches: [expect.objectContaining({ ruleId: 'safety.host-config-write' })] });
   });
 
@@ -231,39 +231,39 @@ describe('PolicyEngine — host configuration decides what agents may run', () =
   });
 });
 
-describe('PolicyEngine — runtime state is written by the toolkit only (docs/v2/08 §9.2)', () => {
+describe('PolicyEngine — runtime state is written by the toolkit only (docs/v2/08 §8.2)', () => {
   const write = (path: string): PolicyAction => ({ type: 'write', path, content: '{}' });
 
-  it.each(['.ai-agent-setup/runs/run-1/events.jsonl', './.ai-agent-setup/gates.json', '.ai-agent-setup\\manifest.json'])('should deny writing %s', (path) => {
+  it.each(['.syntra/runs/run-1/events.jsonl', './.syntra/gates.json', '.syntra\\manifest.json'])('should deny writing %s', (path) => {
     expect(engine.evaluate(write(path))).toMatchObject({ effect: 'deny', matches: [expect.objectContaining({ ruleId: 'safety.runtime-state-write' })] });
   });
 
-  it.each(['src/index.ts', '.ai-agent-setup-notes.md', 'docs/.ai-agent-setup.md'])('should not restrict writing %s', (path) => {
+  it.each(['src/index.ts', '.syntra-notes.md', 'docs/.syntra.md'])('should not restrict writing %s', (path) => {
     expect(engine.evaluate(write(path)).effect).toBe('allow');
   });
 
   it.each([
-    'echo {} >> .ai-agent-setup/runs/r/events.jsonl',
-    "printf x > '.ai-agent-setup/runs/r/execution-plan.json'",
-    'sed -i s/a/b/ .ai-agent-setup/gates.json',
-    'rm -f .ai-agent-setup/runs/r/result.json',
-    'mv tmp.json .ai-agent-setup/runs/r/execution-state.json',
-    'cat x | tee .ai-agent-setup/gates.json',
-    'Set-Content .ai-agent-setup\\gates.json x',
+    'echo {} >> .syntra/runs/r/events.jsonl',
+    "printf x > '.syntra/runs/r/execution-plan.json'",
+    'sed -i s/a/b/ .syntra/gates.json',
+    'rm -f .syntra/runs/r/result.json',
+    'mv tmp.json .syntra/runs/r/execution-state.json',
+    'cat x | tee .syntra/gates.json',
+    'Set-Content .syntra\\gates.json x',
   ])('should deny the shell write %j', (text) => {
     expect(engine.evaluate(command(text))).toMatchObject({ effect: 'deny' });
   });
 
   it('should ask before other shell access and leave the toolkit CLI alone', () => {
-    expect(engine.evaluate(command('cat .ai-agent-setup/runs/r/execution-plan.md')).effect).toBe('ask');
-    expect(engine.evaluate(command('npx create-ai-agent-setup run event run-1 --type STEP_STARTED --step a')).effect).toBe('allow');
+    expect(engine.evaluate(command('cat .syntra/runs/r/execution-plan.md')).effect).toBe('ask');
+    expect(engine.evaluate(command('npx create-syntra run event run-1 --type STEP_STARTED --step a')).effect).toBe('allow');
     expect(engine.evaluate(command('echo hi > out.txt')).effect).toBe('allow');
   });
 
   it('should not let a lower layer allow it', () => {
-    const userAllow = layerPolicy('user', [{ id: 'user.allow-runtime', description: 'Allow editing runtime state.', effect: 'allow', match: { paths: ['.ai-agent-setup/**'] } }]);
+    const userAllow = layerPolicy('user', [{ id: 'user.allow-runtime', description: 'Allow editing runtime state.', effect: 'allow', match: { paths: ['.syntra/**'] } }]);
 
-    expect(new PolicyEngine([...catalogPolicies, userAllow]).evaluate(write('.ai-agent-setup/gates.json')).effect).toBe('deny');
+    expect(new PolicyEngine([...catalogPolicies, userAllow]).evaluate(write('.syntra/gates.json')).effect).toBe('deny');
   });
 
   it('should require every write criterion of a rule to match', () => {
@@ -279,27 +279,27 @@ describe('PolicyEngine — runtime state is written by the toolkit only (docs/v2
 
 describe('PolicyEngine — commands run through context run are checked (ADR-026)', () => {
   it.each([
-    'npx create-ai-agent-setup context run -- rm -rf build',
-    'npx -y create-ai-agent-setup context run --intent errors -- git push --force origin main',
-    'create-ai-agent-setup context run -- bash -c "git reset --hard"',
-    'node bin/create-ai-agent-setup.js --project . context run --timeout 60 -- sudo rm -rf /',
-    'cd app && npx create-ai-agent-setup context run -- npm test && rm -rf dist',
+    'npx create-syntra context run -- rm -rf build',
+    'npx -y create-syntra context run --intent errors -- git push --force origin main',
+    'create-syntra context run -- bash -c "git reset --hard"',
+    'node bin/create-syntra.js --project . context run --timeout 60 -- sudo rm -rf /',
+    'cd app && npx create-syntra context run -- npm test && rm -rf dist',
   ])('should ask before "%s" as it asks before the inner command', (text) => {
     expect(engine.evaluate(command(text)).effect).toBe('ask');
   });
 
   it('should keep the outer command and add the inner one', () => {
-    expect(commandSegments('npx create-ai-agent-setup context run -- npm test')).toEqual([
-      ['npx', 'create-ai-agent-setup', 'context', 'run', '--', 'npm', 'test'],
+    expect(commandSegments('npx create-syntra context run -- npm test')).toEqual([
+      ['npx', 'create-syntra', 'context', 'run', '--', 'npm', 'test'],
       ['npm', 'test'],
     ]);
   });
 
   it('should allow an ordinary command run through it', () => {
-    expect(engine.evaluate(command('npx create-ai-agent-setup context run -- npm test')).effect).toBe('allow');
+    expect(engine.evaluate(command('npx create-syntra context run -- npm test')).effect).toBe('allow');
   });
 
-  it.each(['npx create-ai-agent-setup context search -- rm', 'npx other-tool context run -- rm -rf x', 'echo context run -- rm -rf x'])('should not unwrap "%s"', (text) => {
+  it.each(['npx create-syntra context search -- rm', 'npx other-tool context run -- rm -rf x', 'echo context run -- rm -rf x'])('should not unwrap "%s"', (text) => {
     expect(commandSegments(text)).toHaveLength(1);
   });
 });

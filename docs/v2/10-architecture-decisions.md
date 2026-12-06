@@ -17,28 +17,27 @@ No approval is implied for anything outside ADR-001–009 and ADR-014–016; ADR
 
 ### ADR-001: Universal AI Engineering OS
 
-- **Context:** V1 is a Claude Code config generator focused on Node/React/React Native
-  ([01](01-current-state-audit.md), [02 §3](02-feature-inventory.md#3-12-domain-coverage-of-existing-assets)).
-  The goal is coverage of the full software lifecycle and a cross-functional audience.
+- **Context:** The starting point was a Claude Code configuration generator focused on
+  Node/React/React Native. The goal is coverage of the full software lifecycle and a cross-functional audience.
 - **Decision:** The product is a Universal AI Engineering OS. All 12 capability domains are
   first-class catalog entities from V2.0 ([05 §6.7](05-architecture-specification.md#67-initial-domain-catalog-v20-foundation)).
 - **Alternatives considered:** (a) stay a Claude Code configuration pack and add stacks over time;
   (b) cover only engineering domains (D03–D10) and leave product, design and docs out; (c) cover all
   12 domains but deliver them as README categories without catalog entities.
 - **Consequences:** + one model for every role and phase; + roles map to capabilities, not to agents.
-  − Large content surface; quality risk is mitigated by depth levels L0–L3 ([08 §6](08-implementation-roadmap.md#6-domain-depth-by-phase)).
-  − The V1 global stack opinion must become optional (CF-03).
+  − Large content surface; quality risk is mitigated by depth levels L0–L3 ([08 §5](08-implementation-roadmap.md#5-domain-depth-by-phase)).
+  − A single global stack opinion must become optional (CF-03).
 - **Status:** Accepted. **Date:** 2026-11-23.
 
 ### ADR-002: Hybrid orchestration
 
-- **Context:** Beginners need automation; experts and enterprises need control. V1 relies on the host
-  model picking agents implicitly, with no plan or explanation.
+- **Context:** Beginners need automation; experts and enterprises need control. Hand-written configuration
+  relies on the host model picking agents implicitly, with no plan or explanation.
 - **Decision:** Hybrid is the default: the router proposes a plan, the user may accept or edit it,
   and automatic and manual modes are also available. Overrides follow a strict precedence; mandatory
   safety and gates are never bypassable ([05 §7](05-architecture-specification.md#7-hybrid-orchestration)).
 - **Alternatives considered:** fully automatic routing only; manual selection only; host-native
-  implicit selection (V1 status quo).
+  implicit selection (the usual status quo).
 - **Consequences:** + transparency through explanation records; + team and enterprise fit.
   − Requires an evaluation suite to keep automatic proposals good (V2.1). − Plan delivery to hosts
   needs a mechanism (ADR-009, accepted 2026-11-24).
@@ -46,7 +45,7 @@ No approval is implied for anything outside ADR-001–009 and ADR-014–016; ADR
 
 ### ADR-003: Provider-independent Core
 
-- **Context:** All V1 artifacts are Claude Code-specific. Hosts change formats often (Codex profile
+- **Context:** Hand-written AI configuration is host-specific. Hosts change formats often (Codex profile
   move in 0.134.0; Claude Code commands merged into skills).
 - **Decision:** The Core has no dependency on any host format. Claude Code and Codex are adapters that
   translate canonical contracts ([05 §10](05-architecture-specification.md#10-native-adapters)).
@@ -59,22 +58,22 @@ No approval is implied for anything outside ADR-001–009 and ADR-014–016; ADR
 
 ### ADR-004: Capability-driven agent architecture
 
-- **Context:** V1 has one agent per job title (15 agents). Extending that to 12 domains and about 90
-  roles does not scale and inflates context.
+- **Context:** One agent per job title (15 agents in the starting configuration) does not extend to
+  12 domains and about 90 roles: it does not scale and inflates context.
 - **Decision:** Separate Domain, Capability, Agent, Skill, Rule, Workflow, Tool and Adapter
   ([05 §2](05-architecture-specification.md#2-terminology-canonical)). Use a small reusable agent set
   ([05 §6.6](05-architecture-specification.md#66-canonical-agent-set-proposed)) specialized through
   skills. Roles are descriptive metadata only.
 - **Alternatives considered:** one agent per role; one agent per domain; a single generalist agent
   with no specialization.
-- **Consequences:** + reuse; + smaller context; + V1 agents survive as aliases ([07 §2.1](07-migration-strategy.md#21-agents--canonical-agents--skills)).
+- **Consequences:** + reuse; + smaller context; + stack agents (backend, frontend, QA and others) remain as plain catalog agents.
   − The routing quality burden moves to capability and skill selection.
 - **Status:** Accepted. **Date:** 2026-11-23. (The concrete agent list is OQ-04.)
 
 ### ADR-005: Local-first execution
 
 - **Context:** The product handles source code; enterprise users need offline and private operation.
-  V1 already has no backend, but it does need the network at install (F-07).
+  Installation must not need the network either.
 - **Decision:** No mandatory cloud backend and no mandatory source-code telemetry. All functions work
   offline after install. Usage data stays in local run logs.
 - **Alternatives considered:** a hosted planning service; opt-out telemetry.
@@ -97,21 +96,21 @@ No approval is implied for anything outside ADR-001–009 and ADR-014–016; ADR
 
 ### ADR-007: Safe installation
 
-- **Context:** V1 overwrites with `cp -r` or `degit --force`, has no setup for existing projects, and is
-  not pinned (F-07, F-10).
+- **Context:** Copying configuration with `cp -r` or `degit --force` overwrites user files, offers nothing
+  for existing projects, and is not pinned.
 - **Decision:** Separate `create` and `setup` workflows with project analysis, detection of existing
   configuration, dry-run, conflict detection, diff, backup, atomic apply, rollback, idempotency,
   version pinning, a manifest and integrity validation ([05 §11](05-architecture-specification.md#11-safe-installer)).
 - **Alternatives considered:** overwrite with a warning; git-based safety only (require a clean tree
   and rely on `git checkout`).
 - **Consequences:** + no silent data loss; + reviewable team changes. − More implementation and test
-  effort (installer matrix, [09 §3.3](09-testing-and-benchmark-strategy.md#33-installer-test-matrix)).
+  effort (installer matrix, [09 §3.2](09-testing-and-benchmark-strategy.md#32-installer-test-matrix)).
 - **Status:** Accepted. **Date:** 2026-11-23.
 
 ### ADR-008: Evidence-based quality
 
-- **Context:** V1 quality mechanisms are prose or inert (F-19, F-20). README performance claims are
-  unmeasured (F-28).
+- **Context:** Quality mechanisms written as prose, or hooks that never run, give no evidence.
+  Performance claims without measurements cannot be trusted.
 - **Decision:** Every gate returns PASS, FAIL or NOT_VERIFIED. PASS requires executed evidence; a gate
   that cannot run is NOT_VERIFIED. Reports separate measured values from estimates
   ([05 §12](05-architecture-specification.md#12-quality-system)).
@@ -130,7 +129,7 @@ No approval is implied for anything outside ADR-001–009 and ADR-014–016; ADR
 - **Decision:**
   - The Universal Core owns a versioned **ExecutionPlan** contract and its run artifacts, which are
     local and git-ignored:
-    `.ai-agent-setup/runs/<run-id>/{execution-plan.json, execution-plan.md, execution-state.json, events.jsonl, result.json, evidence/}`.
+    `.syntra/runs/<run-id>/{execution-plan.json, execution-plan.md, execution-state.json, events.jsonl, result.json, evidence/}`.
   - An approved plan is immutable; a change of scope produces a new plan revision. Every step has a
     stable id, dependencies, inputs, expected outputs, verification criteria, permissions, risk and
     approval requirements.
@@ -293,7 +292,7 @@ anomalies), but they no longer influence the state.
   stored next to the data does not help when both can be rewritten.
 - **Decision:**
   - A per-project HMAC-SHA256 key is created by the toolkit in the user's configuration directory
-    (`ai-agent-setup/keys`, mode 0600, never in the project or the repository).
+    (`syntra/keys`, mode 0600, never in the project or the repository).
   - The toolkit signs the plan approval (run, revision, digest, approver, time), every event it
     appends (position + exact line, in `integrity.jsonl` next to an unchanged `events.jsonl`) and
     the checksums of the evidence it records with an event (gate records, gate logs, host transcript).
@@ -322,6 +321,82 @@ anomalies), but they no longer influence the state.
   detected and cannot produce SUCCEEDED. (−) Not a boundary against code the agent runs under the
   same OS account; the result reports what was verified, not more.
 
+### ADR-030: Rename to Syntra, with no compatibility for the earlier name
+
+- **Status:** Accepted. The maintainer asked on 2026-12-06 for the product to drop its earlier name
+  everywhere; the technical choices below were made by the implementer.
+- **Context:** The repository moved to `nguyenduyhoang35/syntra`. The earlier name appeared in the
+  npm package and CLI, the project state directory, managed-section markers in host files, hook
+  directories, environment variables, contract identifiers and entry `apiVersion`s, 1,249 times in
+  544 files. On npm, `syntra` belongs to an unrelated package; `create-syntra` is unused.
+- **Decision:**
+  - npm package and the only `bin`: `create-syntra` (`npm create syntra` resolves to it). No `syntra`
+    bin: it would teach `npx syntra`, which runs the unrelated package. The docs warn against it.
+  - Project state `.syntra/`; conflict copies `<file>.syntra.new`; sections
+    `syntra:begin`/`syntra:end`; hooks in `.claude/hooks/syntra/` and `.codex/hooks/syntra/`; keys in
+    `<user config>/syntra/keys` (ADR-016); environment variables `SYNTRA_*`.
+  - Contracts `urn:syntra:contracts:v1:*` and `urn:syntra:catalog:v1:*`; entries
+    `catalog.syntra/v1`, `foundation.syntra/v1`, `pack.syntra/v1`. They stay at `v1`: only the name
+    changed, not the shape.
+  - No reading of the earlier names. 2.x was unpublished from npm, so no installed base is known, and
+    a dual-name code path would keep the earlier name in the product indefinitely.
+- **Verification:** the same project installed with the build before and after the rename gives the
+  same 134 files with identical content once names are mapped, apart from the content hashes in the
+  manifest; no file of the new install contains the earlier name. The golden snapshots were updated
+  from that change only, and the eight foundation implementations were re-verified with their own tests.
+- **Alternatives considered:** keep the earlier names for on-disk and protocol identifiers (rejected:
+  the maintainer wants the earlier name gone); read both names during a transition (rejected: no known
+  users, and it keeps the earlier name in the code); a scoped package such as `@syntra/cli` (not
+  chosen: `create-syntra` keeps `npm create` working and is unused).
+- **Consequences:** (+) one name everywhere. (−) a project installed by an earlier 2.x build is not
+  recognised: roll it back with that build, then run `setup` again; its signed runs cannot be verified
+  because the key directory moved. (−) Third-party packs must declare `pack.syntra/v1`. (−) The
+  `create-syntra` name is not reserved until the first publish.
+
+### ADR-031: Syntra is an independent project, with no 1.x layer
+
+- **Context:** After the rename (ADR-030) the repository still carried the earlier 1.x product: its
+  pinned content as benchmark arm B, characterization tests of its CLI, detection of its files, ten
+  agents kept as aliases of the canonical ones, its configuration folders (`.claude/`, `.agents/`,
+  their copies under `templates/`, `AGENTS.md`, `examples/`, `Makefile`, `.env.example`, three
+  scripts), a migration guide and four design documents about it (01, 02, 03, 07). The
+  maintainer decided that Syntra is an independent project and needs none of it.
+- **Decision:**
+  - Remove the baseline and its tests: `benchmarks/v1-baseline/`, `tests/characterization/`,
+    `tests/v1/`, the migration tests and helpers, and the files listed above.
+  - The benchmark has two arms: A (Syntra permissions and policy hook only) and C (Syntra default
+    profile). The +10 pp hypothesis compares C with A (09 §5). `benchmark-report` drops `v1Commit`;
+    the only pair is `C-A`. A full plan is 216 trials instead of 324.
+  - Setup no longer looks for a 1.x fingerprint. Any project that already has `.claude/settings.json`
+    allow rules gets `W_EXISTING_PERMISSIONS` (it was `W_V1_PERMISSIONS`, raised only for 1.x
+    projects); the rules are still kept, never deleted.
+  - The alias mechanism (`aliasOf`) is removed from the agent schema, the registry, the router and the
+    adapters. The ten former aliases (backend, code-reviewer, copywriter-seo, frontend, mobile,
+    project-manager, qa, systems-architect, test-engineer, ui-ux-designer) stay as plain agents with
+    the same instructions and no capabilities, so routing is unchanged. The catalog has 19 agents.
+  - Design documents: 01, 02, 03, 07 and the 2.0.0 release-notes draft (14) are deleted; 04, 05, 06,
+    08 and 09 are reworded without the 1.x comparison, and their sections renumbered where one was
+    removed. ADR contexts are reworded; no decision changes.
+  - Records are kept as written: the sign-off record in [13](13-release-checklist.md), the review in
+    [15](15-eval-benchmark-review.md), OQ-08 and the CHANGELOG entries of released 2.x versions say
+    what was signed, reviewed or released at the time. Only links to deleted files are removed from
+    them. The CHANGELOG entries for 1.x releases are removed.
+- **Verification:** the same project installed with the build before and after this change gives
+  the same files. The only differences are the `tools`/`disallowedTools` lines of the ten Claude Code
+  agents, the description of the `tech-stack` skill (which no longer says "V1" or cites a deleted
+  document) and two section numbers in `policies.json`. The golden snapshots changed for these files
+  only. The full test suite, lint and `catalog validate` pass.
+- **Alternatives considered:** keep the baseline frozen for a later benchmark (rejected: the
+  maintainer does not want a 1.x comparison); delete the ten former aliases (rejected: the canonical
+  agents have no instructions, so projects would get one agent); keep the alias field unused (rejected:
+  dead schema surface).
+- **Consequences:** (+) no code path or document depends on the earlier product. (−) The ten former
+  aliases now get least-privilege `tools` and `disallowedTools` from their intents, where the aliases
+  had no tool limits; an agent that needs a denied tool will ask. (−) A benchmark can no longer say
+  anything about the earlier product. (−) Tools or scripts that matched `W_V1_PERMISSIONS` must
+  match `W_EXISTING_PERMISSIONS`.
+- **Status:** Accepted (maintainer instruction, 2026-12-06). **Date:** 2026-12-06.
+
 ## 3. Conflicts between the specification and the repository
 
 None of these reopens an approved decision. Each one has a proposed resolution.
@@ -330,9 +405,9 @@ None of these reopens an approved decision. Each one has a proposed resolution.
 |---|---|---|
 | CF-01 | Hybrid orchestration needs the plan at host run time, but a standalone agent runtime is out of scope (EXECUTION-SPECIFICATION §3) | The router runs as a local library invoked on demand by the host (ADR-009, accepted 2026-11-24). It is not a resident runtime and runs no models. |
 | CF-02 | Codex loads project `.codex/` config, agents and hooks **only in trusted projects**, so policy enforcement through project config is not guaranteed | Setup reports the trust status; generated `AGENTS.md` carries the safety summary (T0); `doctor` flags untrusted state. Enforcement in untrusted Codex projects is `NOT_VERIFIED`. |
-| CF-03 | The universal audience conflicts with the V1 `tech-stack.md`, which mandates Next.js, Express, Prisma and so on for all projects | Move it to optional stack profiles selected by detection (TD-19) |
-| CF-04 | The README claims "Compatible with 30+ AI coding agents", but only two adapters are approved | Remove the claim; state that other hosts may read `.agents/skills` but are unsupported (F-28) |
-| CF-05 | The V1 CLAUDE.md "Sensitive Commands Policy" says `rm -rf` must not run automatically, but V1 `settings.json` allows `Bash(rm *)` | V2 mandatory safety policy is authoritative; generated permissions are derived from it (TD-01) |
+| CF-03 | The universal audience conflicts with a global `tech-stack.md` that mandates Next.js, Express, Prisma and so on for all projects | Move it to optional stack profiles selected by detection |
+| CF-04 | The README claims "Compatible with 30+ AI coding agents", but only two adapters are approved | Remove the claim; state that other hosts may read `.agents/skills` but are unsupported |
+| CF-05 | A prose "Sensitive Commands Policy" says `rm -rf` must not run automatically, while a shipped `settings.json` allows `Bash(rm *)` | The mandatory safety policy is authoritative; generated permissions are derived from it |
 | CF-06 | "Cost per accepted outcome" must be measured, but there is no telemetry and host usage data availability differs | Measure from local host artifacts (transcripts, hook payloads, Codex `PostModelRequest`); label everything else `estimated` (OQ-03) |
 | CF-07 | EXECUTION-SPECIFICATION §12 does not list an application layer or catalog policies and profiles | [06](06-repository-structure.md) adds `src/app/`, `catalog/policies/`, `catalog/profiles/` and `catalog/tools/`. This extends the structure without contradicting it. |
 
@@ -342,8 +417,8 @@ None of these reopens an approved decision. Each one has a proposed resolution.
 |---|---|---|---|
 | ADR-010 | **Catalog format:** YAML entries + JSON Schema 2020-12 + Markdown bodies | Human-editable; standard validation tooling | Start of V2.0 (W2.0-03). **Implemented as a working assumption** on `feature/v2-foundation` (2026-11-24); reversible until merged |
 | ADR-011 | **Language:** migrate `src/` to TypeScript compiled to `dist/` | Typed contracts for a growing core; consistent with the rules the product ships | Start of V2.0. **Implemented as a working assumption** on `feature/v2-foundation` (2026-11-24); reversible until merged |
-| ADR-012 | **Bundled catalog, no runtime download:** catalog shipped in the npm package; `update` changes the version explicitly | Reproducibility and offline use (TD-02) | Start of V2.0 |
-| ADR-013 | **Hooks implemented in Node.js**, not shell | Cross-platform (NFR-02); no GNU-only tools (F-20) | Start of V2.0 |
+| ADR-012 | **Bundled catalog, no runtime download:** catalog shipped in the npm package; `update` changes the version explicitly | Reproducibility and offline use | Start of V2.0 |
+| ADR-013 | **Hooks implemented in Node.js**, not shell | Cross-platform (NFR-02); no GNU-only tools | Start of V2.0 |
 | ADR-017 | **Runtime Isolation:** provider contract; macOS Seatbelt for `restricted`; `isolated` (separate OS user) refused until set up with permission; host-side event inbox | The first OS-enforced boundary for code the agent runs (W2.2-09); details below | Product Owner review of W2.2-09 |
 
 ### ADR-017: Runtime Isolation (W2.2-09)
@@ -383,7 +458,7 @@ None of these reopens an approved decision. Each one has a proposed resolution.
      replaced.
   2. `restricted` on macOS: a Seatbelt profile generated per launch. Reads closed under the home and
      temporary directories except the workspace, the toolkit and runtime, the host executable and the
-     host's own state; writes only to the workspace (not `.ai-agent-setup/`), a per-launch scratch
+     host's own state; writes only to the workspace (not `.syntra/`), a per-launch scratch
      directory and the host state; no execution from the home, temporary or scratch areas; the key
      directory, the toolkit's configuration directory and credential locations (`.ssh`, `.aws`,
      `.azure`, `.kube`, `.docker`, `.gnupg`, `.netrc`, `.git-credentials`, `.npmrc`, `.config/gcloud`,
@@ -465,13 +540,13 @@ None of these reopens an approved decision. Each one has a proposed resolution.
 | ID | Question | Impact | Owner |
 |---|---|---|---|
 | OQ-01 | ~~How do hosts receive and follow a plan?~~ **Resolved 2026-11-24 by ADR-009 (accepted).** | — | Product Owner |
-| OQ-02 | Keep the package name `create-ai-agent-setup` and the manifest directory `.ai-agent-setup/`, or rename to reflect the "OS" positioning? A rename affects npm discoverability and V1 users. **Approved by the maintainer on 2026-11-25 (sign-off S10): keep both.** The package has 19 published versions and V1 users invoke `npx create-ai-agent-setup`; migration paths A–D, the manifest, the run store, the integrity key location (`ai-agent-setup` configuration directory) and every generated `.gitignore` entry use these names, so a rename is a breaking change for every installed project and needs a deprecation package on npm. The positioning belongs in the description and README, which can change in any release. Trade-off: the name says *create* while V2 also runs `setup`, `update` and `run`. A shorter second command name (`bin` alias) can be added later without breaking anything. | CLI and migration | Maintainer |
+| OQ-02 | Keep the earlier package name and manifest directory, or rename? **Approved by the maintainer on 2026-11-25 (sign-off S10): keep both. Superseded on 2026-12-06: the maintainer asked for the rename, recorded in [ADR-030](#adr-030-rename-to-syntra-with-no-compatibility-for-the-earlier-name).** The 2026-11-25 answer weighed the installed base and npm discoverability; 2.x has since been unpublished, so the rename breaks no known install. | CLI and migration | Maintainer |
 | OQ-03 | Which actual token and cost data does each host expose locally (Claude Code transcripts or status data; Codex `PostModelRequest` hook payload)? Needs verification before W2.2-04. **Answered for Claude Code 2026-11-25** (installed CLI 2.1.332, `-p --output-format stream-json`): `assistant` lines carry `message.usage` and `message.model`, repeated unchanged on every line of a message id, but with the output count from the start of the message; the `result` message carries the session totals: `usage` (main loop), `modelUsage` (every model call, per model) and `total_cost_usd`. Totals are read from `modelUsage`. **Codex not verified:** installed, not signed in. | Cost KPIs | Implementer |
-| OQ-04 | Is the 9-agent canonical set ([05 §6.6](05-architecture-specification.md#66-canonical-agent-set-proposed)) right, for example whether to split `implementer` by platform? | Routing, migration aliases | Maintainer + review |
-| OQ-05 | Who authors new content for D02, D06, D07, D11 and D12 to reach L2, and what review standard applies? | Depth targets ([08 §6](08-implementation-roadmap.md#6-domain-depth-by-phase)) | Maintainer |
-| OQ-06 | Should V2 also be distributed as a Claude Code or Codex plugin (host packaging, not a marketplace)? Is this in or out of scope for V2? | Distribution | Maintainer |
-| OQ-07 | ~~Minimum Node.js version (V1 says ≥ 18, which is past upstream end of life; check current LTS dates at implementation)~~ **Resolved 2026-11-25 by the maintainer: Node ≥ 20**, the lowest version CI tests; `engines.node` is `>=20.0.0` and `release:check` keeps the two equal. | CI matrix, users | Maintainer |
-| OQ-08 | Support window for 1.x after V2.0 GA, and whether the V1.x patch track ([08 §2](08-implementation-roadmap.md#2-v1x-maintenance-track-proposed)) is approved. **Approved by the maintainer on 2026-11-25 (sign-off S9):** while 2.0 is in pre-release on `next`, 1.6.x stays on `latest`. Security fixes only for 1.x, for **6 months after 2.0.0 GA** (GA 2026-11-25, so until 2027-05-25), published as 1.6.x with `--tag v1` once `latest` moves to 2.0. From the patch track, approve the two items that are security defects for current users, **W0.1** (machine paths and broad allow rules in the shipped `settings.json`) and **W0.3** (hooks never read their input, so the secret scan never blocked), as 1.6.2; leave W0.2 (flags) and W0.4 (pinned config) to 2.0, which already fixes them. Trade-off: 1.x users keep the functional defects until they move to 2.0. | Users on 1.x | Maintainer |
+| OQ-04 | Is the 9-agent canonical set ([05 §6.6](05-architecture-specification.md#66-canonical-agent-set-proposed)) right, for example whether to split `implementer` by platform? | Routing | Maintainer + review |
+| OQ-05 | Who authors new content for D02, D06, D07, D11 and D12 to reach L2, and what review standard applies? | Depth targets ([08 §5](08-implementation-roadmap.md#5-domain-depth-by-phase)) | Maintainer |
+| OQ-06 | Should Syntra also be distributed as a Claude Code or Codex plugin (host packaging, not a marketplace)? Is this in or out of scope? | Distribution | Maintainer |
+| OQ-07 | ~~Minimum Node.js version (≥ 18 is past upstream end of life; check current LTS dates at implementation)~~ **Resolved 2026-11-25 by the maintainer: Node ≥ 20**, the lowest version CI tests; `engines.node` is `>=20.0.0` and `release:check` keeps the two equal. | CI matrix, users | Maintainer |
+| OQ-08 | Support window for 1.x after V2.0 GA, and whether the 1.x patch track (formerly 08 §2, removed by ADR-031) is approved. **Approved by the maintainer on 2026-11-25 (sign-off S9):** while 2.0 is in pre-release on `next`, 1.6.x stays on `latest`. Security fixes only for 1.x, for **6 months after 2.0.0 GA** (GA 2026-11-25, so until 2027-05-25), published as 1.6.x with `--tag v1` once `latest` moves to 2.0. From the patch track, approve the two items that are security defects for current users, **W0.1** (machine paths and broad allow rules in the shipped `settings.json`) and **W0.3** (hooks never read their input, so the secret scan never blocked), as 1.6.2; leave W0.2 (flags) and W0.4 (pinned config) to 2.0, which already fixes them. Trade-off: 1.x users keep the functional defects until they move to 2.0. | Users on 1.x | Maintainer |
 | OQ-09 | Organization policy file location and format (path flag, environment variable, or managed host settings) | Enterprise | Maintainer |
 | OQ-11 | ~~Should sensitive keywords always add a review step?~~ **Resolved 2026-11-24 by ADR-014 (accepted): no, review follows actual impact.** | — | Product Owner |
 | OQ-10 | Should the default profile for Codex set `sandbox_mode = "workspace-write"` with `approval_policy = "on-request"`? | Security defaults | Security review |

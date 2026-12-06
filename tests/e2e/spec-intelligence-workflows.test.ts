@@ -12,7 +12,7 @@ import { decideMemory, proposeMemory } from '../../src/app/memory';
 import { parseEvidence } from '../../src/core/memory';
 import { SchemaValidator } from '../../src/registry';
 import { writeTree } from '../helpers/fs-tree';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * Spec intelligence end to end on a real project with real `node --test` runs:
@@ -22,9 +22,9 @@ import { REPO_ROOT } from '../helpers/v1-cli';
  *   and the agent adapters. Only gate records decide PASS; checkpoints are claims.
  */
 const CLI = join(REPO_ROOT, 'bin', 'cli.js');
-const REPORT = '.ai-agent-setup/reports/junit.xml';
+const REPORT = '.syntra/reports/junit.xml';
 const schemas = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas'));
-const schema = (name: string, value: unknown) => schemas.validate(`urn:ai-agent-setup:contracts:v1:${name}`, value);
+const schema = (name: string, value: unknown) => schemas.validate(`urn:syntra:contracts:v1:${name}`, value);
 
 const SHOP = {
   'package.json': JSON.stringify({ name: 'shop', private: true, scripts: { test: 'node scripts/run-tests.js' } }),
@@ -35,7 +35,7 @@ process.exit(run.status ?? 1);
 `,
   'src/total.js': 'exports.total = (cart) => cart.reduce((sum, item) => sum + item, 0);\n',
   'test/cart.test.js': "const test = require('node:test');\nconst assert = require('node:assert');\nconst { total } = require('../src/total');\ntest('sums the cart', () => assert.strictEqual(total([40, 60]), 100));\n",
-  '.ai-agent-setup/gates.json': JSON.stringify({
+  '.syntra/gates.json': JSON.stringify({
     gates: {
       'gate.unit-tests': { command: 'node scripts/run-tests.js' },
       'gate.no-regression': { command: `node scripts/run-tests.js --test-reporter=junit --test-reporter-destination=${REPORT}`, artifact: REPORT },
@@ -352,9 +352,9 @@ describe('session handoff and memory in context (P1)', () => {
     });
     expect(handoff.project.changed).toEqual(expect.arrayContaining(['src/discount.js', 'test/discount.test.js']));
     expect(handoff.next).toContain('order-discount: continue T-001 (tests written, expiry check left)');
-    expect(files).toEqual(['.ai-agent-setup/handoff/20261204T120000Z.json', '.ai-agent-setup/handoff/20261204T120000Z.md']);
+    expect(files).toEqual(['.syntra/handoff/20261204T120000Z.json', '.syntra/handoff/20261204T120000Z.md']);
     expect(readFileSync(join(root, files[1]!), 'utf8')).toContain('Avoid: No silent discount');
-    expect(existsSync(join(root, '.ai-agent-setup/handoff/.gitignore'))).toBe(true);
+    expect(existsSync(join(root, '.syntra/handoff/.gitignore'))).toBe(true);
     expect(readLatestHandoff(root)).toEqual(handoff);
   });
 

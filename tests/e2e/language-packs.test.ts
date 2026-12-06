@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { runSetup } from '../../src/app/setup';
 import { writeTree } from '../helpers/fs-tree';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /** docs/v2/16: `setup` installs the language packs of the languages it detects, and only those. */
 const DIST = join(REPO_ROOT, 'dist');

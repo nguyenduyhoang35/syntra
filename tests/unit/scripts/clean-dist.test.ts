@@ -3,7 +3,7 @@ import { existsSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { writeTree } from '../../helpers/fs-tree';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 /** `npm run build` starts from an empty dist, so nothing from an earlier build can be published. */
 const SCRIPT = join(REPO_ROOT, 'scripts', 'clean-dist.cjs');

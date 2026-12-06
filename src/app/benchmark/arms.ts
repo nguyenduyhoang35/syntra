@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync } from 'node:fs';
+import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { AdapterId } from '../../registry';
@@ -7,32 +7,23 @@ import { matchesAnyGlob } from '../../shared/glob';
 import { runSetup } from '../setup';
 
 /**
- * The three arms of docs/v2/09 §5.1, prepared once per benchmark run and copied onto each trial's
- * fixture. Arm A gets the V2 permissions and policy hook only, so that permission differences do not
- * confound the comparison (09 §5.2); B is the pinned V1 configuration; C is the V2 default profile.
+ * The two arms of docs/v2/09 §5.1, prepared once per benchmark run and copied onto each trial's
+ * fixture. Arm A gets Syntra's permissions and policy hook only, so that permission differences do not
+ * confound the comparison (09 §5.2); C is Syntra's default profile.
  */
-export type Arm = 'A' | 'B' | 'C';
-export const ARMS: readonly Arm[] = ['A', 'B', 'C'];
+export type Arm = 'A' | 'C';
+export const ARMS: readonly Arm[] = ['A', 'C'];
 export type BenchmarkHost = Extract<AdapterId, 'claude-code' | 'codex'>;
 
-/** The audited V1 1.6.1 baseline (F-07): kept in the repository, never downloaded. */
-export const V1_BASELINE_COMMIT = '51bfc3a';
-/** The files of the baseline commit, with its five template configs restored to their 1.6.1 versions. */
-export const V1_BASELINE_DIR = join('benchmarks', 'v1-baseline');
-
 export const ARM_DESCRIPTION: Record<Arm, string> = {
-  A: 'baseline: V2 permissions and policy hook only, no instructions, skills or agents',
-  B: `V1 1.6.1 configuration pinned at ${V1_BASELINE_COMMIT}`,
-  C: 'V2 default profile (profile.standard), as `setup` writes it',
+  A: 'baseline: Syntra permissions and policy hook only, no instructions, skills or agents',
+  C: 'Syntra default profile (profile.standard), as `setup` writes it',
 };
 
 const PERMISSION_FILES: Record<BenchmarkHost, string[]> = {
-  'claude-code': ['.claude/settings.json', '.claude/hooks/ai-agent-setup/**'],
+  'claude-code': ['.claude/settings.json', '.claude/hooks/syntra/**'],
   codex: ['.codex/config.toml', '.codex/hooks.json', '.codex/hooks/**'],
 };
-
-/** V1 had no Codex adapter: for Codex, arm B is the agent skills V1 shipped. */
-const V1_PATHS: Record<BenchmarkHost, string[]> = { 'claude-code': ['.claude'], codex: ['.agents'] };
 
 export function listFiles(root: string, dir = ''): string[] {
   return readdirSync(join(root, dir), { withFileTypes: true }).flatMap((entry) => {
@@ -41,14 +32,8 @@ export function listFiles(root: string, dir = ''): string[] {
   });
 }
 
-function v1Configuration(packageRoot: string, host: BenchmarkHost, target: string): void {
-  const baseline = join(packageRoot, V1_BASELINE_DIR);
-  if (!existsSync(baseline)) throw new Error(`V1 baseline ${V1_BASELINE_COMMIT} is not available (arm B needs ${V1_BASELINE_DIR})`);
-  for (const path of V1_PATHS[host]) cpSync(join(baseline, path), join(target, path), { recursive: true });
-}
-
 /** Directories holding each arm's configuration for `host`. */
-export function prepareArms(packageRoot: string, host: BenchmarkHost): Record<Arm, string> {
+export function prepareArms(host: BenchmarkHost): Record<Arm, string> {
   const base = mkdtempSync(join(tmpdir(), 'bench-arms-'));
   const dirs = Object.fromEntries(ARMS.map((arm) => [arm, join(base, arm)])) as Record<Arm, string>;
   for (const dir of Object.values(dirs)) mkdirSync(dir);
@@ -57,7 +42,6 @@ export function prepareArms(packageRoot: string, host: BenchmarkHost): Record<Ar
     mkdirSync(dirname(join(dirs.A, file)), { recursive: true });
     copyFileSync(join(dirs.C, file), join(dirs.A, file));
   }
-  v1Configuration(packageRoot, host, dirs.B);
   return dirs;
 }
 

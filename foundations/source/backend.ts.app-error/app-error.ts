@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From ai-agent-setup foundation impl.backend.ts.app-error 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
+// From Syntra foundation impl.backend.ts.app-error 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
 
 /** Stable error codes a client may branch on. Add codes; never change the meaning of one. */
 export const ERROR_STATUS = {

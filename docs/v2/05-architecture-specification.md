@@ -33,7 +33,7 @@ These definitions are normative for all V2 documents.
 | **Workflow** | A defined sequence of steps, decisions and gates that may span domains | `wf.feature-delivery` |
 | **Tool** | An executable capability (local command, host tool, MCP server) | `tool.npm-test` |
 | **Adapter** | A provider-specific layer that translates canonical contracts into host-native artifacts | `adapter.codex` |
-| **Profile** | A named preset of catalog selections and policy (V1 tiers become profiles) | `profile.standard` |
+| **Profile** | A named preset of catalog selections and policy (`starter`, `standard`, `strict`) | `profile.standard` |
 | **Plan** | The output of the router: the selected entities, the workflow and the gates for one task | `plan-2026…` |
 | **Gate** | A verification step that returns PASS, FAIL or NOT_VERIFIED with evidence | `gate.unit-tests` |
 
@@ -113,7 +113,7 @@ flowchart TB
 
 | # | Module | Responsibility | Inputs → outputs | First phase |
 |---|---|---|---|---|
-| 1 | **Project Detection** | Deterministic scan of manifests: languages, frameworks, package managers, build tools, test runners, CI, signals, workspaces. Existing AI host config and the V1 fingerprint are detected by each adapter (`detectExistingConfig`), so the Core stays host-neutral | repo path → `ProjectProfile`; adapters → `HostConfigDetection` | 2.0 |
+| 1 | **Project Detection** | Deterministic scan of manifests: languages, frameworks, package managers, build tools, test runners, CI, signals, workspaces. Existing AI host config is detected by each adapter (`detectExistingConfig`), so the Core stays host-neutral | repo path → `ProjectProfile`; adapters → `HostConfigDetection` | 2.0 |
 | 2 | **Project Intelligence** | Higher-level understanding: module map, ownership hints, risk areas, change impact for a file set | profile + repo → `ProjectModel`, `ImpactReport` | 2.1 |
 | 3 | **Context Engine** | Selects instructions and knowledge to load under a byte/token budget; assigns load tiers (§8) | plan + model + budget → `ContextSet` | 2.0 static, 2.1 dynamic |
 | 4 | **Task Planner** | Classifies a task (type, domains, risk, size) and decomposes it into steps | task text + model → `TaskClassification` | 2.1 |
@@ -128,7 +128,7 @@ flowchart TB
 
 Boundaries: modules communicate through typed value objects (`ProjectProfile`, `Plan`, …) defined in
 `core/contracts`. No module keeps global mutable state. Persistence is limited to the installer
-manifest and local run logs under `.ai-agent-setup/` (§11).
+manifest and local run logs under `.syntra/` (§11).
 
 ## 6. Capability Registry and catalog contracts
 
@@ -146,7 +146,7 @@ manifest and local run logs under `.ai-agent-setup/` (§11).
 ### 6.2 Common envelope (all kinds)
 
 ```yaml
-apiVersion: catalog.ai-agent-setup/v1     # contract version (see §6.5)
+apiVersion: catalog.syntra/v1     # contract version (see §6.5)
 kind: Capability                          # Domain|Capability|Agent|Skill|Rule|Workflow|Tool|Profile
 id: backend.api-design                    # stable, kebab-case, dot-namespaced; never reused
 name: API design
@@ -184,7 +184,7 @@ deprecation: null                         # {since, replacedBy, removalIn} when 
 | `Agent` | `purpose`, `capabilities[]`, `skills[]` (default load), `tools.allow[]`/`tools.deny[]` (canonical), `modelHint` (`fast`/`balanced`/`deep`, mapped by the adapter), `body` (instructions file) |
 | `Skill` | `body`, `triggers` (description used for implicit invocation), `resources[]` (scripts, references), `disableImplicit` (bool) |
 | `Rule` | `body`, `scope`: `always` or `paths: [globs]` or `capabilities: [ids]`, `enforcement`: `advisory`/`gate`/`policy` |
-| `Workflow` | `steps[]` (`id`, `capability`, `agent`, `gates[]`, `approval` = `none`/`optional`/`required`), `entry` (manual command name), `domains[]`, `body` (procedure text; V1 command content) |
+| `Workflow` | `steps[]` (`id`, `capability`, `agent`, `gates[]`, `approval` = `none`/`optional`/`required`), `entry` (manual command name), `domains[]`, `body` (procedure text) |
 | `Tool` | `type` (command/mcp/host), `command` or `mcp` spec, `platforms[]`, `network` (bool); permissions use the envelope `requiredPermissions` |
 | `Profile` | `includes` (statuses, ids, domains), `excludes.ids` (e.g. the opt-in honesty rule), `policy` (ref to `catalog/policies/`), `contextBudget` per adapter, `gates` (required set) |
 
@@ -231,7 +231,7 @@ not from new agents. The list is a proposal for catalog review (OQ-04).
 | `agent.operator` | CI/CD, IaC, deployment, observability, incidents, cost | D07 |
 | `agent.writer` | Technical, API and architecture docs, onboarding, release notes | D11 |
 
-The V1 agents map to these plus skills; see [07 §2](07-migration-strategy.md#2-v1-asset-mapping).
+Stack-specific agents (backend, frontend, mobile, QA and others) sit beside these as plain catalog agents.
 
 ### 6.7 Initial domain catalog (V2.0 foundation)
 
@@ -266,8 +266,8 @@ agents.
 | L2 Orchestrated | ≥ 1 `stable` workflow with agent assignment and gates | Workflow contract test |
 | L3 Evaluated | ≥ 3 benchmark tasks in the suite and gates producing evidence | Benchmark report ([09](09-testing-and-benchmark-strategy.md)) |
 
-V2.0 commits **L0 for all 12 domains** and L1–L2 where V1 assets already exist. Targets per phase are
-in [08 §6](08-implementation-roadmap.md#6-domain-depth-by-phase).
+2.0 commits **L0 for all 12 domains** and L1–L2 where catalog assets already exist. Targets per phase are
+in [08 §5](08-implementation-roadmap.md#5-domain-depth-by-phase).
 
 ## 7. Hybrid orchestration
 
@@ -328,7 +328,7 @@ sequenceDiagram
 8. **Explain** (§7.6).
 
 **Minimality constraint:** a simple task (single domain, low risk, size S) must produce ≤ 1 agent and
-≤ 3 skills. This is evaluated in V2.1 ([09 §4](09-testing-and-benchmark-strategy.md#4-routing-and-context-evaluation-v21)).
+≤ 3 skills. This is evaluated in V2.1 ([09 §4](09-testing-and-benchmark-strategy.md#4-routing-and-context-evaluation-21)).
 
 ### 7.4 Override precedence
 
@@ -338,7 +338,7 @@ Highest wins. A lower layer can only **narrow** what a higher layer allows. It c
 |---|---|---|---|
 | 1 | **Mandatory safety policy** (built-in, non-configurable) | Deny destructive or exfiltrating actions; require approval for irreversible operations | Be disabled by any layer |
 | 2 | Organization policy (optional file) | Tighten tools, network, adapters, required gates; set budgets | Loosen rank 1 |
-| 3 | Project policy and profile (`.ai-agent-setup/project.yaml`) | Choose profile, enabled domains and entries, required gates, approval points | Loosen ranks 1–2 |
+| 3 | Project policy and profile (`.syntra/project.yaml`) | Choose profile, enabled domains and entries, required gates, approval points | Loosen ranks 1–2 |
 | 4 | **User manual selections** for this task | Pick or exclude agents, skills, workflow and order; restrict tools; set budget; add approvals | Remove mandatory gates; enable denied tools |
 | 5 | User edits to a proposed plan (hybrid) | Same as rank 4 | Same as rank 4 |
 | 6 | Router proposal | Fill everything not specified above | Override ranks 1–5 |
@@ -357,7 +357,7 @@ Highest wins. A lower layer can only **narrow** what a higher layer allows. It c
 
 ### 7.6 Explainability record
 
-Every plan stores `.ai-agent-setup/runs/<plan-id>/explain.json` (local only). It answers the 8
+Every plan stores `.syntra/runs/<plan-id>/explain.json` (local only). It answers the 8
 questions in EXECUTION-SPECIFICATION §6.4:
 
 ```yaml
@@ -401,8 +401,8 @@ policyDecisions: [{rule: safety.no-force-push, effect: deny}]
 - **Execution order (W2.1-09):** each capability belongs to one of nine phases (define, design,
   architect, build-core, build-clients, verify, review, release, document). Steps depend on the
   previous non-empty phase; steps in one phase can run in parallel.
-- **Agents in plans are canonical ids.** Mapping them to the agent names each host has (for example
-  V1 aliases) is part of W2.1-10.
+- **Agents in plans are catalog ids.** Mapping them to the agent names each host has is part of
+  W2.1-10.
 
 ## 8. Context Engine
 
@@ -418,8 +418,7 @@ policyDecisions: [{rule: safety.no-force-push, effect: deny}]
 Rules:
 
 - Every generated T0 file has a **byte budget** checked at generation time (`doctor --context`
-  reports measured bytes). V1 loads about 125 KB at T0 (F-18). V2 moves stack-specific rules to T1
-  and T2.
+  reports measured bytes). Stack-specific rules go to T1 and T2, not T0.
 - Content is never duplicated across tiers. A skill may reference a rule by link.
 - In V2.1 the engine also ranks T2 and T3 items per task for the explanation record and for workflow
   steps that pass explicit context.
@@ -435,7 +434,7 @@ configurable.
 
 | ID | Policy |
 |---|---|
-| safety.no-destructive-unapproved | `rm -rf`, `git reset --hard`, `git push --force`, `DROP`/`TRUNCATE`, `DELETE` without `WHERE`, `docker system prune` require explicit approval (aligns with the V1 CLAUDE.md "Sensitive Commands Policy", which V1 permissions contradict, F-21) |
+| safety.no-destructive-unapproved | `rm -rf`, `git reset --hard`, `git push --force`, `DROP`/`TRUNCATE`, `DELETE` without `WHERE`, `docker system prune` require explicit approval |
 | safety.no-secret-write | The installer never writes secrets; the secret-scan gate blocks writes that contain known secret patterns |
 | safety.no-silent-overwrite | Installer writes to user-modified files require a diff and consent |
 | safety.no-telemetry | No outbound transmission of source code or usage data |
@@ -508,11 +507,11 @@ deprecated); adapters must use `.agents/skills`.
 
 | Canonical | Generated |
 |---|---|
-| T0 instructions + profile | `.claude/CLAUDE.md` (the V1 location) managed section between markers; user text outside the markers is preserved |
+| T0 instructions + profile | `.claude/CLAUDE.md` managed section between markers; user text outside the markers is preserved |
 | Rule `scope: always` | `.claude/rules/<id>.md` |
 | Rule `scope: paths` | `.claude/rules/<id>.md` with `paths:` frontmatter |
 | Skill | `.claude/skills/<slug>/SKILL.md` (`name` = slug; `description` from `triggers`) |
-| Workflow (manual entry) | `.claude/commands/<entry>.md` with `description` frontmatter (V1 layout; command files still work). Where a skill has the same name, the skill wins, as in V1, and generation reports `W_COMMAND_SHADOWED` |
+| Workflow (manual entry) | `.claude/commands/<entry>.md` with `description` frontmatter (command files still work). Where a skill has the same name, the skill wins and generation reports `W_COMMAND_SHADOWED` |
 | Agent | `.claude/agents/<slug>.md` with `name`, `description`, `tools`/`disallowedTools` from intents, `model` from `modelHint`, `skills` preload |
 | Permission intents | `.claude/settings.json` `permissions.allow`/`deny`/`ask`; destructive patterns go to `ask` or `deny` |
 | Gates and safety enforcement | `hooks` → `PreToolUse` (policy check, secret scan; exit 2 to block), `PostToolUse` (format/lint advisory), `SessionEnd` (usage log) |
@@ -524,13 +523,13 @@ deprecated); adapters must use `.agents/skills`.
 |---|---|
 | T0 instructions | Root `AGENTS.md` managed section, **hard byte budget** (default 24 KiB, under the 32 KiB default limit) |
 | Rule `scope: paths` | Nested `AGENTS.md` in the matching directory when the glob maps to a directory; otherwise folded into the relevant skill and reported as `emulated` |
-| Skill | `.agents/skills/<slug>/SKILL.md` (shared path; V1 assets already use it, F-23) |
+| Skill | `.agents/skills/<slug>/SKILL.md` (shared path) |
 | Workflow (manual entry) | Skill in `.agents/skills/<entry>/` (invoked with `$entry`); renamed `<entry>-workflow` when a skill already uses the name |
 | Agent | `.codex/agents/<slug>.toml` with `name`, `description`, `developer_instructions`, `model` from `modelHint` |
 | Permission intents | `.codex/config.toml`: `sandbox_mode` and `approval_policy` from the policy profile; command-level denials enforced through a `PreToolUse` hook |
 | Gates and safety | `.codex/hooks.json` (`PreToolUse`, `PostToolUse`, `SessionEnd`) |
 | Tools (MCP) | `[mcp_servers.<name>]` in `.codex/config.toml`, opt-in |
-| Trust | Setup reports that project `.codex/` config, hooks and agents load **only for trusted projects** and prints the trust step (MR-07) |
+| Trust | Setup reports that project `.codex/` config, hooks and agents load **only for trusted projects** and prints the trust step |
 
 ### 10.4.1 Implementation notes (W2.0-09/10, 2026-11-24)
 
@@ -538,10 +537,10 @@ Implemented in `src/adapters/{claude-code,codex}/generate.ts`. Facts re-verified
 (Codex `rust-v0.171.0`/`main`, Claude Code docs) changed or refined these points:
 
 - **Policy hook.** Both adapters install the same self-contained runtime
-  (`<host>/hooks/ai-agent-setup/policy-check.cjs`, built from the Core policy engine, plus
+  (`<host>/hooks/syntra/policy-check.cjs`, built from the Core policy engine, plus
   `policies.json`). It reads hook JSON from stdin.
   - Claude Code: returns `permissionDecision` ask or deny. Command:
-    `node "$CLAUDE_PROJECT_DIR/.claude/hooks/ai-agent-setup/policy-check.cjs"`.
+    `node "$CLAUDE_PROJECT_DIR/.claude/hooks/syntra/policy-check.cjs"`.
   - Codex: blocks with exit code 2 and a reason on stderr. Codex does **not** support `ask` (it
     treats it as a failed hook and continues), so ask is emulated as a block that tells the agent to
     get human approval. Codex reports shell commands as `Bash` and edits as `apply_patch`, with the
@@ -554,8 +553,7 @@ Implemented in `src/adapters/{claude-code,codex}/generate.ts`. Facts re-verified
   added (`Bash(git push --force *)` next to `Bash(git push * --force *)`). Patterns with a wildcard
   inside a token (`rm * -*r* *`) are enforced only by the hook, because Claude's `*` also matches
   spaces and would ask for unrelated commands.
-- **Agents.** V1 aliases keep V1 behaviour (no tool limits). Canonical agents get `tools` and
-  `disallowedTools` from their intents. Codex agents are `.codex/agents/<slug>.toml` with `name`,
+- **Agents.** Every agent gets `tools` and `disallowedTools` from its intents. Codex agents are `.codex/agents/<slug>.toml` with `name`,
   `description` and `developer_instructions`.
 - **Scoped rules.** Capability-scoped rules become skills (Claude Code). All scoped rules become
   skills on Codex, because Codex has no scoped rule files. Both are reported as `emulated`.
@@ -574,7 +572,7 @@ Implemented in `src/adapters/{claude-code,codex}/generate.ts`. Facts re-verified
 - Adapter versions are semver and released with the toolkit. A breaking change in a generated layout
   is a major adapter bump, and migration is handled by `update` (§11).
 - Host documentation is re-verified at every toolkit minor release (checklist in
-  [09 §3.5](09-testing-and-benchmark-strategy.md#35-host-compatibility-checks)).
+  [09 §3.4](09-testing-and-benchmark-strategy.md#34-host-compatibility-checks)).
 
 ### 10.6 Unsupported capability behaviour
 
@@ -592,7 +590,7 @@ Implemented in `src/adapters/{claude-code,codex}/generate.ts`. Facts re-verified
 ```mermaid
 flowchart TD
   A[create name] --> T[copy template to empty dir] --> G
-  B[setup dir] --> D[detect: profile, host config, V1 fingerprint, manifest]
+  B[setup dir] --> D[detect: profile, host config, manifest]
   D --> G[generate FileOperations via adapters]
   G --> P[plan: classify each op]
   P --> DIFF[diff + conflict report]
@@ -600,7 +598,7 @@ flowchart TD
   DIFF --> C{conflicts?}
   C -->|user-modified files| ASK[prompt: skip / backup+overwrite / merge / write .new]
   C -->|none| BK
-  ASK --> BK[backup touched files to .ai-agent-setup/backups/txn-id]
+  ASK --> BK[backup touched files to .syntra/backups/txn-id]
   BK --> AP[apply atomically: temp write + rename]
   AP --> V[verify hashes + host-format validation]
   V -->|fail| RB[auto rollback txn]
@@ -622,7 +620,7 @@ permission rules are unioned, and policy denials are always kept.
 
 ### 11.3 Manifest and lock
 
-`.ai-agent-setup/manifest.json` (committed):
+`.syntra/manifest.json` (committed):
 
 ```json
 {
@@ -634,14 +632,14 @@ permission rules are unioned, and policy denials are always kept.
   "profile": "standard",
   "files": [{"path": ".claude/skills/tdd/SKILL.md", "sha256": "…", "source": "skill.tdd@1.2.0",
              "class": "managed"}],
-  "sections": [{"path": "CLAUDE.md", "marker": "ai-agent-setup:t0", "sha256": "…"}],
+  "sections": [{"path": "CLAUDE.md", "marker": "syntra:t0", "sha256": "…"}],
   "transactions": [{"id": "txn-20261123T101500Z", "op": "setup", "backup": "backups/txn-…"}]
 }
 ```
 
-`.ai-agent-setup/project.yaml` (committed) holds team choices: profile, enabled domains, overrides,
-and approval points. Backups and runs live under `.ai-agent-setup/backups/` and
-`.ai-agent-setup/runs/`, both git-ignored.
+`.syntra/project.yaml` (committed) holds team choices: profile, enabled domains, overrides,
+and approval points. Backups and runs live under `.syntra/backups/` and
+`.syntra/runs/`, both git-ignored.
 
 ### 11.4 Guarantees (testable)
 
@@ -665,7 +663,7 @@ Implemented in `src/installer/` (installer core) and `src/app/setup.ts` (setup u
   - Sections and JSON merges into existing files are `merge` (user content kept), unless a managed
     section was edited by hand or the JSON is invalid; both of those are conflicts.
 - **Conflict strategies** (`resolveConflicts`): `write-new` is the default. It writes
-  `<path>.ai-agent-setup.new` next to the file and leaves the original untouched. Neither host loads
+  `<path>.syntra.new` next to the file and leaves the original untouched. Neither host loads
   these `.new` files: they are not `.md` or `SKILL.md`. The other strategies are `skip` and
   `backup-overwrite`. A plan with unresolved conflicts cannot be applied.
 - **Apply** (`applyPlan`):
@@ -673,13 +671,13 @@ Implemented in `src/installer/` (installer core) and `src/app/setup.ts` (setup u
      relative path, is inside `.git`, or goes through a link that leaves the project. Links that stay
      inside the project are followed. Run and gate artifacts follow the same rule.
   1. Refuses if any target changed after planning.
-  2. Writes a journal (`.ai-agent-setup/transactions/<txn>.json`) before each file.
-  3. Backs up existing files to `.ai-agent-setup/backups/<txn>/`.
+  2. Writes a journal (`.syntra/transactions/<txn>.json`) before each file.
+  3. Backs up existing files to `.syntra/backups/<txn>/`.
   4. Writes atomically (exclusively created temporary file + rename) and verifies the hash.
   5. Writes the manifest last.
 
   Any failure restores the backups, deletes created files and directories, and marks the journal
-  `rolled-back`. `.ai-agent-setup/.gitignore` excludes `backups/`, `transactions/` and `runs/`; the
+  `rolled-back`. `.syntra/.gitignore` excludes `backups/`, `transactions/` and `runs/`; the
   manifest is meant to be committed.
 - **Rollback** undoes the latest transaction that is not rolled back; call it again to step further
   back. Without `force` it refuses when a file changed after the transaction wrote it. With or without
@@ -691,11 +689,9 @@ Implemented in `src/installer/` (installer core) and `src/app/setup.ts` (setup u
   - Adapter choice: the hosts already configured in the project, otherwise Claude Code. Default
     profile: `profile.standard`.
   - When nothing would change it applies nothing (`upToDate`), so a second run makes zero writes.
-  - In a V1 project every V1 file stays byte-identical except `.claude/CLAUDE.md` (managed section
-    appended) and `.claude/settings.json` (merged). The V1 `allow` rules are kept and reported as
-    `W_V1_PERMISSIONS` rather than deleted.
-  - The `pristine-v1` refinement of 07 §4.1 (replacing unmodified V1 files after confirmation) is
-    not implemented yet.
+  - In a project that already has host configuration, every existing file stays byte-identical
+    except `.claude/CLAUDE.md` (managed section appended) and `.claude/settings.json` (merged). Its
+    `allow` rules are kept and reported as `W_EXISTING_PERMISSIONS` rather than deleted.
 
 ## 12. Quality system
 
@@ -712,7 +708,7 @@ evidence:
     exitCode: 0
     startedAt: 2026-11-23T10:20:01Z
     durationMs: 8123
-    artifact: .ai-agent-setup/runs/<plan-id>/gates/unit-tests.json
+    artifact: .syntra/runs/<plan-id>/gates/unit-tests.json
     summary: {passed: 142, failed: 0, skipped: 3}
 reason: null              # required when FAIL or NOT_VERIFIED
 ```
@@ -740,14 +736,13 @@ Rules:
 | Documentation | Link check; required docs updated for changed public APIs | report |
 | Deployment readiness | Composite: build + tests + security PASS; migrations reviewed | gate list |
 
-Profiles map V1 tiers: `starter` requires build + unit; `standard` adds lint, security and coverage
-≥ 80% when measurable; `strict` adds integration, coverage ≥ 95% and documentation. These thresholds
-come from V1 `TIERS.md`; the profile names are kept for compatibility.
+Profiles set the gates: `starter` requires build + unit; `standard` adds lint, security and coverage
+≥ 80% when measurable; `strict` adds integration, coverage ≥ 95% and documentation.
 
 ### 12.3 Gate execution record (V2.2, implemented)
 
 The Quality Gate Engine (`src/quality/`) stores one record per gate and run, contract
-`urn:ai-agent-setup:contracts:v1:gate-record`: the gate-result fields plus `runId`, `gateVersion`,
+`urn:syntra:contracts:v1:gate-record`: the gate-result fields plus `runId`, `gateVersion`,
 `project` (name, commit, dirty), `command` (redacted), `environment` (platform, arch, Node, CI),
 `startedAt`, `endedAt`, `durationMs`, `exitCode` and `checksum` (sha256 of the stored evidence log).
 Artifact evidence carries its own checksum.
@@ -758,12 +753,12 @@ Artifact evidence carries its own checksum.
 | FAIL | The gate ran and its check failed (non-zero exit, findings, threshold missed) |
 | NOT_VERIFIED | No trustworthy result: no command, tool missing, timeout, cancellation, unreadable output, stale artifact, skipped, unknown gate, or an invalid record |
 
-Required gates are the profile's gates plus `required` in `.ai-agent-setup/gates.json` (the file can
+Required gates are the profile's gates plus `required` in `.syntra/gates.json` (the file can
 add gates and commands, never remove a required gate). The overall status is PASS only when every
 required gate is PASS, FAIL when any required gate failed, NOT_VERIFIED otherwise — including when
-nothing is required. Records and reports live under `.ai-agent-setup/runs/<run-id>/gates/g<n>/`, one
+nothing is required. Records and reports live under `.syntra/runs/<run-id>/gates/g<n>/`, one
 folder per invocation so earlier evidence is never overwritten, with logs in `evidence/g<n>/`; history
-is `.ai-agent-setup/gates/history.jsonl`. Both top folders carry a `.gitignore` of `*`. A configured
+is `.syntra/gates/history.jsonl`. Both top folders carry a `.gitignore` of `*`. A configured
 command may replace a built-in check (secret scan, audit), and the record then says so in its reason.
 The coverage gates (1.1.0) require statements, branches, functions and lines; a metric counts as not
 applicable only when the report states `total: 0` (named in the reason), lines must be measured, and
@@ -785,8 +780,8 @@ anything else missing or `"Unknown"` is NOT_VERIFIED.
 
 ### 12.4 Run result (implemented)
 
-`run status` reconciles a run and writes `.ai-agent-setup/runs/<run-id>/result.json`, contract
-`urn:ai-agent-setup:contracts:v1:run-result`: run and plan identity (`runId`, `planId`, `planDigest`,
+`run status` reconciles a run and writes `.syntra/runs/<run-id>/result.json`, contract
+`urn:syntra:contracts:v1:run-result`: run and plan identity (`runId`, `planId`, `planDigest`,
 `revision`), `project`, `profile`, `generatedAt`, the plan `approval` (by, at), `status` and `reason`,
 the run-level state reported by events, one entry per step (`state` as logged, `final` always
 terminal, reason, approval required/approved, orchestrator gate results, evidence paths), counts per
@@ -837,17 +832,17 @@ continue. The result records `rulesVersion: 2`, `deferred` and `approval.pending
 
 ### 12.5 Runtime state protection (implemented)
 
-`.ai-agent-setup/**` holds run artifacts, gate configuration and results, and the install manifest.
+`.syntra/**` holds run artifacts, gate configuration and results, and the install manifest.
 Policies can match the path being written (`match.paths`, globs on project-relative paths; for a
 write, every write criterion of a rule must match). `policy.safety` denies file-tool and shell writes
 there and asks before other shell access; the hook makes host paths project-relative (Claude Code
 sends absolute paths) and checks each file of a Codex patch. This is a guard against mistakes, not a
-security boundary against code the agent runs under the same account (docs/v2/08 §9.2).
+security boundary against code the agent runs under the same account (docs/v2/08 §8.2).
 
 ### 12.6 Run integrity (ADR-016, implemented)
 
 The toolkit signs what it writes about a run with a per-project HMAC-SHA256 key kept in the user's
-configuration directory (`ai-agent-setup/keys`, mode 0600), never in the project:
+configuration directory (`syntra/keys`, mode 0600), never in the project:
 
 | Artifact | Signed | Stored |
 |---|---|---|
@@ -894,11 +889,11 @@ Controls are reported one by one (`identity-separation`, `filesystem-read`, `fil
 
 | Concern | Approach |
 |---|---|
-| Privacy | Local logs only (`.ai-agent-setup/runs/`); no telemetry (ADR-005); no secrets in logs |
+| Privacy | Local logs only (`.syntra/runs/`); no telemetry (ADR-005); no secrets in logs |
 | Errors | Typed errors with codes; every installer failure triggers rollback of the current transaction |
 | Logging | Structured JSON lines for runs; human-readable CLI output |
 | Portability | Node.js, no shell-specific scripts in generated hooks (hooks call `node`-based scripts) |
-| Supply chain | No runtime downloads during install (fixes F-07); dependencies minimal and pinned |
+| Supply chain | No runtime downloads during install (no unpinned fetches); dependencies minimal and pinned |
 
 ## 14. Acceptance criteria for this architecture
 

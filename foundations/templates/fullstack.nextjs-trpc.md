@@ -2,7 +2,7 @@
 
 Next.js 14 with tRPC 11, Prisma, NextAuth and TanStack Query in one TypeScript codebase.
 
-Create it with `ai-agent-setup create --type fullstack`. The files come from `templates/fullstack` in the package.
+Create it with `npx create-syntra create --type fullstack`. The files come from `templates/fullstack` in the package.
 
 Status: experimental. The registry does not build or test templates, and the dependency ranges have not been checked against security advisories. Run `npm audit` after creating a project.
 
