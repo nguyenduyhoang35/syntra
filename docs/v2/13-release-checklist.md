@@ -1,14 +1,17 @@
 # 13. Release checklist (W2.2-08)
 
-A release is READY only when every automated gate passes **and** every sign-off below is ticked.
-The gates are run and measured by `npm run release:check` (`-- --json` for the
-`release-check/v1` report); `npm publish` runs the same check through `prepublishOnly` and stops
+A release is READY only when every automated gate passes, every owner approval in
+`releases/<version>.json` is valid for this version and release candidate, and the working tree is
+clean. `npm run release:check` measures the gates and reads the approvals (`-- --json` for the
+`release-check/v2` report); `npm publish` runs the same check through `prepublishOnly` and stops
 unless it is READY.
 
-A gate that could not run (for example `npm audit` without network) is NOT_VERIFIED, which is not a
-pass. A sign-off is ticked in a reviewed change to this file by its owner, never by the script or an
-agent. The script reads the list below as written: keep each item on one line in the form
-`- [ ] **S<n>** <item> — owner: <owner>`.
+A gate that could not run (for example `npm audit` without network, or the CI run when `gh` cannot
+reach GitHub) is NOT_VERIFIED, which is not a pass. Approvals are written by the people who give them,
+in a reviewed change, never by the script or an agent.
+
+The ticked list S1–S11 in §3 belongs to the releases up to 2.1.1. The check reports it as history and
+does not read it as approval for any release.
 
 ## 1. Automated gates
 
@@ -26,9 +29,64 @@ agent. The script reads the list below as written: keep each item on one line in
 | `package-secrets` | High-confidence secret rules over every published text file; example connection strings to `localhost`, `127.0.0.1` or an upper-case placeholder host are not credentials | [security rules](../../catalog/rules/rule.security.md) |
 | `docs-links` | Every relative link in README, CHANGELOG, `docs/` and `benchmarks/` points to a file in the repository | — |
 | `engines` | The lowest Node version in `engines.node` is one the CI matrix tests | OQ-07 ([10](10-architecture-decisions.md)) |
-| `changelog` | `CHANGELOG.md` has a heading for the package version | — |
+| `changelog` | `CHANGELOG.md` has a heading for the package version with release notes under it | — |
+| `ci-run` | The CI run named in the approval record, read from GitHub with `gh api`: the `CI` workflow, on the candidate commit, from a `push` or `workflow_dispatch` event, completed with every job successful | — |
 
-## 2. Sign-off
+## 2. Owner approval for each release
+
+Each version has its own record, `releases/<version>.json` (schema
+[`release-approval`](../../catalog/schemas/release-approval.schema.json)). It is not published in the
+npm package. The check refuses it when:
+
+- it is missing, or names another package, version or dist-tag (a prerelease cannot go to `latest`;
+  the tag must be the one `npm publish` would use, `publishConfig.tag` or `latest`);
+- the candidate commit is not in this repository, is not in the history of the release commit, or
+  any file other than the record changed since it;
+- an item below has no approval, two approvals, a placeholder name (`TBD`, `n/a`, empty) or statement,
+  an approval dated before the candidate commit or after the check ran, or the record names an item
+  that is not on the list;
+- the CI run it names fails the `ci-run` gate.
+
+The required items are fixed in [`src/app/release-approval.ts`](../../src/app/release-approval.ts), so
+changing them is a reviewed code change:
+
+| Item | What the approval confirms | Owner |
+|---|---|---|
+| `version` | Version and npm dist-tag chosen; `package.json`, the CHANGELOG heading and the record agree | Maintainer |
+| `release-notes` | The CHANGELOG section lists the behaviour changes and the known limitations (NOT_VERIFIED and PARTIAL items) | Maintainer |
+| `ci` | CI passed on the release candidate for every job of the matrix | Maintainer |
+| `security` | Changes since the last release to the policy hook, runtime isolation and foundation policy are reviewed, or the release notes state they are not | Maintainer |
+| `isolation` | ADR-017 accepted, or the release notes state that `restricted` is a preview | Product Owner |
+| `host-delivery` | Delivery verified with installed Claude Code and Codex CLIs, or the release notes state what is not verified | Implementer with access to both CLIs |
+| `evaluation` | Routing and benchmark figures reviewed by a second person, or the release notes call them development-set figures | Product Owner |
+| `support-window` | The support window for earlier versions is stated in the release notes or `SECURITY.md` | Maintainer |
+
+### Steps
+
+1. Merge the release candidate to `main` and wait for the `CI` run of that commit to finish.
+2. Print a skeleton bound to the current commit:
+   `npm run build && node dist/app/release-check.js --approval-template > releases/<version>.json`.
+   Every approval in it is empty and the CI run id is `0`, so it fails until people fill it in.
+3. Put the run id of the `CI` workflow on the candidate in `ci`. Each owner fills in their item with
+   their name, role, the time (ISO 8601) and a statement of what they checked or which release-notes
+   condition is met.
+4. Commit only that file on top of the candidate, in a reviewed pull request. The commit that adds it
+   is the release commit; nothing else may change.
+5. Run `npm run release:check` on the release commit with `gh` signed in, then `npm publish`.
+
+Who signed what, and when, is in the record; who committed and reviewed it is in the git history and
+the pull request. The record is only as strong as that review: with no required approval on `main`,
+one person can write every approval.
+
+`prepublishOnly` does not run for `npm publish --ignore-scripts` or for publishing a tarball. Publishing
+only from CI with npm trusted publishing, or requiring 2FA on publish, closes that path; both are owner
+settings.
+
+## 3. Sign-off of earlier releases (history, not approval)
+
+The list below is the record of the releases from 2.0.0-alpha.0 to 2.1.1, kept as it was signed. It
+cites documents and steps that no longer exist (07, 14, migration paths A–D) and is not read as
+approval for any release.
 
 - [x] **S1** Release version and npm dist-tag chosen (07 §6: `2.0.0-alpha.N` on `next`), package.json and the CHANGELOG heading updated — owner: Maintainer
 - [x] **S2** Minimum Node version decided (OQ-07) and `engines.node` aligned with the CI matrix — owner: Maintainer
@@ -42,7 +100,7 @@ agent. The script reads the list below as written: keep each item on one line in
 - [x] **S10** Package and directory names decided (OQ-02) — owner: Maintainer
 - [x] **S11** Release notes list the behaviour changes of 07 §3 and the known limitations (NOT_VERIFIED and PARTIAL items of 08 §8); draft in 14 (deleted by ADR-031) — owner: Maintainer
 
-## 3. Sign-off record
+### Sign-off record
 
 S1–S11 were signed on 2026-11-25 by Hoang Nguyen, maintainer of the package, who stated that he signs
 every item, including those owned by the Product Owner and the reviewer, on their behalf. The
@@ -58,7 +116,7 @@ verification:
 | S8 | No second reviewer yet; release notes call the routing figures development-set figures |
 | S9, S10 | The proposed answers to OQ-08 and OQ-02 in [10 §5](10-architecture-decisions.md#5-open-questions), approved as written |
 
-### 2.0.0 on `latest` (2026-11-25)
+#### 2.0.0 on `latest` (2026-11-25)
 
 Later the same day, after 2.0.0-alpha.0 was published on `next`, the maintainer chose to release
 **2.0.0 on `latest`** without a beta. He signed S1 again for that version and tag; the other items
@@ -67,19 +125,19 @@ stated in the release notes: a signed-in Codex run, a benchmark run, ADR-017 acc
 reviewer, and the decisions D-1b, D-6 and D-9 of [15](15-eval-benchmark-review.md). The 1.x support
 window of OQ-08 starts with this release: security fixes until 2027-05-25.
 
-### 2.1.1 on `latest` (2026-11-26)
+#### 2.1.1 on `latest` (2026-11-26)
 
 2.0.0-alpha.0, 2.0.0 and 2.1.0 were removed from npm on 2026-11-25 at 21:44 UTC, and their numbers
 cannot be reused. The maintainer asked for the release again ("lại"): **2.1.1** carries the content of
 2.1.0 with the README rewrite and the new repository links. The items stand as signed for 2.0.0.
 
-### 2.1.0 on `latest` (2026-11-25)
+#### 2.1.0 on `latest` (2026-11-25)
 
 The maintainer instructed the release of **2.1.0** ("phát hành 2.1.0"): language packs (#26) and gates
 for every stack (#27), no breaking change. The items stand as signed for 2.0.0, with the same
 release-notes conditions; the 2.1.0 limitations are in the CHANGELOG.
 
-## 4. Evidence on 2026-11-25 (branch `release/v2.0.0-alpha.0`)
+### Evidence on 2026-11-25 (branch `release/v2.0.0-alpha.0`)
 
 Gates: run `npm run release:check` on the release commit; the result of this branch is in its pull
 request. Sign-off: no item is ticked here. Each row says what the evidence shows, so the owner only

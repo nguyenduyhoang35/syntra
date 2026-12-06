@@ -18,7 +18,7 @@
 | 10 | [Architecture Decisions](10-architecture-decisions.md) | Accepted and proposed ADRs, conflicts, open questions |
 | 11 | [Runtime Threat Model](11-runtime-threat-model.md) | What protects approvals, events and evidence, and what does not |
 | 12 | [Runtime Isolation security report](12-runtime-isolation-security-report.md) | W2.2-09 security tests 1–12 on a real kernel sandbox: PASS / FAIL / NOT_VERIFIED |
-| 13 | [Release checklist](13-release-checklist.md) | W2.2-08 automated release gates (`npm run release:check`) and the sign-off list |
+| 13 | [Release checklist](13-release-checklist.md) | W2.2-08 automated release gates (`npm run release:check`), owner approval for each release (`releases/<version>.json`) and the sign-off of earlier releases |
 | 15 | [Review of the evaluation set and the benchmark](15-eval-benchmark-review.md) | Independent first review, what was fixed, and the checklist for the human second reviewer (S8) |
 | 16 | [Language packs and polyglot gates](16-language-packs.md) | Rules, build skills and gate commands for every common stack |
 | 17 | [Regression gates](17-regression-gates.md) | No test that passed may break, a fix needs a test that fails without it, coverage must not drop |

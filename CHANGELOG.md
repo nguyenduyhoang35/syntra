@@ -74,6 +74,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its count and what it is out of. Not measured shows as `n/a`, not 0.
 
 ### Security
+- Release gate (breaking for maintainers): `release:check`, and so `npm publish`, no longer accepts
+  the ticked sign-off list of earlier releases. Each version needs its own approval record,
+  `releases/<version>.json`, which names the release candidate commit, the `CI` run on it and one
+  approval per required item (who, role, when, what was checked). The record is refused for another
+  version or dist-tag, for a candidate that changed or is not in the history, for a missing, duplicate,
+  placeholder, backdated or future-dated approval, and when the CI run read from GitHub is not a
+  successful `push` run of the candidate with every job green. The CHANGELOG section must have notes,
+  and the working tree must be clean. The report (`release-check/v2`) keeps gates, approvals and the
+  historical sign-off apart. See docs/v2/13-release-checklist.md §2.
 - License policy: SPDX expressions are now parsed by `spdx-expression-parse` instead of a regular
   expression that dropped parentheses. `(MIT OR AGPL-3.0-only) AND Elastic-2.0` was classified
   permissive and allowed; it is now source-available and denied. OR takes the least restrictive

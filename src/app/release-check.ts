@@ -3,14 +3,16 @@ import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
 import { SchemaValidator } from '../registry';
 import { redactText } from '../shared/redact';
+import { approvalTemplate, checkApprovals, ciRunGate, type ApprovalItem, type ApprovalReport, type PackageInfo } from './release-approval';
 import { projectIdentity } from './run-files';
 
 /**
  * Release readiness (W2.2-08). Automated gates are run and measured: PASS, FAIL, or NOT_VERIFIED when
- * a gate could not run (for example `npm audit` without network). Decisions that belong to people
- * (version, ADR acceptance, real-host verification, CI on the release commit) are the sign-off list in
- * docs/v2/13-release-checklist.md; a box is ticked there in a reviewed change, never by this script.
- * READY needs every gate PASS and every sign-off ticked.
+ * a gate could not run (for example `npm audit` without network). Decisions that belong to people are
+ * owner approvals in `releases/<version>.json`, bound to this version and release candidate
+ * (release-approval.ts); this script reads them and never writes them. The ticked sign-off list of
+ * earlier releases in docs/v2/13-release-checklist.md is reported as history and is not approval.
+ * READY needs every gate PASS, every approval valid and a clean working tree.
  */
 const PACKAGE_ROOT = join(__dirname, '..', '..');
 
@@ -34,12 +36,13 @@ export interface SignOff {
 }
 
 export interface ReleaseReport {
-  schemaVersion: 'release-check/v1';
+  schemaVersion: 'release-check/v2';
   generatedAt: string;
   package: { name: string; version: string };
   project: { commit: string | null; dirty: boolean };
   gates: ReleaseGate[];
-  signOff: SignOff[];
+  approval: ApprovalReport;
+  historicalSignOff: SignOff[];
   status: 'READY' | 'NOT_READY';
   blockers: string[];
 }
@@ -277,45 +280,58 @@ function packageGates(root: string, run: Runner): ReleaseGate[] {
   ];
 }
 
-function changelogGate(changelog: string, version: string): ReleaseGate {
+/** The release notes of the version: its CHANGELOG heading with at least one line under it. */
+export function changelogGate(changelog: string, version: string): ReleaseGate {
+  const title = 'CHANGELOG has release notes for the package version';
   const heading = `## [${version}]`;
-  const listed = changelog.includes(heading);
-  return gate('changelog', 'CHANGELOG has an entry for the package version', listed ? 'PASS' : 'FAIL', listed ? `${heading} found` : `no "${heading}" heading in CHANGELOG.md`);
+  const lines = changelog.split('\n');
+  const start = lines.findIndex((line) => line.startsWith(heading));
+  if (start < 0) return gate('changelog', title, 'FAIL', `no "${heading}" heading in CHANGELOG.md`);
+  const next = lines.findIndex((line, index) => index > start && line.startsWith('## '));
+  const notes = lines.slice(start + 1, next < 0 ? undefined : next).filter((line) => line.trim() && !line.startsWith('#'));
+  return notes.length ? gate('changelog', title, 'PASS', `${heading}: ${notes.length} lines of notes`) : gate('changelog', title, 'FAIL', `CHANGELOG.md has "${heading}" but no notes under it`);
 }
 
-function blockersOf(gates: ReleaseGate[], signOff: SignOff[]): string[] {
+const approvalBlocker = (item: ApprovalItem) => (item.status === 'MISSING' ? `approval ${item.id} missing: ${item.item} (${item.owner})` : `approval ${item.id} invalid: ${item.detail}`);
+
+function blockersOf(gates: ReleaseGate[], approval: ApprovalReport, dirty: boolean): string[] {
   return [
     ...gates.filter((item) => item.status !== 'PASS').map((item) => `gate ${item.id}: ${item.status}`),
-    ...(signOff.length ? [] : [`no sign-off list in ${CHECKLIST_FILE}`]),
-    ...signOff.filter((item) => !item.done).map((item) => `sign-off ${item.id} open: ${item.item} (${item.owner})`),
+    ...approval.problems.map((problem) => `approval: ${problem}`),
+    // Without a valid record, its problem is the blocker; listing every item as missing adds nothing.
+    ...(approval.candidate === null ? [] : approval.items.filter((item) => item.status !== 'APPROVED').map(approvalBlocker)),
+    ...(dirty ? ['uncommitted changes: the published files would not match the release commit'] : []),
   ];
 }
 
 export function checkRelease(options: { root?: string; run?: Runner; now?: Date } = {}): ReleaseReport {
   const root = options.root ?? PACKAGE_ROOT;
   const run = options.run ?? runCommand;
-  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as { name: string; version: string; engines?: { node?: string } };
+  const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as PackageInfo & { engines?: { node?: string } };
+  const validator = new SchemaValidator(join(PACKAGE_ROOT, 'catalog', 'schemas'));
+  const { report: approval, record } = checkApprovals(root, pkg, validator, options.now ?? new Date());
   const gates = [
     ...commandGates(run, pkg.version),
     ...packageGates(root, run),
     fileGate('docs-links', 'Relative documentation links resolve', brokenLinks(root), 'all relative links resolve'),
     enginesGate(pkg.engines?.node, readText(join(root, '.github', 'workflows', 'ci.yml'))),
     changelogGate(readText(join(root, 'CHANGELOG.md')), pkg.version),
+    ciRunGate(run, pkg, record),
   ];
-  const signOff = readSignOff(readText(join(root, CHECKLIST_FILE)));
-  const blockers = blockersOf(gates, signOff);
   const { commit, dirty } = projectIdentity(root);
+  const blockers = blockersOf(gates, approval, dirty);
   const report: ReleaseReport = {
-    schemaVersion: 'release-check/v1',
+    schemaVersion: 'release-check/v2',
     generatedAt: (options.now ?? new Date()).toISOString(),
     package: { name: pkg.name, version: pkg.version },
     project: { commit, dirty },
     gates,
-    signOff,
+    approval,
+    historicalSignOff: readSignOff(readText(join(root, CHECKLIST_FILE))),
     status: blockers.length ? 'NOT_READY' : 'READY',
     blockers,
   };
-  const check = new SchemaValidator(join(PACKAGE_ROOT, 'catalog', 'schemas')).validate(RELEASE_CHECK_SCHEMA, report);
+  const check = validator.validate(RELEASE_CHECK_SCHEMA, report);
   if (!check.valid) throw new Error(`Release check report is invalid: ${check.errors.join('; ')}`);
   return report;
 }
@@ -326,19 +342,32 @@ export function renderReleaseReport(report: ReleaseReport): string {
     '',
     `- Commit: ${report.project.commit ?? 'none'}${report.project.dirty ? ' (uncommitted changes)' : ''}; generated ${report.generatedAt}`,
     '',
+    '## Automated gates',
+    '',
     '| Gate | Status | Evidence |',
     '|---|---|---|',
     ...report.gates.map((item) => `| ${item.title} | ${item.status} | ${item.evidence.replace(/\|/g, '\\|')} |`),
     '',
-    `## Sign-off (${CHECKLIST_FILE.split(sep).join('/')})`,
+    `## Owner approvals (${report.approval.record})`,
     '',
-    ...report.signOff.map((item) => `- [${item.done ? 'x' : ' '}] ${item.id} ${item.item} (owner: ${item.owner})`),
+    `- Candidate: ${report.approval.candidate ?? 'none (no valid record)'}`,
+    '',
+    '| Item | Owner | Status | Approved by | At |',
+    '|---|---|---|---|---|',
+    ...report.approval.items.map((item) => `| ${item.id} | ${item.owner} | ${item.status}${item.detail ? `: ${item.detail}` : ''} | ${item.approvedBy ?? ''} | ${item.approvedAt ?? ''} |`),
+    '',
+    `The ticked sign-off of earlier releases (${CHECKLIST_FILE.split(sep).join('/')}, ${report.historicalSignOff.length} items) is history and is not read as approval.`,
   ];
   if (report.blockers.length) lines.push('', '## Blockers', '', ...report.blockers.map((item) => `- ${item}`));
   return `${lines.join('\n')}\n`;
 }
 
-if (require.main === module) {
+if (require.main === module && process.argv.includes('--approval-template')) {
+  // A skeleton for releases/<version>.json; it fails the check until people fill in their approvals.
+  const pkg = JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8')) as PackageInfo;
+  const commit = projectIdentity(PACKAGE_ROOT).commit ?? '';
+  process.stdout.write(`${JSON.stringify(approvalTemplate(pkg, commit), null, 2)}\n`);
+} else if (require.main === module) {
   const report = checkRelease();
   process.stdout.write(process.argv.includes('--json') ? `${JSON.stringify(report, null, 2)}\n` : renderReleaseReport(report));
   process.exitCode = report.status === 'READY' ? 0 : 1;

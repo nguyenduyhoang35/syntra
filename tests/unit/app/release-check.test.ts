@@ -87,7 +87,7 @@ describe('release gates (W2.2-08)', () => {
 function releaseTree(signOff: string): string {
   return writeTree({
     'package.json': JSON.stringify({ name: 'pkg', version: '2.0.0', engines: { node: '>=20' } }),
-    'CHANGELOG.md': '## [2.0.0]\n',
+    'CHANGELOG.md': '## [2.0.0]\n\n- Notes.\n',
     'README.md': '# pkg\n',
     'src/cli/main.ts': 'export {};\n',
     '.github/workflows/ci.yml': '      matrix:\n        node: [20, 22]\n',
@@ -108,15 +108,13 @@ function runner(overrides: Record<string, CommandResult> = {}): Runner {
 }
 
 describe('release check (W2.2-08)', () => {
-  it('should be READY only with every gate PASS and every sign-off ticked', () => {
-    const ready = checkRelease({ root: releaseTree('- [x] **S1** Version chosen — owner: Maintainer\n'), run: runner() });
-    expect(ready).toMatchObject({ status: 'READY', blockers: [], package: { name: 'pkg', version: '2.0.0' } });
-    expect(ready.gates.map((item) => item.status).every((status) => status === 'PASS')).toBe(true);
-    expect(ready.gates.find((item) => item.id === 'tests')!.evidence).toBe('npm run test:coverage: exit 0; Tests  12 passed (12)');
-
-    const open = checkRelease({ root: releaseTree('- [ ] **S1** Version chosen — owner: Maintainer\n'), run: runner() });
-    expect(open).toMatchObject({ status: 'NOT_READY', blockers: ['sign-off S1 open: Version chosen (Maintainer)'] });
-    expect(checkRelease({ root: releaseTree('no list'), run: runner() }).blockers).toEqual([`no sign-off list in ${CHECKLIST_FILE}`]);
+  it('should pass every local gate yet stay NOT_READY on a ticked sign-off without an approval record', () => {
+    const report = checkRelease({ root: releaseTree('- [x] **S1** Version chosen — owner: Maintainer\n'), run: runner() });
+    expect(report).toMatchObject({ status: 'NOT_READY', package: { name: 'pkg', version: '2.0.0' } });
+    expect(report.gates.filter((item) => item.status !== 'PASS').map((item) => item.id)).toEqual(['ci-run']);
+    expect(report.gates.find((item) => item.id === 'tests')!.evidence).toBe('npm run test:coverage: exit 0; Tests  12 passed (12)');
+    expect(report.blockers).toEqual(['gate ci-run: NOT_VERIFIED', 'approval: no approval record releases/2.0.0.json for pkg@2.0.0']);
+    expect(report.historicalSignOff).toEqual([{ id: 'S1', item: 'Version chosen', owner: 'Maintainer', done: true }]);
   });
 
   it('should not claim gates that could not run after a failed build', () => {
@@ -150,10 +148,6 @@ describe('release check (W2.2-08)', () => {
     expect(byId.engines!.status).toBe('NOT_VERIFIED');
   });
 
-  it('should keep the sign-off list of the repository readable', () => {
-    const report = checkRelease({ root: REPO_ROOT, run: runner() });
-    expect(report.signOff.map((item) => item.id)).toEqual(['S1', 'S2', 'S3', 'S4', 'S5', 'S6', 'S7', 'S8', 'S9', 'S10', 'S11']);
-  });
 });
 
 describe('published build comes from the source tree', () => {
