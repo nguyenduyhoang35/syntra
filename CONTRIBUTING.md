@@ -75,8 +75,8 @@ closes, and say how you tested it.
 
 ## Security
 
-Do not post the details of a vulnerability in a public issue. Open an issue asking the maintainer for a
-private contact, without the details.
+Do not post the details of a vulnerability in a public issue. Follow [SECURITY.md](SECURITY.md): open an
+issue asking the maintainer for a private contact, without the details.
 
 ## Questions
 
