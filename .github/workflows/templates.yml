@@ -1,0 +1,67 @@
+name: Templates
+
+# Creates a project from each registry template the way `create` does, installs its dependencies from
+# the npm registry and runs the template's check (typecheck, and build where the template has one).
+# It is separate from CI because it downloads every template's dependencies: it runs when a template
+# or the code that copies it changes, and weekly, since the templates use version ranges.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'templates/**'
+      - 'foundations/templates/**'
+      - 'src/app/create.ts'
+      - 'src/app/templates.ts'
+      - 'src/app/foundation.ts'
+      - '.github/workflows/templates.yml'
+  pull_request:
+    paths:
+      - 'templates/**'
+      - 'foundations/templates/**'
+      - 'src/app/create.ts'
+      - 'src/app/templates.ts'
+      - 'src/app/foundation.ts'
+      - '.github/workflows/templates.yml'
+  schedule:
+    - cron: '17 3 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  template:
+    name: template (${{ matrix.template }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        template:
+          - tpl.backend.express
+          - tpl.backend.nestjs
+          - tpl.frontend.nextjs
+          - tpl.frontend.vite
+          - tpl.fullstack.nextjs-trpc
+          - tpl.mobile.expo
+          - tpl.mobile.react-native-cli
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Only PASS passes: NOT_VERIFIED (timeout, missing program) must not turn the job green.
+      - name: verify
+        shell: bash
+        run: |
+          node bin/cli.js foundation verify "${{ matrix.template }}" --json > evidence.json || true
+          node -e "const [e] = require('./evidence.json'); console.log(e.status, e.reason ?? ''); console.log(e.output); process.exit(e.status === 'PASS' ? 0 : 1)"
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: evidence-${{ matrix.template }}
+          path: evidence.json
+          if-no-files-found: ignore

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "foundation-evidence/v1",
+  "id": "impl.backend.ts.structured-logger",
+  "version": "1.0.0",
+  "digest": "sha256:8c13321b90ea82406e3c8fcc4417caa970487de2be5d1d683468448922ac81ef",
+  "command": "npx --no-install vitest run foundations/source/backend.ts.structured-logger",
+  "startedAt": "2026-12-06T05:46:46.149Z",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v24.21.0",
+    "toolchain": "node"
+  },
+  "status": "PASS",
+  "reason": null,
+  "exitCode": 0,
+  "durationMs": 1950,
+  "output": "\n RUN  v4.1.12 <work>\n\n\n Test Files  2 passed (2)\n      Tests  6 passed (6)\n   Start at  12:46:46\n   Duration  1.64s (transform 17ms, setup 9ms, import 20ms, tests 6ms, environment 0ms)\n\n"
+}

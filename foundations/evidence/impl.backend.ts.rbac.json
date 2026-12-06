@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "foundation-evidence/v1",
+  "id": "impl.backend.ts.rbac",
+  "version": "1.0.0",
+  "digest": "sha256:7c3ba1b57b55073e1c52c3d2701e308608e6e4613963c4def56a4f2b46941d32",
+  "command": "npx --no-install vitest run foundations/source/backend.ts.rbac",
+  "startedAt": "2026-12-06T05:46:44.183Z",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v24.21.0",
+    "toolchain": "node"
+  },
+  "status": "PASS",
+  "reason": null,
+  "exitCode": 0,
+  "durationMs": 1966,
+  "output": "\n RUN  v4.1.12 <work>\n\n\n Test Files  2 passed (2)\n      Tests  9 passed (9)\n   Start at  12:46:44\n   Duration  1.65s (transform 16ms, setup 7ms, import 21ms, tests 5ms, environment 0ms)\n\n"
+}

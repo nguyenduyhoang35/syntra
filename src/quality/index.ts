@@ -1,0 +1,16 @@
+export { ALLOW_MARKER, COVERAGE_METRICS, parseCoverageSummary, parseNpmAudit, scanDiff, scanDiffForSecrets, scanFilesForSecrets, type AuditCounts, type CoverageMetric, type SecretFinding, type SecretScan } from './checks';
+export { gateReportErrors, runGates, renderGateReport, type EvidenceSink, type GateEvidenceItem, type GateRecord, type GateReport, type GateRunContext, type GateRunRequest } from './engine';
+export { AUDIT_TOOLS, interpretAudit, type AuditTool, type AuditVerdict } from './audits';
+export { parseCoverageReport, type CoverageReport } from './coverage';
+export { firstProgram, isNoOpCommand, killTree, programExists, runCommand, type CommandOutcome } from './execute';
+export { BASE_CHECKS, GATES, gateById, SPEC_DESIGN_CHECKS, TEST_REPORT_DEFAULTS, type Ecosystem, type GateDefinition, type GateSupport } from './gates';
+export { coverageArtifact, missingCommandReason, resolveCommand, validateGateConfig, type GateConfig, type ProjectFacts, type ResolvedCommand } from './resolve';
+export { BaseGates, type BaselineCache } from './base-gates';
+export { isTestFile, resolveBase } from './base-tree';
+export { compareTestRuns, parseTestResults, provingTests, type RegressionDiff, type TestResults } from './test-results';
+export { BASELINE_DIR, DEFAULT_PREVIEW, findBrowser, LOCK_COPIES_DIR, probeFindings, probeFrame, probePage, readProbe, RENDER_WIDTHS, renderPages, screenshotName, SPECS_DIR, SpecDesignGates, TOKENS_FILE, VISUAL_CHANGE_LIMIT, type ProbeResult } from './spec-design-gates';
+export { activeChanges, CHANGE_LOCK_COPIES_DIR, changeLockCopyPath, contractProblem, DEFAULT_SPEC_QUALITY, isSpecGate, lockedSpecs, readSpecState, SPEC_GATE_IDS, SPEC_STATE_DIR, SpecGates, specStatePath, type ActiveChange, type LockedSpec } from './spec-gates';
+export { compareContract, contractKind, isRuntimeGate, JOURNEYS_DIR, RUNTIME_GATE_IDS, RuntimeGates, SERVER_READY_MS, type ContractFileKind } from './runtime-gates';
+export { DEFAULT_STEP_TIMEOUT, describeStep, missingEnv, runJourney, type Journey, type JourneyResult, type JourneyStep } from './journey-runner';
+export { BrowserSession } from './browser-session';
+export { FOUNDATION_GATE_IDS, FoundationGates, isFoundationGate, type FoundationSource } from './foundation-gates';

@@ -1,0 +1,38 @@
+# Default project policy (rank 3, docs/v2/05 §7.4). Projects may copy and tighten it in
+# .ai-agent-setup/project.yaml; it can never loosen policy.safety.
+schema: policy/v1
+id: policy.default-project
+layer: project
+description: Default project-level restrictions applied by the starter, standard and strict profiles.
+rules:
+  - id: project.remote-script-execution
+    description: Piping a downloaded script into a shell needs explicit approval.
+    effect: ask
+    match:
+      commandRegex:
+        - "\\b(curl|wget)\\b[^|]*\\|\\s*(sudo\\s+)?(ba|z|da)?sh\\b"
+  - id: project.privileged-containers
+    description: Running privileged containers needs explicit approval.
+    effect: ask
+    match:
+      commands:
+        - "docker run * --privileged *"
+  - id: project.run-approval
+    description: Approving an execution plan or a step is the user's decision; an agent must ask.
+    effect: ask
+    match:
+      commandRegex:
+        - "\\bai-agent-setup\\b.*\\brun\\b.*\\b(approve|approve-step|cancel)\\b"
+  - id: project.pack-change
+    description: Any pack command other than a plain list, verify or search changes what every agent is told; the user decides.
+    effect: ask
+    match:
+      commandRegex:
+        # Options, variables or a second command after "pack" count as a change: only the plain read-only forms pass.
+        - "\\b(ai-agent-setup|create-ai-agent-setup|cli\\.js|main\\.js)\\b.*\\bpack\\b(?!\\s+(list|verify|search)\\b[^;&|$`()<>\\n]*$)"
+  - id: project.rollback
+    description: Rolling back a toolkit transaction can restore files a person removed; the user decides.
+    effect: ask
+    match:
+      commandRegex:
+        - "\\b(ai-agent-setup|create-ai-agent-setup|cli\\.js|main\\.js)\\b.*\\brollback\\b"

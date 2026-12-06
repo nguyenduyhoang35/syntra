@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "foundation-evidence/v1",
+  "id": "impl.backend.py.problem-details",
+  "version": "1.0.0",
+  "digest": "sha256:6da29d17c74f0f91e36d46d489c4683599568287f49001cebc7c53002fe3d4ab",
+  "command": "python3 -m unittest discover -s . -p \"test_*.py\"",
+  "startedAt": "2026-12-06T05:46:38.161Z",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v24.21.0",
+    "toolchain": "python"
+  },
+  "status": "PASS",
+  "reason": null,
+  "exitCode": 0,
+  "durationMs": 56,
+  "output": ".....\n----------------------------------------------------------------------\nRan 5 tests in 0.001s\n\nOK\n"
+}
