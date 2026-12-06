@@ -1,64 +1,87 @@
 <div align="center">
 
-# AI Agent Setup
+# Syntra
 
-### One catalog of engineering rules, skills and agents, installed natively for Claude Code and Codex
+### Engineering rules, skills and agents for Claude Code and Codex, installed natively and reversibly
 
-[![npm version](https://img.shields.io/npm/v/create-ai-agent-setup?style=for-the-badge&logo=npm&logoColor=white&color=cb3837)](https://www.npmjs.com/package/create-ai-agent-setup)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
-[![Node](https://img.shields.io/badge/Node-20%20%7C%2022%20%7C%2024-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
+[![CI](https://github.com/nguyenduyhoang35/syntra/actions/workflows/ci.yml/badge.svg)](https://github.com/nguyenduyhoang35/syntra/actions/workflows/ci.yml)
+[![Templates](https://github.com/nguyenduyhoang35/syntra/actions/workflows/templates.yml/badge.svg)](https://github.com/nguyenduyhoang35/syntra/actions/workflows/templates.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/Node-20%20%7C%2022%20%7C%2024-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 
 **English** | **[Tiếng Việt](README.vi.md)**
 
-```bash
-npx create-ai-agent-setup setup
-```
-
 </div>
 
-AI Agent Setup gives your coding agent the rules, skills, agents and workflows of an experienced
-engineering team, for the languages your project uses, and puts guard rails around what the agent
-may do. It writes the native configuration of each host (`.claude/` for Claude Code; `AGENTS.md`,
-`.agents/` and `.codex/` for Codex) and manages it like a dependency: reviewable, updatable and
+Syntra gives your coding agent the rules, skills, agents and workflows of an experienced engineering
+team, for the languages your project actually uses, and puts guard rails around what the agent may
+do. It writes each host's native configuration (`.claude/` for Claude Code; `AGENTS.md`, `.agents/`
+and `.codex/` for Codex) and manages it like a dependency: every change is reviewable, updatable and
 reversible.
 
-## Why use it
+> **Name.** Syntra was called AI Agent Setup. The CLI and npm package are still named
+> `create-ai-agent-setup`, and installs still write `.ai-agent-setup/`.
+
+## Why Syntra
 
 - **Native for both hosts.** One versioned catalog becomes Claude Code rules, skills, agents and
   slash commands, and Codex `AGENTS.md`, skills, agents and configuration.
-- **Only what your project needs.** It detects your stack and installs the language packs you use:
-  a Go service gets Go guidance, not React's. Language rules load only when the agent touches those
-  files, so the always-loaded context stays small.
-- **Safe to install.** Every change is shown as a diff first, backed up, and undone with `rollback`.
-  Files you edited are never overwritten: the new version is written next to yours.
+- **Only what your project needs.** It detects your stack and installs the matching language packs.
+  Language rules load only when the agent touches those files, so the always-loaded context stays
+  small.
+- **Safe to install.** Every change is shown as a diff first and backed up; `rollback` restores the
+  previous state byte for byte. Files you edited are never overwritten: the new version is written
+  next to yours.
 - **Guard rails.** A policy hook checks every shell command and file write. Destructive commands
-  (`rm -rf`, `git push --force`, `DROP TABLE`) and publishing in any ecosystem (`npm publish`,
-  `cargo publish`, `docker push`, …) need your approval; writing a known credential format is blocked.
-- **Verification, not claims.** Quality gates run your project's own build, tests, linters, coverage
-  and dependency audit, and record evidence. Anything they cannot check is reported as
-  NOT_VERIFIED, never as a pass.
-- **Fixes that stay fixed.** Regression gates compare your work with the branch it starts from: no
-  test that passed there may fail, be skipped or disappear, a fix must come with a test that fails
-  without it, and coverage must not drop.
+  (`rm -rf`, `git push --force`, `DROP TABLE`) and publishing (`npm publish`, `cargo publish`,
+  `docker push`, …) need your approval; writing a known credential format is blocked.
+- **Evidence, not claims.** Quality gates run your project's own build, tests, linters, coverage and
+  dependency audit, and record the result. Anything they cannot check is reported as
+  `NOT_VERIFIED`, never as a pass.
+- **Fixes that stay fixed.** Regression gates compare your work with the branch it started from: no
+  passing test may fail, be skipped or disappear, a fix must come with a test that fails without it,
+  and coverage must not drop.
 
-## Quick start
+## Install
 
-Requires Node.js 20 or later.
+Version 2, described here, is not published to npm yet. Run it from source (Node.js 20 or later):
 
 ```bash
-# In an existing project: review, then apply
-npx create-ai-agent-setup diff
-npx create-ai-agent-setup setup --yes
-
-# Add Codex as well (or only Codex)
-npx create-ai-agent-setup setup --adapter claude-code,codex --yes
-
-# Start a new project from a template
-npx create-ai-agent-setup my-api -t backend -f nestjs -y
+git clone https://github.com/nguyenduyhoang35/syntra.git
+cd syntra
+npm ci
+npm run build
 ```
 
-Then open the project in Claude Code or Codex. For Codex, trust the project and approve its hooks
-with `/hooks`: Codex loads project configuration only in trusted projects.
+Then point the CLI at your project:
+
+```bash
+node bin/cli.js diff ../my-project                # see every change; writes nothing
+node bin/cli.js setup ../my-project --yes         # apply (Claude Code by default)
+node bin/cli.js setup ../my-project --adapter claude-code,codex --yes
+node bin/cli.js create my-api -t backend -f nestjs -y   # new project from a template
+```
+
+The npm package `create-ai-agent-setup` currently serves 1.x (the earlier project generator).
+Running `npx create-ai-agent-setup` gives you 1.x, not the commands below.
+
+Open the project in Claude Code or Codex. For Codex, trust the project and approve its hooks with
+`/hooks`: Codex loads project configuration only in trusted projects.
+
+## Commands
+
+| Command | What it does |
+|---|---|
+| `setup [dir]` | Install the configuration (asks first; `--yes` applies, `--dry-run` only plans) |
+| `diff [dir]` | Show every change as a diff; writes nothing |
+| `update [dir]` | Move to this version's catalog; your edits are kept |
+| `doctor [dir]` | Check an installation against its manifest |
+| `rollback [dir]` | Restore the state before the last install |
+| `gates run [dir]` | Run the required quality gates and record evidence |
+| `create <name>` | Create a project from a template: Express, NestJS, Next.js, Vite, Next.js + tRPC, Expo, React Native CLI |
+
+Planning, impact analysis, execution runs, reports and runtime isolation are advanced commands:
+`--help --all` lists them, and the [CLI reference](docs/guides/cli-reference.md) has every option.
 
 ## Supported languages
 
@@ -77,24 +100,9 @@ with `/hooks`: Codex loads project configuration only in trusted projects.
 | Dart / Flutter | Dart and Flutter rules, build skill | `flutter test`/`analyze` (or `dart`), coverage |
 | C / C++ | C and C++ rules, build skill | CMake and CTest |
 
-Gates run only tools your project declares: no RuboCop gate unless the project uses RuboCop. Every
-project also gets the shared guidance: architecture, API design, testing, security, Git workflow,
-code review, and agents for planning, implementation, review and security.
-
-## Everyday commands
-
-| Command | What it does |
-|---|---|
-| `setup [dir]` | Install the configuration (asks first; `--yes` to apply, `--dry-run` to only plan) |
-| `diff [dir]` | Show every change as a diff; writes nothing |
-| `update [dir]` | Move to the catalog of the installed version; your edits are kept |
-| `doctor [dir]` | Check the installation against its manifest |
-| `rollback [dir]` | Restore the state before the last install, byte for byte |
-| `gates run [dir]` | Run the required quality gates and record evidence |
-| `create <name>` | Create a project from a template (Express, NestJS, Next.js, Vite, fullstack, Expo, React Native) |
-
-Planning, impact analysis, execution runs, reports and runtime isolation are advanced commands:
-`--help --all` lists them, and the [CLI reference](docs/guides/cli-reference.md) has every option.
+Gates run only the tools your project declares: there is no RuboCop gate unless the project uses
+RuboCop. Every project also gets the shared guidance (architecture, API design, testing, security,
+Git workflow, code review) and agents for planning, implementation, review and security.
 
 ## What gets installed
 
@@ -113,8 +121,8 @@ transaction journals stay local in `.ai-agent-setup/`.
 
 ## Catalog
 
-All configuration comes from `catalog/`: YAML entries checked against JSON Schemas, organised into
-12 capability domains, from product and design to security, DevOps and data.
+All configuration comes from `catalog/`: YAML entries checked against JSON Schemas and organised into
+capability domains, from product and design to security, DevOps and data.
 
 <!-- catalog-summary:begin (generated by `npm run docs:summary`; do not edit) -->
 | Catalog | Count |
@@ -133,38 +141,39 @@ All configuration comes from `catalog/`: YAML entries checked against JSON Schem
 
 ## Status and known limitations
 
-The current release is listed on [npm](https://www.npmjs.com/package/create-ai-agent-setup) and in
-the [changelog](CHANGELOG.md). What is verified, and what is not yet:
+What is verified, and what is not yet:
 
+- **Templates** are checked in CI: each one is created the way `create --yes` does, its dependencies
+  are installed and it is typechecked and built where it has a build, on Linux, whenever a template
+  changes and weekly.
 - **Claude Code:** plan delivery, stream events, token usage and permissions were checked with the
   installed CLI (2.1.332). **Codex** (0.172.0) is partly verified: start, failure, timeout and
   cancellation, but not a signed-in run. Codex runs only in a Git repository or trusted directory.
 - **No effectiveness claims yet.** The benchmark that compares agents with and without this
   configuration is built and reviewed, but has not been run on real hosts.
 - **Gate defaults** follow each tool's documentation and are tested with fixtures, not against every
-  real toolchain. The dependency-audit tools' result messages are unverified; a mismatch gives
-  NOT_VERIFIED, never a false pass.
+  real toolchain. A result the gate cannot read gives `NOT_VERIFIED`, never a false pass.
 - **Runtime isolation** (`run deliver --isolation restricted`) is a macOS-only preview; Linux and
   Windows are not supported yet ([guide](docs/guides/runtime-isolation.md)).
-- **Guard rails are not a sandbox.** The policy hook and signed runs protect against mistakes, not
-  against programs the agent runs under your account ([threat model](docs/v2/11-runtime-threat-model.md)).
+- **Guard rails are not a sandbox.** The policy hook protects against mistakes, not against programs
+  the agent runs under your account ([threat model](docs/v2/11-runtime-threat-model.md)).
 - **V1 projects** keep their existing `.claude/settings.json` allow rules (including broad ones such
   as `Bash(rm *)`); `setup` warns about them but does not delete your configuration.
-- `--db mysql` or `sqlite` switches the Prisma provider; each template's schema on those databases
-  is not verified.
+- `--db mysql` or `sqlite` switches the Prisma provider; the templates' schemas are not verified on
+  those databases.
 
 ## Upgrading from 1.x
 
-Read [Migrating from V1](docs/guides/migrating-from-v1.md), then run `diff` before `setup`. 1.x stays
-available as `npx create-ai-agent-setup@1` and gets security fixes until 2027-05-25.
+Read [Migrating from V1](docs/guides/migrating-from-v1.md), then run `diff` before `setup`.
 
 ## Documentation
 
 - [CLI reference](docs/guides/cli-reference.md)
 - [Migrating from V1](docs/guides/migrating-from-v1.md)
-- [Runtime isolation](docs/guides/runtime-isolation.md)
+- [Engineering foundation](docs/guides/engineering-foundation.md): standards, implementations and templates with recorded evidence
 - [Language packs and gates](docs/v2/16-language-packs.md)
 - [Regression gates](docs/v2/17-regression-gates.md)
+- [Runtime isolation](docs/guides/runtime-isolation.md)
 - [Design documents](docs/v2/README.md): architecture, decisions, roadmap and status
 - [Changelog](CHANGELOG.md)
 
@@ -180,10 +189,10 @@ npm run catalog:validate  # also prints the always-loaded context per profile
 npm run docs:summary      # refresh the catalog table in both READMEs
 ```
 
-CI runs on Linux and Windows with Node 20, 22 and 24, and on macOS with Node 20 and 24. To contribute: work on a `feature/*`
-or `fix/*` branch with conventional commits, add tests, and keep `npm test` and
-`npm run catalog:validate` green.
+CI runs on Linux and Windows with Node 20, 22 and 24, and on macOS with Node 20 and 24. To
+contribute, see [CONTRIBUTING.md](CONTRIBUTING.md): work on a `feature/*` or `fix/*` branch with
+conventional commits, add tests, and keep `npm test` and `npm run catalog:validate` green.
 
 ## License
 
-MIT
+[MIT](LICENSE)
