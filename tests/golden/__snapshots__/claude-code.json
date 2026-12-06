@@ -89,7 +89,7 @@
   },
   {
     "path": ".claude/hooks/syntra/policy-check.cjs",
-    "sha256": "26b3713ab0571e6882be8022f4fe8891f4f387ac2b46044acbee6018d0b08019"
+    "sha256": "ae555c79f8538a6ae813b2cb329629ce341ad3cb42a2abd76606db62468ab58c"
   },
   {
     "path": ".claude/hooks/syntra/policy/command-matcher.cjs",
@@ -209,7 +209,7 @@
   },
   {
     "path": ".claude/settings.json",
-    "sha256": "aab88db698fa6e008491bedb04c84f12be1ca83138dc34f05585cfd5f11ecb14"
+    "sha256": "863e3418b7751b67edfd288cad19f8364a8eb055010952b5964b041bcac70719"
   },
   {
     "path": ".claude/skills/build-resolve-android/SKILL.md",

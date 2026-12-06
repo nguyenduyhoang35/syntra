@@ -9,8 +9,11 @@ function countWhere(entries: readonly Entry[], predicate: (entry: Entry) => bool
   return entries.filter(predicate).length;
 }
 
+/** Agents the router can pick (they declare capabilities) and agents that only carry instructions. */
 function agentsRow(entries: readonly Entry[]): string {
-  return String(countWhere(entries, (entry) => entry.kind === 'Agent'));
+  const agents = entries.flatMap((entry) => (entry.kind === 'Agent' ? [entry] : []));
+  const routable = agents.filter((agent) => agent.capabilities.length > 0).length;
+  return `${agents.length} (${routable} with capabilities the router can pick, ${agents.length - routable} with instructions only)`;
 }
 
 function rulesRow(entries: readonly Entry[]): string {

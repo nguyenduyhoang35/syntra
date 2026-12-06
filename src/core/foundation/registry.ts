@@ -48,6 +48,22 @@ function checkProblems(item: LoadedFoundation & { entry: StandardEntry }): Found
   return problems;
 }
 
+/**
+ * A security status is a claim a person makes: "reviewed" needs who, when and what was found
+ * (notes), and "known-issues" needs the issues. A machine never sets it.
+ */
+function securityProblems(item: LoadedFoundation): FoundationDiagnostic[] {
+  const { security } = item.entry;
+  const missing = (value: string | undefined) => !value?.trim();
+  if (security.status === 'reviewed') {
+    const absent = (['reviewedBy', 'reviewedAt', 'notes'] as const).filter((field) => missing(security[field]));
+    if (absent.length) return [error(item, 'E_SECURITY_REVIEW', `security "reviewed" without ${absent.join(', ')}: name the reviewer, the date and the evidence, or set it to unreviewed`)];
+    if (Number.isNaN(Date.parse(security.reviewedAt!))) return [error(item, 'E_SECURITY_REVIEW', `security reviewedAt "${security.reviewedAt}" is not a date`)];
+  }
+  if (security.status === 'known-issues' && missing(security.notes)) return [error(item, 'E_SECURITY_REVIEW', 'security "known-issues" without notes listing the issues')];
+  return [];
+}
+
 function cycleThrough(start: string, edges: Map<string, string[]>): string[] | null {
   const path: string[] = [];
   const visit = (id: string): string[] | null => {
@@ -169,6 +185,7 @@ export class FoundationRegistry {
         if (decision.decision === 'deny') diagnostics.push(error(item, 'E_DEPENDENCY_LICENSE', `${dependency.name}: ${decision.reason}`));
         else if (decision.decision === 'review') diagnostics.push(warning(item, 'W_DEPENDENCY_LICENSE', `${dependency.name}: ${decision.reason}`));
       }
+      diagnostics.push(...securityProblems(item));
       if (entry.provenance.origin !== 'first-party' && entry.provenance.confidence >= 1) diagnostics.push(warning(item, 'W_PROVENANCE', 'content not written here should not claim confidence 1'));
       if (entry.kind === 'Standard') {
         for (const rule of entry.rules) if (!catalogRules.has(rule)) diagnostics.push(error(item, 'E_REF', `rule ${rule} is not in the catalog`));

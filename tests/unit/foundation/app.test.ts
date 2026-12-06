@@ -124,6 +124,33 @@ describe('loadFoundations', () => {
     for (const entry of loaded.registry.list('Implementation')) expect(evidenceState(loaded, entry.id), entry.id).toBe('pass');
   });
 
+  it('should refuse in the schema a security review without reviewer, date and notes', () => {
+    const root = registryWith({ 'standards/body.md': '# Body\n', 'standards/a.yaml': standardYaml('std.a').replace('security: { status: unreviewed }', 'security: { status: reviewed }') });
+
+    const { diagnostics } = loadFoundations(root, root, new Set());
+
+    expect(diagnostics.length).toBeGreaterThan(0);
+    expect(diagnostics.every((item) => item.code === 'E_SCHEMA' && item.id === 'std.a')).toBe(true);
+    expect(diagnostics.map((item) => item.message)).toEqual(expect.arrayContaining([expect.stringContaining('reviewedBy') as unknown]));
+  });
+
+  it('should refuse an implementation that claims quality verified without passing, current evidence', () => {
+    const verified = implementationYaml('impl.claim', 'python3 -c pass').replace('quality: { status: unverified }', 'quality: { status: verified }');
+    const root = registryWith({ 'source/claim/foundation.yaml': verified, 'source/claim/lib.py': 'x = 1\n', 'source/claim/README.md': '# Claim\n' });
+    const claim = () => loadFoundations(root, root, new Set()).diagnostics.filter((item) => item.code === 'E_QUALITY_CLAIM').map((item) => item.message);
+
+    expect(claim()).toEqual([expect.stringContaining('evidence is missing') as unknown]);
+
+    const digest = implementationDigest(join(root, 'source', 'claim'));
+    const evidence = { schemaVersion: 'foundation-evidence/v1', id: 'impl.claim', version: '1.0.0', digest, command: 'python3 -c pass', startedAt: '2026-12-07T00:00:00.000Z', environment: {}, status: 'PASS', reason: null, exitCode: 0, durationMs: 1, output: '' };
+    mkdirSync(join(root, 'evidence'), { recursive: true });
+    writeFileSync(join(root, 'evidence', 'impl.claim.json'), JSON.stringify(evidence));
+    expect(claim()).toEqual([]);
+
+    writeFileSync(join(root, 'source', 'claim', 'lib.py'), 'x = 2\n');
+    expect(claim()).toEqual([expect.stringContaining('evidence is stale') as unknown]);
+  });
+
   it('should report parse, schema, location and file problems with the file they come from', () => {
     const root = registryWith({
       'standards/good.yaml': standardYaml('std.good'),

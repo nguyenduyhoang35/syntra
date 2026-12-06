@@ -116,9 +116,13 @@ holds everything the selection recommends.
 
 Everything here is a preview:
 
-- No entry is security-reviewed.
-- A template's check covers install, typecheck and build. It runs no tests, lint, app or native
-  mobile build.
+- No entry is security-reviewed. `foundation validate` refuses `security: reviewed` without
+  `reviewedBy`, `reviewedAt` and `notes` (the evidence), and `known-issues` without notes.
+- `foundation validate` also refuses an implementation or template that claims `quality: verified`
+  without a PASS recorded for its current files (missing, failed or stale evidence).
+- A template's check covers dependency install (with `--ignore-scripts`), typecheck and build. It runs
+  no tests, lint, dependency audit, app or native mobile build, and no install scripts: a template
+  PASS says nothing about those, which stay NOT_VERIFIED.
 - Code is offered only when your task names its topic, and the reasons list the matching words.
   Matching is by words, so a task written in other words can miss reusable code: search with
   `foundation search` as well.

@@ -71,9 +71,13 @@
       "properties": {
         "status": { "enum": ["reviewed", "unreviewed", "known-issues"] },
         "notes": { "type": "string" },
-        "reviewedBy": { "type": "string" },
-        "reviewedAt": { "type": "string" }
-      }
+        "reviewedBy": { "type": "string", "minLength": 1 },
+        "reviewedAt": { "type": "string", "minLength": 1 }
+      },
+      "allOf": [
+        { "if": { "properties": { "status": { "const": "reviewed" } } }, "then": { "required": ["reviewedBy", "reviewedAt", "notes"] } },
+        { "if": { "properties": { "status": { "const": "known-issues" } } }, "then": { "required": ["notes"] } }
+      ]
     },
     "quality": {
       "type": "object",

@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Context intelligence (preview): `context impact|pack|run|search|show|list|purge|note|journal|index|status|symbols`.
-  `context impact` lists every dependent of a change with its distance, the tests that reach it through
-  imports (then by name), the files that use its exported names, and the approved decisions for those
+  `context impact` lists the dependents of a change that the static import graph finds, with their
+  distance, the tests that reach it through imports (then by name), the files that use its exported names, and the approved decisions for those
   files. It also says what the graph cannot see. `context pack` gathers task, source, graph, decision,
   memory, session and output items within a byte budget. Each item has a quality score and its
   provenance; stale items are left out, contradictions are marked, and each left-out item comes with the
@@ -74,6 +74,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its count and what it is out of. Not measured shows as `n/a`, not 0.
 
 ### Security
+- License policy: SPDX expressions are now parsed by `spdx-expression-parse` instead of a regular
+  expression that dropped parentheses. `(MIT OR AGPL-3.0-only) AND Elastic-2.0` was classified
+  permissive and allowed; it is now source-available and denied. OR takes the least restrictive
+  branch, AND the most restrictive one, and a linking exception (`WITH Classpath-exception-2.0`)
+  turns strong copyleft into a case for review. Invalid expressions, `LicenseRef-…` and `CC-BY-4.0`
+  are unknown and need a person.
+- **Behaviour change:** the policy hook fails closed. An action it cannot check is blocked (deny on
+  Claude Code, exit 2 on Codex) with rule `syntra.policy-hook-error`. This covers a payload that is
+  not JSON or lacks the fields the policy reads, and a missing, empty or malformed `policies.json`.
+  Before, it exited 1 and the host let the action run. The error text no longer quotes the payload.
+- Under `--isolation restricted` the agent can no longer write git hooks, `.git/config`,
+  `.claude/settings*.json`, `.claude/hooks`, `.codex/config.toml`, `.codex/hooks*` or `.mcp.json`.
+  Git and the hosts run these later outside the sandbox, so writing them was a way out. On Linux,
+  bubblewrap protects only the ones that exist when the run starts.
+- Engineering Foundation: `foundation validate` (and the loader) refuse `security: reviewed`
+  without reviewer, date and notes, `known-issues` without notes, and `quality: verified` on an
+  implementation or template without a PASS for its current files.
+- The policy hook resolves `..` and follows links inside the project before it matches path rules,
+  so `src/../.syntra/gates.json` or a link to `.git/hooks` no longer slips past them.
+- Claude Code `NotebookEdit` now goes through the policy hook, so notebook cells are checked for
+  secrets and protected paths like other writes. Generated `.claude/settings.json` and hook files
+  change accordingly.
 - The policy hook now also checks the command run by `create-syntra context run -- <command>`
   (with `npx`, `npx -y` or `node`), so offloading output does not hide a command from a policy. Generated
   hook files change accordingly.

@@ -29,9 +29,10 @@ reversible.
 - **Safe to install.** Every change is shown as a diff first and backed up; `rollback` restores the
   previous state byte for byte. Files you edited are never overwritten: the new version is written
   next to yours.
-- **Guard rails.** A policy hook checks every shell command and file write. Destructive commands
-  (`rm -rf`, `git push --force`, `DROP TABLE`) and publishing (`npm publish`, `cargo publish`,
-  `docker push`, …) need your approval; writing a known credential format is blocked.
+- **Guard rails.** A policy hook checks the shell commands and file edits the agent makes through
+  the host's tools. Destructive commands (`rm -rf`, `git push --force`, `DROP TABLE`) and publishing
+  (`npm publish`, `cargo publish`, `docker push`, …) need your approval; writing a known credential
+  format is blocked. An action the hook cannot check is blocked, not let through.
 - **Evidence, not claims.** Quality gates run your project's own build, tests, linters, coverage and
   dependency audit, and record the result. Anything they cannot check is reported as
   `NOT_VERIFIED`, never as a pass.
@@ -126,7 +127,7 @@ capability domains, from product and design to security, DevOps and data.
 |---|---|
 | Domains | 12 |
 | Capabilities | 123 |
-| Agents | 19 |
+| Agents | 19 (9 with capabilities the router can pick, 10 with instructions only) |
 | Skills | 25 |
 | Rules | 29 (6 always-scoped, 19 path-scoped, 4 capability-scoped) |
 | Workflows | 9 |
@@ -150,10 +151,12 @@ What is verified, and what is not yet:
   configuration is built and reviewed, but has not been run on real hosts.
 - **Gate defaults** follow each tool's documentation and are tested with fixtures, not against every
   real toolchain. A result the gate cannot read gives `NOT_VERIFIED`, never a false pass.
-- **Runtime isolation** (`run deliver --isolation restricted`) is a macOS-only preview; Linux and
-  Windows are not supported yet ([guide](docs/guides/runtime-isolation.md)).
-- **Guard rails are not a sandbox.** The policy hook protects against mistakes, not against programs
-  the agent runs under your account ([threat model](docs/v2/11-runtime-threat-model.md)).
+- **Runtime isolation** (`run deliver --isolation restricted`) is a preview and PARTIAL: same OS
+  account, no separate user. macOS (Seatbelt) is tested on one macOS version; Linux (bubblewrap) on
+  one kernel only; Windows is not supported ([guide](docs/guides/runtime-isolation.md)).
+- **Guard rails are not a sandbox.** The policy hook reads command text and tool input; it protects
+  against mistakes, not against programs the agent runs under your account, and it does nothing when
+  the host does not run it ([threat model](docs/v2/11-runtime-threat-model.md)).
 - **Existing projects** keep their `.claude/settings.json` allow rules (including broad ones such as
   `Bash(rm *)`); `setup` warns about them but does not delete your configuration.
 - `--db mysql` or `sqlite` switches the Prisma provider; the templates' schemas are not verified on

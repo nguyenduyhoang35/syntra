@@ -50,7 +50,8 @@ export function bwrapArguments(policy: IsolationPolicy, scratch: string): string
   for (const root of confined) args.push('--tmpfs', root);
   for (const path of readable) args.push('--ro-bind', path, path);
   for (const path of writable) args.push('--bind', path, path);
-  for (const path of unique(policy.workspaceReadOnly)) args.push('--ro-bind', path, path);
+  // Only existing paths can be mounted; a missing hook or settings file can be created (stated below).
+  for (const path of unique([policy.runtimeState, ...policy.workspaceReadOnly.filter(existsSync)])) args.push('--ro-bind', path, path);
   // A protected path under a confined root is already hidden unless something re-opened it; masking
   // it again would only add an empty mount point that names it.
   const reopened = [...readable, ...writable];
@@ -104,7 +105,7 @@ export const bubblewrapProvider: IsolationProvider = {
     const controls: Record<IsolationControl, Capability> = {
       'identity-separation': { status: 'UNSUPPORTED', reason: 'the sandbox runs as the same OS user; a separate principal needs profile isolated' },
       'filesystem-read': when('home and temporary directories are replaced by empty read-only tmpfs (they list as empty rather than refusing); only the workspace and listed paths are mounted back'),
-      'filesystem-write': when('the root filesystem and the emptied home and temporary directories are read-only; writes only to the workspace (not its runtime state), the scratch area and listed host state'),
+      'filesystem-write': when('the root filesystem and the emptied home and temporary directories are read-only; writes only to the workspace (not its runtime state, git hooks or host configuration), the scratch area and listed host state. Unlike Seatbelt, a git hook or host settings file that does not exist at launch (for example .mcp.json) can be created'),
       'secret-isolation': when('protected paths are hidden (empty directory or /dev/null); the environment is reduced to an allowlist'),
       'process-exec': when('programs run only from the read-only system, the workspace, the scratch area and listed paths; children inherit the namespaces (no_new_privs). Unlike Seatbelt, a program the agent writes to the scratch area or workspace can run'),
       'process-signal': when('own pid namespace: processes of the user outside the sandbox cannot be seen or signalled; all sandbox processes end with it'),
@@ -127,7 +128,7 @@ export const bubblewrapProvider: IsolationProvider = {
     const bwrap = bwrapPath();
     if (!bwrap) throw new Error('bubblewrap is not installed; nothing was started');
     // Runtime state must exist to be mounted read-only; otherwise the agent could create it.
-    for (const path of policy.workspaceReadOnly) mkdirSync(path, { recursive: true });
+    mkdirSync(policy.runtimeState, { recursive: true });
     const scratch = realPathLoose(mkdtempSync(join(tmpdir(), 'syntra-sandbox-')));
     const env = { ...policy.environment, TMPDIR: `${scratch}/`, [RUN_MARK_ENV]: randomBytes(16).toString('hex') };
     return {

@@ -93,10 +93,13 @@ templates use version ranges. That workflow passes only on PASS; NOT_VERIFIED fa
 In selection, a template whose check failed is rejected. A template with no current PASS is kept with a
 caution, since `create` itself does not depend on the registry.
 
-The `quality.status` an entry claims is not trusted: selection uses the recorded evidence only.
+The `quality.status` an entry claims is not trusted: selection uses the recorded evidence only. Since
+2026-12-07 the loader also refuses the claim (`E_QUALITY_CLAIM`): an implementation or template that
+says `verified` must have a PASS for its current digest and version.
 
-**Security status.** Every entry is `unreviewed`. Nothing in this branch is security-reviewed, and no
-entry may claim `reviewed` without a named reviewer.
+**Security status.** Every entry is `unreviewed`. Nothing in this branch is security-reviewed. Since
+2026-12-07 the schema and the registry refuse `reviewed` without `reviewedBy`, a parseable
+`reviewedAt` and `notes` naming the evidence, and `known-issues` without notes (`E_SECURITY_REVIEW`).
 
 ## 4. Selection (Foundation Intelligence)
 

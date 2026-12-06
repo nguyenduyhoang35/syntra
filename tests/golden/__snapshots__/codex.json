@@ -321,7 +321,7 @@
   },
   {
     "path": ".codex/hooks/syntra/policy-check.cjs",
-    "sha256": "26b3713ab0571e6882be8022f4fe8891f4f387ac2b46044acbee6018d0b08019"
+    "sha256": "ae555c79f8538a6ae813b2cb329629ce341ad3cb42a2abd76606db62468ab58c"
   },
   {
     "path": ".codex/hooks/syntra/policy/command-matcher.cjs",

@@ -96,17 +96,27 @@ const FORBIDDEN: Array<[RegExp, string]> = [
   [/(^|\/)settings\.local\.json$/, 'local settings'],
 ];
 
+/**
+ * A foundation implementation ships its own tests on purpose: `foundation verify` runs them and the
+ * evidence digest covers them, so leaving one out would make the published evidence stale.
+ */
+const IMPLEMENTATION_FILE = /^foundations\/source\/[^/]+\//;
+
 /** Problems with the file list `npm pack` would publish. */
 export function packageProblems(files: string[]): string[] {
   const missing = [
     ...REQUIRED_FILES.filter((file) => !files.includes(file)).map((file) => `missing ${file}`),
     ...REQUIRED_DIRS.filter((dir) => !files.some((file) => file.startsWith(dir))).map((dir) => `missing ${dir}`),
   ];
-  const forbidden = files.flatMap((file) => FORBIDDEN.filter(([pattern]) => pattern.test(file)).map(([, why]) => `${file}: ${why}`));
+  const forbidden = files.flatMap((file) =>
+    FORBIDDEN.filter(([pattern, why]) => pattern.test(file) && !(why === 'development files' && IMPLEMENTATION_FILE.test(file))).map(([, why]) => `${file}: ${why}`),
+  );
   return [...missing, ...forbidden];
 }
 
 const BUILD_OUTPUT = /^dist\/(.+?)(\.d\.ts\.map|\.js\.map|\.d\.ts|\.js)$/;
+/** JSON modules imported by the source: tsc copies them to dist/ unchanged (resolveJsonModule). */
+const COPIED_JSON = /^dist\/(.+\.json)$/;
 
 /**
  * Published build files that no source file produces (left over from an earlier build), and source
@@ -115,6 +125,8 @@ const BUILD_OUTPUT = /^dist\/(.+?)(\.d\.ts\.map|\.js\.map|\.d\.ts|\.js)$/;
 export function buildOutputProblems(root: string, files: string[]): string[] {
   const outputs = files.filter((file) => file.startsWith('dist/'));
   const orphans = outputs.filter((file) => {
+    const json = COPIED_JSON.exec(file);
+    if (json) return !existsSync(join(root, 'src', json[1]!));
     const match = BUILD_OUTPUT.exec(file);
     return !match || !existsSync(join(root, 'src', `${match[1]}.ts`));
   });

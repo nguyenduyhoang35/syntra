@@ -18,6 +18,12 @@ const HOST_STATE: Record<string, string[]> = {
 /** Credentials and keys that no agent process may read (in addition to the integrity key). */
 const SENSITIVE_IN_HOME = ['.ssh', '.aws', '.azure', '.kube', '.docker', '.gnupg', '.netrc', '.git-credentials', '.npmrc', '.config/gcloud', '.config/gh', 'Library/Keychains'];
 
+/**
+ * Project files that git or a host runs later, outside any sandbox: hooks, MCP servers, settings that
+ * declare hooks. Written by a sandboxed agent, they would run its code unconfined.
+ */
+const HOST_CONTROL_PATHS = ['.git/hooks', '.git/config', '.claude/settings.json', '.claude/settings.local.json', '.claude/hooks', '.codex/config.toml', '.codex/hooks.json', '.codex/hooks', '.mcp.json'];
+
 /** Environment passed to an isolated agent; everything else (tokens, cloud keys) is dropped. */
 const ENV_NAMES = new Set(['PATH', 'HOME', 'USER', 'LOGNAME', 'SHELL', 'LANG', 'TERM', 'TZ', 'COLORTERM', 'NO_COLOR']);
 const ENV_PREFIXES = ['LC_', 'ANTHROPIC_', 'CLAUDE_', 'OPENAI_', 'CODEX_'];
@@ -76,7 +82,8 @@ export function buildIsolationPolicy(root: string, request: IsolationRequest): I
     profile: request.profile,
     network: request.network,
     workspace,
-    workspaceReadOnly: [join(workspace, '.syntra')],
+    runtimeState: join(workspace, '.syntra'),
+    workspaceReadOnly: HOST_CONTROL_PATHS.map((path) => join(workspace, path)),
     readable: [PACKAGE_ROOT, runtime, ...hostInstallDirs(request.executable), ...(request.allowRead ?? [])].map(realPathLoose),
     writable: [...hostState, ...(request.allowWrite ?? [])].map(realPathLoose),
     protected: [keys, ...configDir, ...homes.flatMap((dir) => SENSITIVE_IN_HOME.map((path) => join(dir, path)))].map(realPathLoose),

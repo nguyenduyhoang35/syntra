@@ -5,6 +5,14 @@ runs cannot read your keys and credentials, change the toolkit's run state, or a
 Decision and limits: [ADR-017](../v2/10-architecture-decisions.md#adr-017-runtime-isolation-w22-09);
 test results: [security report](../v2/12-runtime-isolation-security-report.md).
 
+## Three different things
+
+| | What it is | What it stops | What it does not stop |
+|---|---|---|---|
+| Policy hook | A check the host runs before each tool call (`Bash`, file edits, reads) | Mistakes: destructive or publishing commands, credentials written to files, edits to `.syntra/`, host settings and git hooks | Programs the agent runs; any action when the host does not run the hook. It is not an OS boundary |
+| OS sandbox (`--isolation restricted`) | The kernel confines the host process and every child | Reading keys and credentials, writing outside the workspace, writing `.syntra/`, git hooks and host configuration, signalling your processes, network (deny-all) | Anything under the same account that the profile leaves open (see Known limits) |
+| Threat model | The written list of attacks and assumptions | Nothing by itself | — ([docs/v2/11](../v2/11-runtime-threat-model.md)) |
+
 ## Install
 
 Nothing to install. On macOS the toolkit uses the built-in `/usr/bin/sandbox-exec`; no Docker, no
@@ -15,7 +23,7 @@ administrator rights, no new OS user.
 | Profile | What you get | Where |
 |---|---|---|
 | `none` (default) | Today's behaviour; the agent runs as a normal process of your account. Nothing is claimed | Everywhere |
-| `restricted` | Kernel sandbox, same OS account: workspace read/write, home and temporary directories closed, key and credentials closed, `.syntra/` read-only, no signals to your other processes, optional network deny-all | macOS only |
+| `restricted` | Kernel sandbox, same OS account: workspace read/write, home and temporary directories closed, key and credentials closed, `.syntra/`, git hooks and host configuration read-only, no signals to your other processes, optional network deny-all | macOS (Seatbelt); Linux with bubblewrap |
 | `isolated` | Separate OS user | Not available: needs an administrator to create the user; refused with the reason |
 
 A profile that cannot be enforced is refused and nothing starts. The toolkit never falls back to a
@@ -55,11 +63,19 @@ not. The same report is stored as signed evidence of the run (variable names onl
 
 | Platform | `restricted` | `isolated` |
 |---|---|---|
-| macOS | Supported (verified on macOS 26.2) | Not available |
-| Linux | Supported with bubblewrap when unprivileged user namespaces are allowed (verified on one kernel, 6.8 aarch64) | Not available |
-| Windows | Not available yet | Not available |
+| macOS | PARTIAL: kernel-enforced, same OS account; tests pass on macOS 26.2 only | UNSUPPORTED |
+| Linux | PARTIAL: bubblewrap, when unprivileged user namespaces are allowed; tests pass on one kernel (6.8 aarch64 VM); other kernels and distributions NOT_VERIFIED | UNSUPPORTED |
+| Windows | UNSUPPORTED: no provider | UNSUPPORTED |
+
+`isolation check` runs a live probe and reports what this machine enforces. PARTIAL means the
+sandbox holds for the tested attacks, not that it separates the agent from your account.
 
 ## Known limits
+
+Inside the sandbox the agent cannot write `.git/hooks`, `.git/config`, `.claude/settings*.json`,
+`.claude/hooks`, `.codex/config.toml`, `.codex/hooks*` or `.mcp.json`. Git and the hosts run these
+later outside the sandbox. As a result, a host's "don't ask again" choice may not be saved during an
+isolated run (NOT_VERIFIED with the real hosts).
 
 Same OS account; system folders (`/etc`, `/usr`, `/Applications`, …) stay readable; the workspace is
 writable; no domain allowlist; a deliberately escaping process (fast double fork with a cleared
@@ -72,4 +88,10 @@ unprivileged user namespaces with AppArmor; there `isolation check` reports `res
 with the bwrap error until an administrator allows bwrap. Do not lower the restriction for the whole
 system to get past it; ask the administrator. Differences from macOS: a hidden directory looks empty
 instead of refusing; a program the agent writes into the workspace or scratch area can run (inside
-the sandbox); no seccomp filter.
+the sandbox); no seccomp filter. A git hook or host settings file that does not exist when the run
+starts (often `.mcp.json` or `.claude/settings.local.json`) can be created, because bubblewrap can only
+protect paths that exist.
+
+macOS: the sandbox does not close the security daemon. Keychain items whose access list lets any
+program read them may be reachable (NOT_VERIFIED). Closing it would also cut the host off from its
+own sign-in.

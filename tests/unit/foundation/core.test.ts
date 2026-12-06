@@ -33,7 +33,8 @@ const base = {
   license: 'MIT',
   provenance: { origin: 'first-party' as const, source: 'here', author: 'us', confidence: 0.9 },
   dependencies: { runtime: [] as Array<{ name: string; version: string; license: string }>, dev: [] as Array<{ name: string; version: string; license: string }>, foundations: [] as string[] },
-  security: { status: 'reviewed' as const },
+  // A complete review record: the registry refuses "reviewed" without reviewer, date and notes.
+  security: { status: 'reviewed' as const, reviewedBy: 'Test Fixture', reviewedAt: '2026-01-01', notes: 'fixture, not a real review' },
   quality: { status: 'verified' as const },
   deprecation: null,
 };
@@ -60,12 +61,64 @@ describe('license policy', () => {
     ['Elastic-2.0', 'source-available', 'deny'],
     ['BUSL-1.1', 'source-available', 'deny'],
     ['UNLICENSED', 'unknown', 'review'],
+    ['NOASSERTION', 'unknown', 'review'],
     ['', 'unknown', 'review'],
     ['SEE LICENSE IN LICENSE.txt', 'unknown', 'review'],
     ['Made-Up-1.0', 'unknown', 'review'],
+    // Grouping decides the result: dropping the parentheses turned this one into MIT → allow.
+    ['(MIT OR AGPL-3.0-only) AND Elastic-2.0', 'source-available', 'deny'],
+    ['MIT OR (AGPL-3.0-only AND Elastic-2.0)', 'permissive', 'allow'],
+    ['MIT AND (Apache-2.0 OR GPL-3.0-only)', 'permissive', 'allow'],
+    ['(MIT AND GPL-3.0-only) OR Apache-2.0', 'permissive', 'allow'],
+    ['(MIT OR Apache-2.0) AND (GPL-3.0-only OR AGPL-3.0-only)', 'strong-copyleft', 'deny'],
+    // Without parentheses AND binds tighter than OR (SPDX precedence).
+    ['MIT OR AGPL-3.0-only AND Elastic-2.0', 'permissive', 'allow'],
+    ['Elastic-2.0 AND MIT OR Apache-2.0', 'permissive', 'allow'],
+    ['Elastic-2.0 AND (MIT OR Apache-2.0)', 'source-available', 'deny'],
+    // An exception only adds permissions; a linking exception makes GPL a case for a person.
+    ['GPL-2.0-only WITH Classpath-exception-2.0', 'weak-copyleft', 'review'],
+    ['GPL-3.0-or-later WITH GCC-exception-3.1', 'weak-copyleft', 'review'],
+    ['GPL-2.0-only WITH Bootloader-exception', 'strong-copyleft', 'deny'],
+    ['GPL-2.0+', 'strong-copyleft', 'deny'],
+    ['LGPL-2.1+', 'weak-copyleft', 'review'],
+    // Commons Clause is not an SPDX exception: the expression is invalid, so a person reads it.
+    ['Apache-2.0 WITH Commons-Clause', 'unknown', 'review'],
+    ['Commons-Clause', 'source-available', 'deny'],
+    // Creative Commons Attribution is not a software license for reusing source code.
+    ['CC-BY-4.0', 'unknown', 'review'],
+    ['MIT OR CC-BY-4.0', 'permissive', 'allow'],
+    ['MIT AND CC-BY-4.0', 'unknown', 'review'],
+    ['LicenseRef-Unknown', 'unknown', 'review'],
+    ['DocumentRef-spdx-tool-1.2:LicenseRef-MIT-Style-2', 'unknown', 'review'],
+    ['MIT AND LicenseRef-Proprietary', 'unknown', 'review'],
+    ['mit', 'unknown', 'review'],
+    ['MIT\tOR\nApache-2.0', 'permissive', 'allow'],
   ])('%s should be %s → %s', (expression, licenseClass, decision) => {
     expect(classifyLicense(expression)).toBe(licenseClass);
     expect(licenseDecision(expression).decision).toBe(decision);
+  });
+
+  it.each([
+    'MIT OR',
+    'OR MIT',
+    'MIT AND',
+    'AND MIT',
+    'MIT AND OR Apache-2.0',
+    'MIT Apache-2.0',
+    '(MIT',
+    'MIT)',
+    '((MIT OR Apache-2.0)',
+    '(MIT OR Apache-2.0))',
+    '()',
+    'MIT WITH',
+    'MIT WITH MIT',
+    'MIT +',
+    'MIT; rm -rf /',
+    '@MIT',
+    'LicenseRef-@MIT',
+  ])('should never allow the invalid expression %j', (expression) => {
+    expect(classifyLicense(expression)).toBe('unknown');
+    expect(licenseDecision(expression)).toMatchObject({ decision: 'review', reason: expect.stringContaining('not a valid SPDX expression') as unknown });
   });
 
   it('should treat a missing license as unknown', () => {
@@ -228,6 +281,19 @@ describe('FoundationRegistry', () => {
       ]),
     );
     expect(registry.validate(new Set())).toEqual([]);
+  });
+
+  it('should refuse a security status of reviewed without a reviewer, a date and the evidence', () => {
+    const codes = (security: ImplementationEntry['security']) =>
+      new FoundationRegistry(load([implementation('impl.x', { security })])).validate(new Set()).map((diagnostic) => `${diagnostic.code}: ${diagnostic.message}`);
+
+    expect(codes({ status: 'reviewed' })).toEqual([expect.stringMatching(/^E_SECURITY_REVIEW: .*without reviewedBy, reviewedAt, notes/) as unknown]);
+    expect(codes({ status: 'reviewed', reviewedBy: 'A. Reviewer', reviewedAt: '2026-12-01' })).toEqual([expect.stringMatching(/without notes/) as unknown]);
+    expect(codes({ status: 'reviewed', reviewedBy: ' ', reviewedAt: '2026-12-01', notes: 'threat model checked' })).toEqual([expect.stringMatching(/without reviewedBy/) as unknown]);
+    expect(codes({ status: 'reviewed', reviewedBy: 'A. Reviewer', reviewedAt: 'last week', notes: 'checked' })).toEqual([expect.stringMatching(/is not a date/) as unknown]);
+    expect(codes({ status: 'known-issues' })).toEqual([expect.stringMatching(/known-issues" without notes/) as unknown]);
+    expect(codes({ status: 'reviewed', reviewedBy: 'A. Reviewer', reviewedAt: '2026-12-01', notes: 'docs/security/review-1.md' })).toEqual([]);
+    expect(codes({ status: 'unreviewed' })).toEqual([]);
   });
 });
 
