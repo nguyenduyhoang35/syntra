@@ -32,8 +32,43 @@ function projectPath(path: string, cwd: string): string {
 }
 
 function filePathOf(toolInput: Record<string, unknown>, cwd: string): string {
-  if (typeof toolInput.file_path === 'string') return projectPath(toolInput.file_path, cwd);
-  return typeof toolInput.path === 'string' ? projectPath(toolInput.path, cwd) : '';
+  for (const key of ['file_path', 'notebook_path', 'path']) {
+    const value = toolInput[key];
+    if (typeof value === 'string') return projectPath(value, cwd);
+  }
+  return '';
+}
+
+const isString = (value: unknown): value is string => typeof value === 'string';
+const isStringArray = (value: unknown): boolean => Array.isArray(value) && value.every(isString);
+
+/**
+ * Fields each tool the hook checks must carry. A payload without them cannot be checked, so it is
+ * blocked instead of being read as "nothing to check". Tools not listed here are not covered by the
+ * policy: the hook stays silent and the host's own permission flow decides.
+ */
+const hasCommand = (input: Record<string, unknown>): boolean => isString(input.command) || isStringArray(input.command);
+const REQUIRED_FIELDS: Record<string, (toolInput: Record<string, unknown>) => boolean> = {
+  Bash: hasCommand,
+  shell: hasCommand,
+  Write: (input) => isString(input.file_path) && isString(input.content),
+  Edit: (input) => isString(input.file_path) && isString(input.new_string),
+  MultiEdit: (input) => isString(input.file_path) && Array.isArray(input.edits),
+  NotebookEdit: (input) => isString(input.notebook_path),
+  apply_patch: (input) => isString(input.command) || isString(input.input) || isString(input.patch),
+};
+
+/** Why a hook payload cannot be checked, or null when it can. */
+export function payloadProblem(input: unknown): string | null {
+  if (typeof input !== 'object' || input === null || Array.isArray(input)) return 'the hook payload is not a JSON object';
+  const { tool_name: toolName, tool_input: toolInput } = input as Record<string, unknown>;
+  if (!isString(toolName) || !toolName) return 'the hook payload has no tool_name';
+  if (toolInput !== undefined && (typeof toolInput !== 'object' || toolInput === null || Array.isArray(toolInput))) {
+    return `tool_input of ${toolName} is not an object`;
+  }
+  const hasFields = REQUIRED_FIELDS[toolName];
+  if (hasFields && !hasFields(asRecord(toolInput))) return `tool_input of ${toolName} lacks the fields the policy checks`;
+  return null;
 }
 
 /** Files named in a Codex patch (`*** Add File:`, `*** Update File:`, `*** Delete File:`, `*** Move to:`). */
@@ -69,6 +104,9 @@ export function actionsFromHookInput(input: HookInput, fallbackCwd: string = pro
   if (Array.isArray(toolInput.command)) return [{ type: 'command', command: toolInput.command.map(String).map(shellQuote).join(' ') }];
   if (typeof toolInput.content === 'string') return [{ type: 'write', path, content: toolInput.content }];
   if (typeof toolInput.new_string === 'string') return [{ type: 'write', path, content: toolInput.new_string }];
+  if (input?.tool_name === 'NotebookEdit') {
+    return [{ type: 'write', path, content: typeof toolInput.new_source === 'string' ? toolInput.new_source : '' }];
+  }
   if (Array.isArray(toolInput.edits)) {
     const content = toolInput.edits.map((edit) => asRecord(edit).new_string).filter((text): text is string => typeof text === 'string');
     return [{ type: 'write', path, content: content.join('\n') }];
@@ -132,17 +170,75 @@ export function strictestDecision(engine: PolicyEngine, actions: PolicyAction[],
     });
 }
 
+/**
+ * The hook could not check the action (unreadable payload, missing or broken policies.json, an
+ * engine error). The action is blocked, never let through: an unchecked action is not an allowed one.
+ */
+export function hookErrorResponse(host: HookHost, message: string): HookResponse {
+  const decision: PolicyDecision = {
+    effect: 'deny',
+    matches: [
+      {
+        policyId: 'policy.safety',
+        ruleId: 'syntra.policy-hook-error',
+        layer: 'mandatory',
+        effect: 'deny',
+        description: `Syntra policy hook error: ${message}. The action was not checked, so it is blocked. Run npx create-syntra doctor in the project to find the broken file and npx create-syntra setup to restore it`,
+      },
+    ],
+    ignoredAllows: [],
+  };
+  return hookResponse(host, decision);
+}
+
+const LAYERS = new Set(['mandatory', 'organization', 'project', 'user']);
+
+/**
+ * Why the loaded policies cannot be used, or null. An empty or truncated file would otherwise read as
+ * "no rule matches" and let everything through.
+ */
+export function policiesProblem(value: unknown): string | null {
+  if (!Array.isArray(value) || value.length === 0) return 'policies.json holds no policies';
+  const malformed = value.some((policy) => {
+    const record = asRecord(policy);
+    return !isString(record.id) || !LAYERS.has(record.layer as string) || !Array.isArray(record.rules);
+  });
+  if (malformed) return 'policies.json holds a policy without id, layer or rules';
+  if (!value.some((policy) => asRecord(policy).layer === 'mandatory')) return 'policies.json has no mandatory policy';
+  return null;
+}
+
+/** Runs the hook on one stdin payload with the policies file next to it. */
+export function runHook(host: HookHost, stdin: string, policiesPath: string = join(__dirname, 'policies.json')): HookResponse {
+  let input: unknown;
+  try {
+    input = JSON.parse(stdin);
+  } catch {
+    // A fixed message: the parser quotes the payload, which can hold the content being written.
+    return hookErrorResponse(host, 'the hook payload is not valid JSON');
+  }
+  try {
+    const problem = payloadProblem(input);
+    if (problem) return hookErrorResponse(host, problem);
+    const policies: unknown = JSON.parse(readFileSync(policiesPath, 'utf8'));
+    const broken = policiesProblem(policies);
+    if (broken) return hookErrorResponse(host, broken);
+    const hookInput = input as Exclude<HookInput, null>;
+    const cwd = typeof hookInput.cwd === 'string' ? hookInput.cwd : process.cwd();
+    const engine = new PolicyEngine(policies as PolicyDocument[]);
+    return hookResponse(host, strictestDecision(engine, actionsFromHookInput(hookInput, cwd), cwd));
+  } catch (error) {
+    return hookErrorResponse(host, (error as Error).message);
+  }
+}
+
 function main(): void {
   const host: HookHost = process.argv.includes('codex') ? 'codex' : 'claude-code';
   let response: HookResponse;
   try {
-    const input = JSON.parse(readFileSync(0, 'utf8')) as HookInput;
-    const policies = JSON.parse(readFileSync(join(__dirname, 'policies.json'), 'utf8')) as PolicyDocument[];
-    const cwd = typeof input?.cwd === 'string' ? input.cwd : process.cwd();
-    response = hookResponse(host, strictestDecision(new PolicyEngine(policies), actionsFromHookInput(input, cwd), cwd));
+    response = runHook(host, readFileSync(0, 'utf8'));
   } catch (error) {
-    // Fail open but visibly: a broken hook must not block every tool; host permissions still apply.
-    response = { exitCode: 1, stdout: '', stderr: `Syntra policy hook error: ${(error as Error).message}` };
+    response = hookErrorResponse(host, (error as Error).message);
   }
   if (response.stdout) process.stdout.write(response.stdout);
   if (response.stderr) process.stderr.write(response.stderr);

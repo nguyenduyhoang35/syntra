@@ -74,11 +74,15 @@ describe('generated policy hook (end to end)', () => {
     expect(result.stderr).toContain('safety.no-secret-write');
   });
 
-  it('should fail open with a visible error on malformed input', () => {
-    const result = spawnSync(process.execPath, [join(hookDir, 'policy-check.cjs')], { input: 'not json', encoding: 'utf8' });
+  it('should fail closed on malformed input: deny on Claude Code, exit 2 on Codex', () => {
+    const claude = spawnSync(process.execPath, [join(hookDir, 'policy-check.cjs'), '--host', 'claude-code'], { input: 'not json', encoding: 'utf8' });
+    const codex = spawnSync(process.execPath, [join(hookDir, 'policy-check.cjs'), '--host', 'codex'], { input: 'not json', encoding: 'utf8' });
 
-    expect(result.status).toBe(1);
-    expect(result.stderr).toContain('Syntra policy hook error');
+    expect(claude.status).toBe(0);
+    expect((JSON.parse(claude.stdout) as HookOutput).hookSpecificOutput.permissionDecision).toBe('deny');
+    expect(claude.stdout).toContain('Syntra policy hook error');
+    expect(codex.status).toBe(2);
+    expect(codex.stderr).toContain('Syntra policy hook error');
   });
 
   it('should deny Claude Code writes to runtime state, given as an absolute path', () => {

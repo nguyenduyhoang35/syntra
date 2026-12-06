@@ -74,6 +74,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its count and what it is out of. Not measured shows as `n/a`, not 0.
 
 ### Security
+- License policy: SPDX expressions are now parsed by `spdx-expression-parse` instead of a regular
+  expression that dropped parentheses. `(MIT OR AGPL-3.0-only) AND Elastic-2.0` was classified
+  permissive and allowed; it is now source-available and denied. OR takes the least restrictive
+  branch, AND the most restrictive one, and a linking exception (`WITH Classpath-exception-2.0`)
+  turns strong copyleft into a case for review. Invalid expressions, `LicenseRef-…` and `CC-BY-4.0`
+  are unknown and need a person.
+- **Behaviour change:** the policy hook fails closed. An action it cannot check is blocked (deny on
+  Claude Code, exit 2 on Codex) with rule `syntra.policy-hook-error`. This covers a payload that is
+  not JSON or lacks the fields the policy reads, and a missing, empty or malformed `policies.json`.
+  Before, it exited 1 and the host let the action run. The error text no longer quotes the payload.
+- Claude Code `NotebookEdit` now goes through the policy hook, so notebook cells are checked for
+  secrets and protected paths like other writes. Generated `.claude/settings.json` and hook files
+  change accordingly.
 - The policy hook now also checks the command run by `create-syntra context run -- <command>`
   (with `npx`, `npx -y` or `node`), so offloading output does not hide a command from a policy. Generated
   hook files change accordingly.

@@ -53,9 +53,11 @@
 
 The controls above hold only while all of these are true:
 
-1. The agent acts through the host's tools (Claude Code `Bash`, `Write`, `Edit`, `MultiEdit`, `Read`,
-   `Grep`, `Glob`; Codex `Bash`, `apply_patch`) and the policy hook is installed and trusted by the
-   host (Codex runs project hooks only after the user approves them with `/hooks`).
+1. The agent acts through the host's tools (Claude Code `Bash`, `Write`, `Edit`, `MultiEdit`,
+   `NotebookEdit`, `Read`, `Grep`, `Glob`; Codex `Bash`, `apply_patch`) and the policy hook is installed
+   and trusted by the host (Codex runs project hooks only after the user approves them with `/hooks`).
+   The hook fails closed when it runs but cannot check an action. It gives no protection when the host
+   does not run it (hooks disabled, project not trusted, `node` missing, time limit reached).
 2. The agent does not run code that opens files on its own (scripts, interpreters, compiled tools),
    or such code does not target the key directory.
 3. The host does not give the agent an interactive terminal (so the approval check can tell a person

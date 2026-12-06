@@ -547,7 +547,18 @@ Implemented in `src/adapters/{claude-code,codex}/generate.ts`. Facts re-verified
     patch text in `tool_input.command`. There is no project-root variable, so the command uses
     `$(git rev-parse --show-toplevel)`. Project hooks run only in trusted projects and after the
     user approves them in `/hooks` (`W_CODEX_TRUST`).
-  - On malformed input the hook fails open with exit 1 and a visible error.
+  - The hook fails closed. An action it cannot check is blocked with rule `syntra.policy-hook-error`
+    (deny on Claude Code, exit 2 on Codex). This covers a payload that is not JSON, has no
+    `tool_name`, or lacks the fields the policy reads for a checked tool (`Bash`, `shell`, `Write`,
+    `Edit`, `MultiEdit`, `NotebookEdit`, `apply_patch`). It also covers a `policies.json` that is
+    missing, unreadable, empty, malformed or without the mandatory policy, and an engine error.
+    The error text never quotes the payload.
+  - A tool the policy does not cover (for example `WebFetch` or an MCP tool) gets no answer: the
+    host's own permission flow decides. That is not a policy allow.
+  - If the host does not run the hook at all (hooks disabled, Codex project not trusted, `node`
+    missing, hook killed at its time limit), no policy applies. Hosts treat a hook that cannot start
+    as a non-blocking error. The hook cannot detect this from inside; `doctor` only checks that the
+    files are installed.
 - **Claude Code permissions.** `settings.json` gets `permissions.ask` and `permissions.deny` only, with
   no `allow`. A middle `*` in a Claude rule needs text between spaces, so a variant without it is
   added (`Bash(git push --force *)` next to `Bash(git push * --force *)`). Patterns with a wildcard
