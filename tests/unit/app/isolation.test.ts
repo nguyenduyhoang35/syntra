@@ -72,7 +72,10 @@ describe('buildIsolationPolicy', () => {
     expect(policy.environment).not.toHaveProperty('GITHUB_TOKEN');
     expect(policy.environment).not.toHaveProperty('SYNTRA_KEY_DIR');
     expect(policy.protected).toEqual(expect.arrayContaining([expect.stringContaining('syntra-keys-') as unknown, expect.stringMatching(/\.ssh$/) as unknown, expect.stringMatching(/\.aws$/) as unknown]));
-    expect(policy.workspaceReadOnly[0]).toMatch(/\.syntra$/);
+    expect(policy.runtimeState).toMatch(/\.syntra$/);
+    expect(policy.workspaceReadOnly.map((path) => path.slice(policy.workspace.length + 1).split('\\').join('/'))).toEqual(
+      expect.arrayContaining(['.git/hooks', '.git/config', '.claude/settings.json', '.claude/settings.local.json', '.claude/hooks', '.codex/config.toml', '.mcp.json']),
+    );
     expect(policy.writable.some((path) => path.endsWith('.claude'))).toBe(true);
     expect(keyDirectory()).toBe(process.env.SYNTRA_KEY_DIR);
   });

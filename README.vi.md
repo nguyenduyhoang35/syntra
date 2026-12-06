@@ -28,9 +28,10 @@ tác được.
 - **Cài an toàn.** Mọi thay đổi hiện dưới dạng diff trước và được sao lưu; `rollback` khôi phục đúng
   từng byte trạng thái trước đó. Tệp bạn đã sửa không bao giờ bị ghi đè: bản mới được ghi cạnh bản
   của bạn.
-- **Rào chắn.** Một policy hook kiểm mọi lệnh shell và mọi lần ghi tệp. Lệnh phá huỷ (`rm -rf`,
-  `git push --force`, `DROP TABLE`) và lệnh phát hành (`npm publish`, `cargo publish`,
-  `docker push`, …) cần bạn duyệt; ghi một định dạng credential đã biết thì bị chặn.
+- **Rào chắn.** Một policy hook kiểm các lệnh shell và các lần sửa tệp mà agent làm qua công cụ của
+  host. Lệnh phá huỷ (`rm -rf`, `git push --force`, `DROP TABLE`) và lệnh phát hành (`npm publish`,
+  `cargo publish`, `docker push`, …) cần bạn duyệt; ghi một định dạng credential đã biết thì bị chặn.
+  Thao tác nào hook không kiểm được thì bị chặn, không cho qua.
 - **Bằng chứng, không phải lời hứa.** Quality gate chạy chính build, test, linter, coverage và kiểm
   tra phụ thuộc của dự án, rồi ghi lại kết quả. Thứ gì không kiểm được thì báo `NOT_VERIFIED`, không
   bao giờ báo đạt.
@@ -148,10 +149,13 @@ Những gì đã kiểm chứng, và những gì chưa:
   review, nhưng chưa chạy trên công cụ thật.
 - **Mặc định của gate** theo tài liệu của từng công cụ và được kiểm bằng fixture, không phải trên mọi
   toolchain thật. Kết quả nào gate không đọc được thì ra `NOT_VERIFIED`, không bao giờ báo đạt sai.
-- **Cách ly khi chạy** (`run deliver --isolation restricted`) là bản xem trước chỉ cho macOS; chưa hỗ
-  trợ Linux và Windows ([hướng dẫn](docs/guides/runtime-isolation.md)).
-- **Rào chắn không phải sandbox.** Policy hook chống sai sót, không chống được chương trình mà agent
-  chạy dưới tài khoản của bạn ([mô hình đe doạ](docs/v2/11-runtime-threat-model.md)).
+- **Cách ly khi chạy** (`run deliver --isolation restricted`) là bản xem trước, mức PARTIAL: cùng tài
+  khoản hệ điều hành, không có người dùng riêng. macOS (Seatbelt) mới kiểm trên một phiên bản macOS;
+  Linux (bubblewrap) mới kiểm trên một kernel; chưa hỗ trợ Windows
+  ([hướng dẫn](docs/guides/runtime-isolation.md)).
+- **Rào chắn không phải sandbox.** Policy hook đọc nội dung lệnh và dữ liệu đầu vào của công cụ; nó
+  chống sai sót, không chống được chương trình mà agent chạy dưới tài khoản của bạn, và không có tác
+  dụng khi host không chạy nó ([mô hình đe doạ](docs/v2/11-runtime-threat-model.md)).
 - **Dự án có sẵn** giữ nguyên các quyền allow trong `.claude/settings.json` (kể cả quyền rộng như
   `Bash(rm *)`); `setup` cảnh báo nhưng không xoá cấu hình của bạn.
 - `--db mysql` hoặc `sqlite` đổi provider của Prisma; schema của các template chưa được kiểm trên

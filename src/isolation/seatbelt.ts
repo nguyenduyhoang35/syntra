@@ -41,7 +41,8 @@ export function seatbeltProfile(policy: IsolationPolicy, scratch: string): strin
     // Filesystem writes: nowhere except the workspace, the scratch area and the host's own state.
     '(deny file-write*)',
     `(allow file-write* ${subpaths([policy.workspace, scratch, ...policy.writable])} ${DEVICE_WRITES})`,
-    policy.workspaceReadOnly.length ? `(deny file-write* ${subpaths(policy.workspaceReadOnly)})` : '',
+    // Runtime state, git hooks and host configuration: Seatbelt rules also cover paths created later.
+    `(deny file-write* ${subpaths([policy.runtimeState, ...policy.workspaceReadOnly])})`,
     // Execution: never from confined roots unless re-opened, never from the scratch area.
     confined ? `(deny process-exec* ${confined})` : '',
     `(allow process-exec* ${subpaths([policy.workspace, ...policy.readable])})`,
@@ -98,7 +99,7 @@ export const seatbeltProvider: IsolationProvider = {
     const controls: Record<IsolationControl, Capability> = {
       'identity-separation': { status: 'UNSUPPORTED', reason: 'the sandbox runs as the same OS user; a separate principal needs profile isolated' },
       'filesystem-read': when('confined roots (home, temporary directories) are closed except the workspace and listed paths'),
-      'filesystem-write': when('writes only to the workspace (not its runtime state), the scratch area and listed host state'),
+      'filesystem-write': when('writes only to the workspace (not its runtime state, git hooks or host configuration), the scratch area and listed host state'),
       'secret-isolation': when('protected paths cannot be read; the environment is reduced to an allowlist'),
       'process-exec': when('no execution from confined roots or the scratch area; children inherit the sandbox and cannot widen it'),
       'process-signal': when('signals only to processes in the same sandbox'),

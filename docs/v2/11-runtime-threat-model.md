@@ -104,7 +104,7 @@ trusted more than before) or VIOLATED. Any violation keeps the run from SUCCEEDE
 | Boundary | Stops | Does not stop |
 |---|---|---|
 | **Integrity** (ADR-016) | Changes to run artifacts by anything that does not hold the key | Code that reads the key under the same account |
-| **Runtime isolation** (`--isolation restricted`, macOS) | The agent's processes reading the key, credentials, other projects and the home directory; writing outside the workspace or into `.syntra/`; running dropped programs from temporary areas; signalling or inspecting the user's other processes; network (deny-all); Apple Events, `open`, clipboard | Anything §6.3 lists |
+| **Runtime isolation** (`--isolation restricted`, macOS and Linux) | The agent's processes reading the key, credentials, other projects and the home directory; writing outside the workspace or into `.syntra/`, git hooks and host configuration; running dropped programs from temporary areas; signalling or inspecting the user's other processes; network (deny-all); Apple Events, `open`, clipboard | Anything §6.3 lists |
 | **Host trust boundary** | The agent producing approvals, verdicts (RUN_COMPLETED, gate results) or signatures: only the toolkit outside the sandbox signs, and it accepts step reports only, through the inbox | A host that gives the agent the user's real terminal (approval typed by the agent: ADR-016 assumption 3) |
 | **OS trust boundary** | Everything between different OS users | Not in use: profile `isolated` needs an OS user created by an administrator, so it refuses |
 
@@ -116,6 +116,7 @@ trusted more than before) or VIOLATED. Any violation keeps the run from SUCCEEDE
 | Shell builds the key path at run time | Succeeds | Refused whatever the command text | 1, 7 |
 | Agent deletes the key directory or `integrity.json` | Succeeds | Refused (key directory closed; `.syntra/` not writable) | 1, 10 |
 | Agent types an approval in a real terminal | Possible if the host gives a TTY | Still possible in principle: approvals need the user's terminal; NOT_VERIFIED with the real hosts | — |
+| Agent plants a git hook or host configuration (`.git/hooks`, `.git/config`, `.claude/settings*.json`, `.claude/hooks`, `.codex/*`, `.mcp.json`) that runs later outside the sandbox | Succeeds (the policy hook asks, but code the agent runs is not checked) | Refused by the kernel (added 2026-12-07). Linux: only for paths that exist when the run starts | 10b, 10c |
 | Agent edits gate commands in project files | Succeeds | Still succeeds (workspace is writable by design) | — |
 
 ### 6.3 What remains unprotected
@@ -126,7 +127,9 @@ allowlist; keychain items reachable through the security daemon (NOT_VERIFIED); 
 double fork that clears its environment can outlive the run, confined; kernel or Seatbelt bugs;
 `sandbox-exec` is deprecated by Apple; real Claude Code and Codex not verified under the sandbox;
 on Linux (bubblewrap) a program the agent writes to the scratch area or workspace can run, and no
-seccomp filter is installed; Windows has no provider. Details and the per-test results:
+seccomp filter is installed, and a git hook or host settings file that does not exist at launch can be
+created; Windows has no provider. Other project files that run later (package.json scripts, build
+files, CI configuration) stay writable: the workspace is the agent's work. Details and the per-test results:
 [ADR-017](10-architecture-decisions.md#adr-017-runtime-isolation-w22-09),
 [12](12-runtime-isolation-security-report.md).
 

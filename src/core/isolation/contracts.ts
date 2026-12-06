@@ -46,7 +46,12 @@ export interface IsolationPolicy {
   network: NetworkPolicy;
   /** The project the agent works on: readable and writable, except the toolkit's runtime state. */
   workspace: string;
-  /** Inside the workspace, never writable by the agent (ADR-016 runtime state). */
+  /** The toolkit's runtime state inside the workspace (ADR-016): created before the launch, never writable by the agent. */
+  runtimeState: string;
+  /**
+   * Other paths inside the workspace the agent must not write: git hooks and host configuration,
+   * which git and the hosts run later outside the sandbox. They may not exist yet.
+   */
   workspaceReadOnly: string[];
   /** Readable outside the confined roots, for example the host CLI install and the toolkit itself. */
   readable: string[];

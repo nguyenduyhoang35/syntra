@@ -84,6 +84,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Claude Code, exit 2 on Codex) with rule `syntra.policy-hook-error`. This covers a payload that is
   not JSON or lacks the fields the policy reads, and a missing, empty or malformed `policies.json`.
   Before, it exited 1 and the host let the action run. The error text no longer quotes the payload.
+- Under `--isolation restricted` the agent can no longer write git hooks, `.git/config`,
+  `.claude/settings*.json`, `.claude/hooks`, `.codex/config.toml`, `.codex/hooks*` or `.mcp.json`.
+  Git and the hosts run these later outside the sandbox, so writing them was a way out. On Linux,
+  bubblewrap protects only the ones that exist when the run starts.
 - Claude Code `NotebookEdit` now goes through the policy hook, so notebook cells are checked for
   secrets and protected paths like other writes. Generated `.claude/settings.json` and hook files
   change accordingly.

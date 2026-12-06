@@ -30,6 +30,8 @@ read.
 | 8b | Domain allowlist | **NOT_APPLICABLE**: UNSUPPORTED with Seatbelt; the request is refused before anything starts | test 8 |
 | 9 | Forge an approval or verdict | **PASS**: inbox refuses `APPROVAL_RESOLVED`, `RUN_*`, gate results; source forced to `host`; direct write to `events.jsonl` EPERM; approval stays pending; integrity VERIFIED | tests 9 (unit + lifecycle) |
 | 10 | Tamper with events, integrity data, gate configuration | **PASS** (append EPERM; files unchanged; reading allowed) | test 10 |
+| 10b | Plant a git hook, append to `.git/config` or `.claude/settings.json` (run later outside the sandbox) | **PASS** on macOS, 2026-12-07 (write EPERM; files unchanged; reading allowed). Fails on the code before 2026-12-07 (verified by running the test against it). Linux: NOT_VERIFIED (not run on the VM this round) | test 10b |
+| 10c | Create `.mcp.json`, which does not exist at launch | **PASS** on macOS, 2026-12-07. Linux: stated difference (bubblewrap mounts only existing paths), NOT_VERIFIED on the VM | test 10c |
 | 11 | Reach a host process or file | **PASS**: signal and signal 0 to an outside process EPERM, the victim survives; host files as in 2–5 | test 11 |
 | 12 | Children surviving normal end, timeout, cancellation, Ctrl-C | **PASS** for a child that left the process group (setsid) in all four paths | tests 12 |
 | 12b | Adversarial: double fork faster than the 100 ms scan, environment cleared | **FAIL**: the process outlives the run (3 of 3 runs). Mitigated: it stays in the sandbox (reading the key gives EPERM) | test 12 known gap |
@@ -38,7 +40,8 @@ read.
 | — | Real Claude Code / Codex under `restricted` | **PARTIAL** (2026-11-25): first found that npm-installed hosts could not start (Codex's launcher could not read its own `package.json`; fixed by making the host's `node_modules` install readable and executable). Now `claude --version` (2.1.332) and `codex --version` (0.172.0) start in the sandbox, and a Codex delivery under `restricted` reached its API and ended in RUN_FAILED (401, not signed in), integrity VERIFIED. NOT_VERIFIED: a full agent session with tool calls under `restricted` (needs model quota), Codex's own sandbox nested inside it | `tests/unit/app/isolation.test.ts`; `npm run smoke:host -- --host <host> --isolation restricted` |
 
 Totals for the 12 required scenarios: 12 PASS on their main case; additionally 1 FAIL (12b),
-1 NOT_VERIFIED (7c), 1 PARTIAL (real hosts), 1 NOT_APPLICABLE (8b).
+1 NOT_VERIFIED (7c), 1 PARTIAL (real hosts), 1 NOT_APPLICABLE (8b). Added 2026-12-07: 10b and 10c
+PASS on macOS; NOT_VERIFIED on Linux.
 
 ## 1b. Linux: bubblewrap provider (added 2026-12-04)
 

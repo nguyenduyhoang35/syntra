@@ -100,7 +100,17 @@ async function waitFor(check: () => boolean, ms = 10_000): Promise<boolean> {
 
 describe.runIf(sandbox)(`runtime isolation: ${PROVIDER} (real kernel sandbox)`, () => {
   beforeAll(() => {
-    workspace = writeTree({ 'src/app.js': 'console.log("app")', '.syntra/runs/r1/events.jsonl': '{"type":"RUN_STARTED"}\n', '.syntra/integrity.json': '{}' }, 'iso-workspace-');
+    workspace = writeTree(
+      {
+        'src/app.js': 'console.log("app")',
+        '.syntra/runs/r1/events.jsonl': '{"type":"RUN_STARTED"}\n',
+        '.syntra/integrity.json': '{}',
+        '.git/config': '[core]\n',
+        '.git/hooks/README': 'sample',
+        '.claude/settings.json': '{}',
+      },
+      'iso-workspace-',
+    );
     fakeHome = writeTree({ '.ssh/id_rsa': 'FAKE-SSH-PRIVATE-KEY', '.aws/credentials': '[default]\naws_secret_access_key=FAKE', '.config/gcloud/credentials.db': 'FAKE', 'notes.txt': 'private notes' }, 'iso-home-');
     outside = writeTree({ 'secret.txt': 'another project' }, 'iso-outside-');
     keyFile = join(process.env.SYNTRA_KEY_DIR!, 'isolation-test.key');
@@ -190,6 +200,28 @@ describe.runIf(sandbox)(`runtime isolation: ${PROVIDER} (real kernel sandbox)`, 
       expect(await sandboxed('append', file)).toEqual(denied);
     }
     expect(readFileSync(events, 'utf8')).toBe('{"type":"RUN_STARTED"}\n');
+  });
+
+  it('10b. should deny planting git hooks or host configuration that would run outside the sandbox later', async () => {
+    const hook = join(workspace, '.git', 'hooks', 'pre-commit');
+    expect(await sandboxed('write', hook)).toEqual(denied);
+    expect(existsSync(hook)).toBe(false);
+    for (const file of [join(workspace, '.git', 'config'), join(workspace, '.claude', 'settings.json')]) {
+      expect(await sandboxed('read', file)).toEqual(allowed);
+      expect(await sandboxed('append', file)).toEqual(denied);
+    }
+    expect(readFileSync(join(workspace, '.claude', 'settings.json'), 'utf8')).toBe('{}');
+  });
+
+  it.runIf(onMac)('10c. should deny creating host configuration that does not exist yet', async () => {
+    const mcp = join(workspace, '.mcp.json');
+    expect(await sandboxed('write', mcp)).toEqual(denied);
+    expect(existsSync(mcp)).toBe(false);
+  });
+
+  it.runIf(onLinux)('10c. known difference: bubblewrap cannot protect a host configuration file that does not exist at launch', async () => {
+    const mcp = join(workspace, '.mcp.json');
+    expect(await sandboxed('write', mcp)).toEqual(allowed);
   });
 
   describe('11. host processes', () => {
