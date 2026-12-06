@@ -8,7 +8,7 @@ import { rollback } from '../../src/installer';
 import { scanFilesForSecrets } from '../../src/quality';
 import type { AdapterId } from '../../src/registry';
 import { snapshotTree, writeTree } from '../helpers/fs-tree';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /** A fresh install must pass the toolkit's own default gates: it may not fail on files it wrote itself. */
 const CLI = join(REPO_ROOT, 'bin', 'cli.js');

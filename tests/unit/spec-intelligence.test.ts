@@ -32,7 +32,7 @@ import {
 import { agentFiles } from '../../src/adapters/common/spec-agent-files';
 import { contractProblem } from '../../src/quality';
 import { SchemaValidator } from '../../src/registry/schema-validator';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 const CONTEXT: LockContext = {
   gates: new Set(['gate.unit-tests', 'gate.build', 'gate.no-regression', 'gate.design-system', 'gate.design-render']),

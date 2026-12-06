@@ -2,8 +2,8 @@ apiVersion: catalog.syntra/v1
 kind: Agent
 id: agent.code-reviewer
 name: Code Reviewer
-description: V1 compatibility alias of agent.reviewer. Senior Staff Engineer perspective for
-  five-axis code review.
+description: Senior Staff Engineer perspective for
+  five-axis code review
 version: 1.6.1
 category: agent
 status: experimental
@@ -31,4 +31,3 @@ tools:
     - vcs.push
 modelHint: deep
 body: agent.code-reviewer.md
-aliasOf: agent.reviewer

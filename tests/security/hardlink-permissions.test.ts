@@ -5,7 +5,7 @@ import { runSetup } from '../../src/app/setup';
 import { rollback } from '../../src/installer';
 import { readProjectEntry, readProjectFile, writeProjectFile } from '../../src/shared/project-fs';
 import { snapshotTree, writeTree } from '../helpers/fs-tree';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * A file the toolkit reads may be a hard link to a file outside the project (a link that path checks

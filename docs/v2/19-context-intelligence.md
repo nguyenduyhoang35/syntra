@@ -301,7 +301,7 @@ of the oracle; that is not the engine's cost.
 - Two of three projects are generated.
 - Tokens are estimated.
 - No agent was run: the arms are what each arm returns, not what a model did with it.
-- The paid 324-run model benchmark was not run, by instruction.
+- The paid model benchmark was not run, by instruction.
 
 ## 11. Test matrix results
 

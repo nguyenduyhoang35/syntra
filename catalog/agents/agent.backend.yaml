@@ -2,8 +2,8 @@ apiVersion: catalog.syntra/v1
 kind: Agent
 id: agent.backend
 name: Backend Developer
-description: V1 compatibility alias of agent.implementer. Expert backend developer specializing in
-  Node.js, Express, PostgreSQL, Redis, and API design.
+description: Expert backend developer specializing in
+  Node.js, Express, PostgreSQL, Redis, and API design
 version: 1.6.1
 category: agent
 status: experimental
@@ -33,8 +33,7 @@ tools:
     - vcs.push
 modelHint: balanced
 body: agent.backend.md
-aliasOf: agent.implementer
 neutral:
   body: agent.backend.neutral.md
-  description: V1 compatibility alias of agent.implementer. Expert backend developer for APIs, data, background jobs and integrations in this project's stack.
+  description: Expert backend developer for APIs, data, background jobs and integrations in this project's stack.
   purpose: Expert backend developer for APIs, data, background jobs and integrations in this project's stack

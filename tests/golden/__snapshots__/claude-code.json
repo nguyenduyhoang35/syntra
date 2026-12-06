@@ -1,31 +1,31 @@
 [
   {
     "path": ".claude/agents/backend.md",
-    "sha256": "d1ee9117aef7c6794a54b84c03da6b4f1a0028c12418625e4ae7cece8bb35593"
+    "sha256": "fcf5cb2dd63d8f4aac85796c7bc1ff7aaea42d9cbcfad7b751fe330be39598d9"
   },
   {
     "path": ".claude/agents/code-reviewer.md",
-    "sha256": "0068e45feec582f9062d294bdd393018e5aea5fa7cffcbac946fc9f77b1c5911"
+    "sha256": "bd30e97e09db0362375663216d8ac9bd752fa0f4032291b713c2b121a3521de6"
   },
   {
     "path": ".claude/agents/copywriter-seo.md",
-    "sha256": "c38ca1184d934b2157513f56c55f40df939ce17f235ba67889a71940c42e83ec"
+    "sha256": "5546a9674af663db44f4bdfd04f6e989c7de7f8289785aca4faa110f3dafe918"
   },
   {
     "path": ".claude/agents/frontend.md",
-    "sha256": "5cf90633bc7430ca50be080b2c740c088b83700e7b99f90d27e1573287531daa"
+    "sha256": "e89efd0a8a85e5a654cdacf86aa3e58fcb3bec1fa2e121d43f908bf850d852c3"
   },
   {
     "path": ".claude/agents/mobile.md",
-    "sha256": "e209732e9ab07119a8bd32d6f8aef37be2e3ff259d3cfa113a29129f6fc4f97f"
+    "sha256": "0ad45328f10ce195eedb544c270c336c3e60ad0ddcaad0e6b32ff63221404705"
   },
   {
     "path": ".claude/agents/project-manager.md",
-    "sha256": "8a56e5fda0a573d15d48b8a66f3d1eeea16f209de18434c7fa2d5014e495a033"
+    "sha256": "4eb69e7eaa30a144dd20ee24b5e1ee95c46552d074d94aa231af334bbb5fb067"
   },
   {
     "path": ".claude/agents/qa.md",
-    "sha256": "c1c01f1954ed94fca90621696d6f838715e6bab6c622306ef8979f09962f4abc"
+    "sha256": "6e3a5adf78b061bab506000011de6f3a41df5705f1f97c3f163650028af1c98f"
   },
   {
     "path": ".claude/agents/security-auditor.md",
@@ -33,15 +33,15 @@
   },
   {
     "path": ".claude/agents/systems-architect.md",
-    "sha256": "4deb77732d3e5e5f9c4dd03e78f7f45ca67f5f871c0f6baa257946a07c3300e6"
+    "sha256": "301fa95d770c90d6d2cccfdb7d630809df3201648f51baa9d46d864dee218caa"
   },
   {
     "path": ".claude/agents/test-engineer.md",
-    "sha256": "82b35a56ab90c27c015c544d535f79ff227742790484a2168a2457223e48b57b"
+    "sha256": "f6666e77c48801c40153342f6081653e7ce19e578f2303b0d7941d999d51a06f"
   },
   {
     "path": ".claude/agents/ui-ux-designer.md",
-    "sha256": "a9f09a20df3a7d34becdd27073b54d2defb1f3bd10a3ecb6d258da3a98352b21"
+    "sha256": "d34f760dd4c4b69434d538ed78f645e27dd3d68939e12c661c56a1e0c73115a8"
   },
   {
     "path": ".claude/CLAUDE.md",
@@ -85,7 +85,7 @@
   },
   {
     "path": ".claude/hooks/syntra/policies.json",
-    "sha256": "f878c765f8e967b58362164c2a0d03dff348cbafdf55229f870aa7bbb42d98a9"
+    "sha256": "14306a2af3cf704fd0f34793c2299037df1c94eeddb0ef84514447abdd408c67"
   },
   {
     "path": ".claude/hooks/syntra/policy-check.cjs",
@@ -361,6 +361,6 @@
   },
   {
     "path": ".claude/skills/tech-stack/SKILL.md",
-    "sha256": "80e55b5468a5fdf25f1104a39ab5940868d49b1f51a753020ef267e60d18d944"
+    "sha256": "d4e9ab2cee4f9fb53e3652de86ca0ae72a2c4470f3bee9fadc40b586ab6181f8"
   }
 ]

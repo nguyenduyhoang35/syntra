@@ -10,7 +10,7 @@ import { describePlan, planTrials, selectTasks } from '../../../src/app/benchmar
 import { loadSuite, type BenchmarkTask } from '../../../src/app/benchmark/tasks';
 import { UsageMeter } from '../../../src/core/evaluation';
 import { writeTree } from '../../helpers/fs-tree';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const SUITE = join(REPO_ROOT, 'tests', 'fixtures', 'benchmark', 'suite');
 
@@ -35,18 +35,16 @@ describe('benchmark tasks (W2.2-02)', () => {
 });
 
 describe('benchmark arms (W2.2-02)', () => {
-  it.each(['claude-code', 'codex'] as const)('should give arm A only the V2 permissions for %s, B the pinned V1 configuration and C the V2 profile', (host) => {
-    const arms = prepareArms(REPO_ROOT, host);
+  it.each(['claude-code', 'codex'] as const)('should give arm A only the Syntra permissions for %s and C the default profile', (host) => {
+    const arms = prepareArms(host);
     const files = Object.fromEntries(Object.entries(arms).map(([arm, dir]) => [arm, listFiles(dir)]));
     if (host === 'claude-code') {
       expect(files.A!.every((path) => path === '.claude/settings.json' || path.startsWith('.claude/hooks/syntra/'))).toBe(true);
       expect(files.A).toContain('.claude/settings.json');
-      expect(readFileSync(join(arms.B, '.claude', 'CLAUDE.md'), 'utf8')).toContain('# Claude AI Agent Configuration');
       expect(readFileSync(join(arms.C, '.claude', 'CLAUDE.md'), 'utf8')).toContain('syntra:begin');
     } else {
       expect(files.A!.sort()[0]).toBe('.codex/config.toml');
       expect(files.A!.some((path) => path === 'AGENTS.md' || path.startsWith('.agents/'))).toBe(false);
-      expect(files.B!.every((path) => path.startsWith('.agents/skills/'))).toBe(true);
       expect(files.C).toContain('AGENTS.md');
     }
   }, 60000);
@@ -183,8 +181,7 @@ const controls: Controls = {
   packageDirty: false,
   toolkitVersion: '2.0.0-alpha.0',
   evaluatorVersion: 'oracle/2',
-  v1Commit: '51bfc3a',
-  arms: ['B', 'C'],
+  arms: ['A', 'C'],
   fixtures: {},
   timeLimits: {},
   tasks: {},
@@ -212,34 +209,34 @@ describe('benchmark statistics (W2.2-02)', () => {
   it('should decide the acceptance hypothesis from the confidence interval of a valid run', () => {
     const run = (cWins: number) =>
       Array.from({ length: 30 }, (_, index) => `t${index}`).flatMap((task, index) =>
-        Array.from({ length: 3 }, () => [trial(task, 'B', 'REJECTED'), trial(task, 'C', index < cWins ? 'ACCEPTED' : 'REJECTED')]).flat(),
+        Array.from({ length: 3 }, () => [trial(task, 'A', 'REJECTED'), trial(task, 'C', index < cWins ? 'ACCEPTED' : 'REJECTED')]).flat(),
       );
-    const supported = buildBenchmarkReport(run(30), controls, ['B', 'C'], new Date());
+    const supported = buildBenchmarkReport(run(30), controls, ['A', 'C'], new Date());
     expect(supported).toMatchObject({ validity: { valid: true, problems: [] }, hypothesis: { status: 'SUPPORTED' } });
-    expect(supported.comparisons).toEqual([{ pair: 'C-B', tasks: 30, acceptanceDifference: { value: 1, ci95: { low: 1, high: 1 } } }]);
-    expect(buildBenchmarkReport(run(0), controls, ['B', 'C'], new Date()).hypothesis.status).toBe('NOT_SUPPORTED');
-    expect(buildBenchmarkReport(run(3), controls, ['B', 'C'], new Date()).hypothesis.status).toBe('INCONCLUSIVE');
-    expect(buildBenchmarkReport(run(30), controls, ['C'], new Date())).toMatchObject({ validity: { valid: false, problems: ['arms B and C are both needed for the V1-vs-V2 comparison'] }, comparisons: [] });
+    expect(supported.comparisons).toEqual([{ pair: 'C-A', tasks: 30, acceptanceDifference: { value: 1, ci95: { low: 1, high: 1 } } }]);
+    expect(buildBenchmarkReport(run(0), controls, ['A', 'C'], new Date()).hypothesis.status).toBe('NOT_SUPPORTED');
+    expect(buildBenchmarkReport(run(3), controls, ['A', 'C'], new Date()).hypothesis.status).toBe('INCONCLUSIVE');
+    expect(buildBenchmarkReport(run(30), controls, ['C'], new Date())).toMatchObject({ validity: { valid: false, problems: ['arms A and C are both needed for the comparison'] }, comparisons: [] });
   });
 
   it('should give the same intervals whatever the order of --arms (finding 12)', () => {
     const trials = Array.from({ length: 12 }, (_, index) => `t${index}`).flatMap((task, index) =>
       // Per-task acceptance varies (0, 1/3, 2/3, 1), so the bootstrap intervals depend on the random stream.
-      (['A', 'B', 'C'] as const).flatMap((arm) => Array.from({ length: 3 }, (_, rep) => trial(task, arm, rep < (index + arm.charCodeAt(0)) % 4 ? 'ACCEPTED' : 'REJECTED'))),
+      (['A', 'C'] as const).flatMap((arm) => Array.from({ length: 3 }, (_, rep) => trial(task, arm, rep < (index + arm.charCodeAt(0)) % 4 ? 'ACCEPTED' : 'REJECTED'))),
     );
     const report = (arms: Trial['arm'][]) => buildBenchmarkReport(trials, { ...controls, arms }, arms, new Date());
     const byArm = (arms: Trial['arm'][]) => Object.fromEntries(report(arms).arms.map((summary) => [summary.arm, summary]));
     const byPair = (arms: Trial['arm'][]) => Object.fromEntries(report(arms).comparisons.map((item) => [item.pair, item]));
 
-    expect(byArm(['C', 'A', 'B'])).toEqual(byArm(['A', 'B', 'C']));
-    expect(byPair(['C', 'A', 'B'])).toEqual(byPair(['A', 'B', 'C']));
-    const interval = report(['A', 'B', 'C']).arms.find((summary) => summary.arm === 'C')!.acceptanceRate.ci95!;
+    expect(byArm(['C', 'A'])).toEqual(byArm(['A', 'C']));
+    expect(byPair(['C', 'A'])).toEqual(byPair(['A', 'C']));
+    const interval = report(['A', 'C']).arms.find((summary) => summary.arm === 'C')!.acceptanceRate.ci95!;
     expect(interval.high).toBeGreaterThan(interval.low);
   });
 
   it('should not support a claim from an unreproducible run, unprotected checks or an unseen model (finding 8)', () => {
-    const trials = Array.from({ length: 30 }, (_, index) => `t${index}`).flatMap((task) => Array.from({ length: 3 }, () => [trial(task, 'B', 'REJECTED'), trial(task, 'C', 'ACCEPTED')]).flat());
-    const problems = (changes: Partial<Controls>) => buildBenchmarkReport(trials, { ...controls, ...changes }, ['B', 'C'], new Date()).validity.problems;
+    const trials = Array.from({ length: 30 }, (_, index) => `t${index}`).flatMap((task) => Array.from({ length: 3 }, () => [trial(task, 'A', 'REJECTED'), trial(task, 'C', 'ACCEPTED')]).flat());
+    const problems = (changes: Partial<Controls>) => buildBenchmarkReport(trials, { ...controls, ...changes }, ['A', 'C'], new Date()).validity.problems;
 
     expect(problems({})).toEqual([]);
     expect(problems({ packageDirty: true })).toEqual(['the toolkit had uncommitted changes, so the run cannot be reproduced from its commit']);
@@ -254,9 +251,9 @@ describe('benchmark statistics (W2.2-02)', () => {
       withChecks(trial('t1', 'C', 'ACCEPTED'), { regression: { status: 'PASS', detail: '' } }),
       withChecks(trial('t2', 'C', 'REJECTED'), { regression: { status: 'FAIL', detail: '' } }),
       withChecks(trial('t3', 'C', 'NOT_VERIFIED'), { hiddenTests: { status: 'NOT_APPLICABLE', detail: '' }, rubric: { status: 'NOT_VERIFIED', detail: '' } }),
-      trial('t1', 'B', 'REJECTED'),
+      trial('t1', 'A', 'REJECTED'),
     ];
-    const report = buildBenchmarkReport(trials, controls, ['B', 'C'], new Date());
+    const report = buildBenchmarkReport(trials, controls, ['A', 'C'], new Date());
     const arm = (id: string) => report.arms.find((item) => item.arm === id)!;
 
     expect(arm('C')).toMatchObject({
@@ -265,16 +262,16 @@ describe('benchmark statistics (W2.2-02)', () => {
       manualInterventionRate: { count: 1, of: 3, value: 0.333 },
     });
     // Nothing measured is not a rate of zero.
-    expect(arm('B')).toMatchObject({ testPassRate: { count: 0, of: 1, value: 0 }, regressionRate: { count: 0, of: 0, value: null } });
+    expect(arm('A')).toMatchObject({ testPassRate: { count: 0, of: 1, value: 0 }, regressionRate: { count: 0, of: 0, value: null } });
     expect(renderBenchmarkReport(report)).toContain('| Tests pass | Regressions | Needs a person |');
     expect(report.notes.join(' ')).toMatch(/needs a person = NOT_VERIFIED trials/i);
   });
 
   it('should not let trials where the host itself failed count as the configuration\'s result', () => {
-    const trials = Array.from({ length: 30 }, (_, index) => `t${index}`).flatMap((task) => Array.from({ length: 3 }, () => [trial(task, 'B', 'REJECTED'), trial(task, 'C', 'ACCEPTED')]).flat());
+    const trials = Array.from({ length: 30 }, (_, index) => `t${index}`).flatMap((task) => Array.from({ length: 3 }, () => [trial(task, 'A', 'REJECTED'), trial(task, 'C', 'ACCEPTED')]).flat());
     trials[0] = { ...trials[0]!, exitCode: 1 };
     trials[1] = { ...trials[1]!, usage: { ...trials[1]!.usage, samples: 0 } };
-    const report = buildBenchmarkReport(trials, controls, ['B', 'C'], new Date());
+    const report = buildBenchmarkReport(trials, controls, ['A', 'C'], new Date());
 
     expect(report.validity).toEqual({ valid: false, problems: ['2 trial(s) where the host failed (error exit or no model usage); they measure the host, not the configuration'] });
     expect(report.hypothesis.status).toBe('INCONCLUSIVE');
@@ -295,13 +292,13 @@ describe('benchmark trial workspace (W2.2-02)', () => {
 describe('benchmark plan (W2.2-02)', () => {
   const suite = loadSuite(join(REPO_ROOT, 'benchmarks', 'suite'));
 
-  it('should plan 36 tasks × 3 arms × 3 repetitions = 324 trials, in the same order for the same seed', () => {
-    const plan = planTrials(suite, ['A', 'B', 'C'], 3, 1);
+  it('should plan 36 tasks × 2 arms × 3 repetitions = 216 trials, in the same order for the same seed', () => {
+    const plan = planTrials(suite, ['A', 'C'], 3, 1);
 
-    expect(plan).toHaveLength(324);
-    expect(describePlan(plan)).toBe(describePlan(planTrials(suite, ['A', 'B', 'C'], 3, 1)));
-    expect(describePlan(plan)).not.toBe(describePlan(planTrials(suite, ['A', 'B', 'C'], 3, 2)));
-    expect(describePlan(plan)).toMatch(/^Trials: 324 \(36 tasks; per arm: [ABC] 108, [ABC] 108, [ABC] 108\)/);
+    expect(plan).toHaveLength(216);
+    expect(describePlan(plan)).toBe(describePlan(planTrials(suite, ['A', 'C'], 3, 1)));
+    expect(describePlan(plan)).not.toBe(describePlan(planTrials(suite, ['A', 'C'], 3, 2)));
+    expect(describePlan(plan)).toMatch(/^Trials: 216 \(36 tasks; per arm: [AC] 108, [AC] 108\)/);
   });
 
   it('should select calibration tasks and refuse an unknown task id', () => {

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { ImpactReport, Plan } from '../../src/core/contracts';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /** `impact` and `plan --changed` on a real git repository (W2.1-02). */
 const CLI = join(REPO_ROOT, 'bin', 'cli.js');

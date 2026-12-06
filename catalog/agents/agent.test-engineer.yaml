@@ -2,8 +2,8 @@ apiVersion: catalog.syntra/v1
 kind: Agent
 id: agent.test-engineer
 name: Test Engineer
-description: V1 compatibility alias of agent.tester. QA specialist for test strategy, coverage, and
-  quality assurance.
+description: QA specialist for test strategy, coverage, and
+  quality assurance
 version: 1.6.1
 category: agent
 status: experimental
@@ -32,4 +32,3 @@ tools:
     - vcs.push
 modelHint: balanced
 body: agent.test-engineer.md
-aliasOf: agent.tester

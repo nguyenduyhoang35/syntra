@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { judge, snapshotTree } from '../../src/app/benchmark/oracle';
 import { loadSuite } from '../../src/app/benchmark/tasks';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * Finding 10 of docs/v2/15: correct work written another valid way was REJECTED. Each case takes the

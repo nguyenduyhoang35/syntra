@@ -11,7 +11,7 @@ import { ADAPTER_IDS } from '../../src/registry/types';
 import { SchemaValidator } from '../../src/registry/schema-validator';
 import { writeTree } from '../helpers/fs-tree';
 import { PLAN_ID, projectWithPlan } from '../helpers/run-project';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 async function cli(cwd: string, argv: string[]) {
   let out = '';

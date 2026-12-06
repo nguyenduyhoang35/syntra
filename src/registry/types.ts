@@ -90,7 +90,6 @@ export interface AgentEntry extends CatalogEntryBase {
   tools: { allow: string[]; deny: string[] };
   modelHint: 'fast' | 'balanced' | 'deep';
   body: string | null;
-  aliasOf: string | null;
 }
 
 export interface SkillEntry extends CatalogEntryBase {

@@ -267,7 +267,6 @@ function entryProblems(root: string, files: ReadonlySet<string>, value: Record<s
     if (allow.length === 0) problems.push(`${where}: an agent must list the tools it needs (tools.allow); without a list the host gives it every tool`);
     const unknown = allow.filter((intent) => !KNOWN_INTENTS.has(basePermission(intent)));
     if (unknown.length) problems.push(`${where}: unknown permission(s) ${unknown.join(', ')}; use ${[...KNOWN_INTENTS].join(', ')}`);
-    if (value.aliasOf !== null && value.aliasOf !== undefined) problems.push(`${where}: aliasOf is for the toolkit's own agents`);
   }
   return problems;
 }

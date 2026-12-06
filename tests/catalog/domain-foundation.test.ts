@@ -1,7 +1,7 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { validateCatalog, type CapabilityEntry, type DomainEntry } from '../../src/registry';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * Oracle: the 12 domains, their roles and capabilities exactly as approved in

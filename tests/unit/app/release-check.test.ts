@@ -14,23 +14,22 @@ import {
   type Runner,
 } from '../../../src/app/release-check';
 import { writeTree } from '../../helpers/fs-tree';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const ok = (stdout = ''): CommandResult => ({ code: 0, stdout, stderr: '' });
 const REQUIRED = ['package.json', 'README.md', 'LICENSE', 'bin/cli.js', 'dist/cli/main.js', 'catalog/schemas/a.json'];
 
 describe('release gates (W2.2-08)', () => {
-  it('should require the published essentials and refuse private or removed files', () => {
+  it('should require the published essentials and refuse private files', () => {
     expect(packageProblems(REQUIRED)).toEqual([]);
     expect(packageProblems(['package.json'])).toEqual(['missing README.md', 'missing LICENSE', 'missing bin/cli.js', 'missing dist/', 'missing catalog/schemas/']);
-    const extra = ['.env', 'templates/x/.env.production', 'templates/x/.env.example', 'certs/server.pem', 'tests/a.test.js', '.syntra/runs/x', 'templates/.claude/CLAUDE.md'];
+    const extra = ['.env', 'templates/x/.env.production', 'templates/x/.env.example', 'certs/server.pem', 'tests/a.test.js', '.syntra/runs/x'];
     expect(packageProblems([...REQUIRED, ...extra])).toEqual([
       '.env: environment file',
       'templates/x/.env.production: environment file',
       'certs/server.pem: key material',
       'tests/a.test.js: development files',
       '.syntra/runs/x: toolkit run state',
-      'templates/.claude/CLAUDE.md: V1 template configuration removed in 2.0 (07 §5)',
     ]);
   });
 

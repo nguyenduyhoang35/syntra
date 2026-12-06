@@ -94,8 +94,6 @@ const FORBIDDEN: Array<[RegExp, string]> = [
   [/(^|\/)(tests?|coverage|node_modules)\//, 'development files'],
   [/(^|\/)\.syntra\//, 'toolkit run state'],
   [/(^|\/)settings\.local\.json$/, 'local settings'],
-  // docs/v2/07 §5: removed in 2.0, generated from catalog/ instead.
-  [/^templates\/\.(claude|agents)\//, 'V1 template configuration removed in 2.0 (07 §5)'],
 ];
 
 /** Problems with the file list `npm pack` would publish. */

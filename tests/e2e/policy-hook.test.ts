@@ -5,13 +5,13 @@ import { dirname, join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadPolicyHookAssets } from '../../src/app/policy-hook-assets';
 import { validateCatalog } from '../../src/registry';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 type HookOutput = { hookSpecificOutput: { permissionDecision: string } };
 
 /**
  * Runs the generated policy hook as a real process, exactly as a host would: JSON on stdin,
- * decision on stdout / exit code (fixes TD-03: the V1 hooks never received their input).
+ * decision on stdout / exit code.
  */
 let hookDir: string;
 

@@ -2,7 +2,7 @@ apiVersion: catalog.syntra/v1
 kind: Profile
 id: profile.starter
 name: Starter
-description: "MVP and prototypes: build and unit tests required (V1 tier Starter, 50% coverage target)."
+description: "MVP and prototypes: build and unit tests required, 50% coverage target."
 version: 1.6.1
 category: profile
 status: experimental

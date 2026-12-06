@@ -12,7 +12,7 @@ import { compareVersions, inspectPack, packDigest, PERMISSION_CEILING, satisfies
 import { oneLine, printable } from '../../../src/shared/printable';
 import { SchemaValidator } from '../../../src/registry/schema-validator';
 import { writeTree } from '../../helpers/fs-tree';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const DIST = join(REPO_ROOT, 'dist');
 let clock = 0;
@@ -137,24 +137,23 @@ describe('pack content rules (P4)', () => {
   });
 
   it('should make agents list their tools, and count a scoped permission as the whole permission', () => {
-    const agent = (tools: string, aliasOf = 'null') => ({
+    const agent = (tools: string) => ({
       'agents/agent.acme-helper.yaml': [
         'apiVersion: catalog.syntra/v1', 'kind: Agent', 'id: agent.acme-helper', 'name: Acme helper',
         'description: Helps with the Acme release checklist.', 'version: 1.0.0', 'category: agent', 'status: experimental',
         'dependencies: []', 'requiredContext:', '  projectSignals: []', '  files: []',
         'supportedAdapters:', '  claude-code: native', '  codex: native', 'requiredPermissions: []',
         'inputSchema: null', 'outputSchema: null', 'validation: null', 'purpose: Helps with the Acme release checklist',
-        'capabilities: []', 'skills: []', tools, 'modelHint: balanced', 'body: agent.acme-helper.md', `aliasOf: ${aliasOf}`, '',
+        'capabilities: []', 'skills: []', tools, 'modelHint: balanced', 'body: agent.acme-helper.md', '',
       ].join('\n'),
       'agents/agent.acme-helper.md': '# Helper\n',
     });
-    const inspect = (tools: string, more = '', grants: string[] = []) => inspectPack(writeTree({ 'pack.yaml': manifest(), ...agent(tools, more) }, 'pack-agent-'), grants).problems.join('\n');
+    const inspect = (tools: string, grants: string[] = []) => inspectPack(writeTree({ 'pack.yaml': manifest(), ...agent(tools) }, 'pack-agent-'), grants).problems.join('\n');
     expect(inspect('tools:\n  allow: []\n  deny: []')).toContain('an agent must list the tools it needs');
     expect(inspect('tools:\n  allow: [fs.read]\n  deny: []')).toBe('');
     expect(inspect('tools:\n  allow: [cmd:project-scripts]\n  deny: []')).toContain('ask(s) for cmd, beyond what a pack may use');
-    expect(inspect('tools:\n  allow: [cmd:project-scripts]\n  deny: []', '', ['cmd'])).not.toContain('beyond what a pack may use');
+    expect(inspect('tools:\n  allow: [cmd:project-scripts]\n  deny: []', ['cmd'])).not.toContain('beyond what a pack may use');
     expect(inspect('tools:\n  allow: [fs.write:/etc]\n  deny: []')).not.toContain('beyond');
-    expect(inspect('tools:\n  allow: [fs.read]\n  deny: []', 'agent.frontend-developer')).toContain('aliasOf is for the toolkit');
   });
 
   it('should give two different file sets two different digests', () => {
@@ -404,7 +403,7 @@ describe('pack review at fff2b14 (second independent review)', () => {
       'dependencies: []', 'requiredContext:', '  projectSignals: []', '  files: []',
       'supportedAdapters:', '  claude-code: native', '  codex: native', 'requiredPermissions: []',
       'inputSchema: null', 'outputSchema: null', 'validation: null', 'purpose: Helps with the Acme release checklist',
-      'capabilities: []', 'skills: []', 'tools:', `  allow: [${allow}]`, '  deny: []', 'modelHint: balanced', `body: ${id}.md`, 'aliasOf: null', '',
+      'capabilities: []', 'skills: []', 'tools:', `  allow: [${allow}]`, '  deny: []', 'modelHint: balanced', `body: ${id}.md`, '',
     ].join('\n'),
     [`agents/${id}.md`]: '# Helper\n',
   });

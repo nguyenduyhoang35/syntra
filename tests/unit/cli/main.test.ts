@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { main, type CliIO } from '../../../src/cli/main';
 import { capabilitiesFor } from '../../../src/isolation';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 /**
  * The CLI run in-process through `main()` (tests/e2e covers the same flows through bin/cli.js in a
@@ -183,11 +183,11 @@ describe('main — setup, diff, doctor, rollback', () => {
     expect(readFileSync(join(root, 'AGENTS.md'), 'utf8')).toContain('# Mine');
   });
 
-  it('should update only a V2 installation, keeping its adapters and profile (07 §4.4)', async () => {
+  it('should update only a Syntra installation, keeping its adapters and profile', async () => {
     const root = backend();
     const missing = await cli(root, ['update', '--yes']);
     expect(missing.code).toBe(1);
-    expect(missing.err).toContain('No V2 installation');
+    expect(missing.err).toContain('No Syntra installation');
 
     expect((await cli(root, ['setup', '--yes', '--adapter', 'codex', '--profile', 'profile.starter'])).code).toBe(0);
     const update = await cli(root, ['update', '--yes']);

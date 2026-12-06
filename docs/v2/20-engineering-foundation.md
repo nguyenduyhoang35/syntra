@@ -18,7 +18,7 @@ The user guide is [docs/guides/engineering-foundation.md](../guides/engineering-
 | Project facts | `detectProject` | `core/foundation/project-facts.ts`: versions from manifests, the stack and its architecture signals |
 | Running tests | The repository's vitest for Node; system Python and Maven | `verifyImplementation`, which records evidence bound to a digest of the source |
 | Quality gates | Gate engine, evidence store, profiles | `gate.foundation-standards`, `gate.foundation-provenance`, `gate.license-compliance` (opt-in) |
-| Agents | The 9 canonical catalog agents (`aliasOf: null`) | 18 roles over them (`core/team/roles.ts`); no new agent |
+| Agents | The 9 canonical catalog agents | 18 roles over them (`core/team/roles.ts`); no new agent |
 | Workflows | Catalog workflows `wf.*`, spec, plan, run, gates | 8 delivery modes mapping stages to those (`core/team/workflow.ts`); no new engine |
 | Context | Context pack assembler and budget | A `foundation` category, narrowed by `--role` |
 

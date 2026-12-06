@@ -5,7 +5,7 @@
   "description": "A reusable execution role specialized through skills (ADR-004). See docs/v2/05 §6.3, §6.6.",
   "type": "object",
   "allOf": [{ "$ref": "urn:syntra:catalog:v1:envelope" }],
-  "required": ["purpose", "capabilities", "skills", "tools", "modelHint", "body", "aliasOf"],
+  "required": ["purpose", "capabilities", "skills", "tools", "modelHint", "body"],
   "properties": {
     "kind": { "const": "Agent" },
     "id": { "$ref": "urn:syntra:catalog:v1:envelope#/$defs/agentId" },
@@ -23,8 +23,7 @@
       }
     },
     "modelHint": { "enum": ["fast", "balanced", "deep"] },
-    "body": { "type": ["string", "null"], "minLength": 1 },
-    "aliasOf": { "oneOf": [{ "type": "null" }, { "$ref": "urn:syntra:catalog:v1:envelope#/$defs/agentId" }] }
+    "body": { "type": ["string", "null"], "minLength": 1 }
   },
   "unevaluatedProperties": false
 }

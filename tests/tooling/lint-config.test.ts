@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { ESLint } from 'eslint';
 import { describe, expect, it } from 'vitest';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /** The lint configuration covers the toolkit's own code and its type-aware rules are active. */
 const eslint = new ESLint({ cwd: REPO_ROOT });
@@ -12,7 +12,7 @@ describe('eslint.config.mjs', () => {
     expect(await eslint.isPathIgnored(file)).toBe(false);
   });
 
-  it.each(['dist/cli/main.js', 'templates/backend/src/index.ts', 'examples/backend/db.ts', 'catalog/skills/x.ts', 'node_modules/x/index.js', 'coverage/x.js'])(
+  it.each(['dist/cli/main.js', 'templates/backend/src/index.ts', 'catalog/skills/x.ts', 'node_modules/x/index.js', 'coverage/x.js'])(
     'should not lint shipped or generated content: %s',
     async (file) => {
       expect(await eslint.isPathIgnored(file)).toBe(true);

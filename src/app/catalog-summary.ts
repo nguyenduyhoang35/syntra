@@ -10,9 +10,7 @@ function countWhere(entries: readonly Entry[], predicate: (entry: Entry) => bool
 }
 
 function agentsRow(entries: readonly Entry[]): string {
-  const canonical = countWhere(entries, (entry) => entry.kind === 'Agent' && entry.aliasOf === null);
-  const aliases = countWhere(entries, (entry) => entry.kind === 'Agent' && entry.aliasOf !== null);
-  return `${canonical} canonical + ${aliases} V1 aliases`;
+  return String(countWhere(entries, (entry) => entry.kind === 'Agent'));
 }
 
 function rulesRow(entries: readonly Entry[]): string {
@@ -29,7 +27,7 @@ function toolsRow(entries: readonly Entry[]): string {
 
 /**
  * Markdown table of catalog counts, generated so README numbers never drift from the catalog
- * (TD-17, FR-17). Counts only: no claims about effect.
+ * (FR-17). Counts only: no claims about effect.
  */
 export function catalogSummary(report: ValidationReport): string {
   const { entries, policies } = report;

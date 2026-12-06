@@ -8,7 +8,7 @@ import { approveExecutionPlan, type ExecutionPlan, type ExecutionStep, type RunR
 import { SchemaValidator } from '../../../src/registry';
 import { writeTree } from '../../helpers/fs-tree';
 import { PLAN_ID, projectWithPlan } from '../../helpers/run-project';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const validator = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas'));
 const RUN_RESULT = 'urn:syntra:contracts:v1:run-result';

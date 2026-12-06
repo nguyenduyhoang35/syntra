@@ -2,8 +2,8 @@ apiVersion: catalog.syntra/v1
 kind: Agent
 id: agent.ui-ux-designer
 name: UI/UX Designer
-description: V1 compatibility alias of agent.designer. Expert designer who creates intuitive,
-  beautiful, and accessible user experiences.
+description: Expert designer who creates intuitive,
+  beautiful, and accessible user experiences
 version: 1.6.1
 category: agent
 status: experimental
@@ -29,4 +29,3 @@ tools:
   deny: []
 modelHint: balanced
 body: agent.ui-ux-designer.md
-aliasOf: agent.designer

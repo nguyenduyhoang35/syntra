@@ -13,7 +13,7 @@ export function instructionPreamble(context: GenerationContext, invokePrefix: st
   const agents = context
     .list('Agent')
     .filter((agent) => context.body(agent) !== null)
-    .map((agent) => `- \`${slugOf(agent)}\`: ${inline(agent.aliasOf ? agent.purpose : agent.description)}`);
+    .map((agent) => `- \`${slugOf(agent)}\`: ${inline(agent.description)}`);
   const safety = policies.flatMap((policy) =>
     policy.rules.filter((rule) => rule.effect !== 'allow').map((rule) => `- ${rule.effect === 'deny' ? 'Blocked' : 'Needs approval'}: ${rule.description}`),
   );

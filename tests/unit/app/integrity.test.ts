@@ -10,7 +10,7 @@ import { PolicyEngine } from '../../../src/core/policy';
 import { validateCatalog } from '../../../src/registry';
 import { PLAN_ID, projectWithPlan } from '../../helpers/run-project';
 import { writeTree } from '../../helpers/fs-tree';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 /**
  * ADR-016 threat model, one test per threat (T1–T10). The attacker edits files in the project the way

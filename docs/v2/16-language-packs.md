@@ -36,9 +36,9 @@ Languages: **Go, Java, Kotlin, C#, Rust, PHP, Ruby**, and the missing Python pie
    the project uses, never a guess: `bundle exec rspec`, `vendor/bin/phpunit`, `ruff check .`,
    `mypy .`, `dotnet format --verify-no-changes`, `cargo check`.
 
-5. **Neutral text.** V1 commands and agents were written for JavaScript. An entry may have `neutral`
+5. **Neutral text.** The default text of several commands and agents is written for JavaScript. An entry may have `neutral`
    (body, and optionally description and purpose), used when the project has any language other than
-   JavaScript and TypeScript. JavaScript-only projects and empty directories keep the V1 text word for word.
+   JavaScript and TypeScript. JavaScript-only projects and empty directories keep the JavaScript text word for word.
 
 ## 3. Wave 2 scope
 

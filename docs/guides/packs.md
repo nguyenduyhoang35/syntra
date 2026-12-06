@@ -114,8 +114,8 @@ A pack is refused when it:
 - has an entry that asks for a permission beyond `fs.read` and `fs.write`. A scoped permission counts as
   its whole permission: `cmd:project-scripts` asks for `cmd`, which hosts turn into a shell. A person can
   grant one when installing (`--grant cmd`, `--grant net.fetch`); the grant is shown and recorded;
-- has an agent without a tool list (hosts give such an agent every tool), with a permission the toolkit
-  does not know, or with `aliasOf`;
+- has an agent without a tool list (hosts give such an agent every tool), or with a permission the
+  toolkit does not know;
 - needs a toolkit version or a pack version that is not installed, or does not match a `--digest` pin;
 - exceeds 2,000 files, 1 MiB per file or 20 MiB in all.
 

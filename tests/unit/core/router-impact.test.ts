@@ -7,7 +7,7 @@ import { detectProject } from '../../../src/core/project-detection';
 import { analyzeImpact, buildProjectModel } from '../../../src/core/project-intelligence';
 import { routeTask } from '../../../src/core/routing';
 import { KnowledgeIndex, Registry, validateCatalog, type ProfileEntry } from '../../../src/registry';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 /** Router with Impact Analysis (W2.1-02/04/09). */
 const report = validateCatalog(join(REPO_ROOT, 'catalog'));

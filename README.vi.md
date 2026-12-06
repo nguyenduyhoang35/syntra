@@ -40,7 +40,7 @@ tác được.
 
 ## Cài đặt
 
-Bản 2 mô tả ở đây chưa phát hành lên npm. Chạy từ mã nguồn (Node.js 20 trở lên):
+Syntra chưa phát hành lên npm. Chạy từ mã nguồn (Node.js 20 trở lên):
 
 ```bash
 git clone https://github.com/nguyenduyhoang35/syntra.git
@@ -58,7 +58,7 @@ node bin/cli.js setup ../my-project --adapter claude-code,codex --yes
 node bin/cli.js create my-api -t backend -f nestjs -y   # dự án mới từ template
 ```
 
-Khi bản 2 được phát hành, chạy `npx create-syntra <lệnh>`. Đừng chạy `npx syntra`: tên đó trên npm
+Khi đã phát hành, chạy `npx create-syntra <lệnh>`. Đừng chạy `npx syntra`: tên đó trên npm
 là gói của người khác.
 
 Mở dự án bằng Claude Code hoặc Codex. Với Codex, hãy tin cậy (trust) dự án và duyệt hook bằng
@@ -125,7 +125,7 @@ năng lực, từ sản phẩm, thiết kế tới bảo mật, DevOps và dữ 
 |---|---|
 | Domains | 12 |
 | Capabilities | 123 |
-| Agents | 9 canonical + 10 V1 aliases |
+| Agents | 19 |
 | Skills | 25 |
 | Rules | 29 (6 always-scoped, 19 path-scoped, 4 capability-scoped) |
 | Workflows | 9 |
@@ -152,19 +152,14 @@ Những gì đã kiểm chứng, và những gì chưa:
   trợ Linux và Windows ([hướng dẫn](docs/guides/runtime-isolation.md)).
 - **Rào chắn không phải sandbox.** Policy hook chống sai sót, không chống được chương trình mà agent
   chạy dưới tài khoản của bạn ([mô hình đe doạ](docs/v2/11-runtime-threat-model.md)).
-- **Dự án V1** giữ nguyên các quyền allow sẵn có trong `.claude/settings.json` (kể cả quyền rộng như
+- **Dự án có sẵn** giữ nguyên các quyền allow trong `.claude/settings.json` (kể cả quyền rộng như
   `Bash(rm *)`); `setup` cảnh báo nhưng không xoá cấu hình của bạn.
 - `--db mysql` hoặc `sqlite` đổi provider của Prisma; schema của các template chưa được kiểm trên
   các cơ sở dữ liệu đó.
 
-## Nâng cấp từ 1.x
-
-Đọc [Chuyển từ V1](docs/guides/migrating-from-v1.md), rồi chạy `diff` trước `setup`.
-
 ## Tài liệu
 
 - [Tài liệu CLI](docs/guides/cli-reference.md)
-- [Chuyển từ V1](docs/guides/migrating-from-v1.md)
 - [Engineering foundation](docs/guides/engineering-foundation.md): chuẩn, bản cài đặt mẫu và template kèm bằng chứng
 - [Language pack và gate](docs/v2/16-language-packs.md)
 - [Regression gate](docs/v2/17-regression-gates.md)

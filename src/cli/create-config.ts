@@ -16,7 +16,7 @@ import { oneOf, single, UsageError, type ParsedArgs } from './args';
 
 export type Ask = (question: string) => Promise<string>;
 
-/** Frameworks V1 picked with `-y` (bin/cli.js:228-285); interactive defaults are the first option. */
+/** Frameworks picked with `-y`; interactive defaults are the first option. */
 const YES_DEFAULT_FRAMEWORK: Partial<Record<ProjectType, Framework>> = { backend: 'express', frontend: 'vite', mobile: 'expo' };
 
 export interface CreateConfig {
@@ -45,8 +45,8 @@ async function yesNo(ask: Ask, question: string, given: boolean): Promise<boolea
 }
 
 /**
- * Resolves `create` options from flags, asking only for what is missing (V1 prompt order, plus the
- * AI host). With `--yes` it uses the V1 `-y` defaults and asks nothing.
+ * Resolves `create` options from flags, asking only for what is missing (type, framework, UI, tier,
+ * database, then the AI host). With `--yes` it uses the `-y` defaults and asks nothing.
  */
 export async function resolveCreateConfig(args: ParsedArgs, ask: Ask): Promise<CreateConfig> {
   const yes = args.switches.has('yes');

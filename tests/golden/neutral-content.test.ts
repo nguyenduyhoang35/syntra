@@ -6,11 +6,11 @@ import { codexAdapter } from '../../src/adapters/codex';
 import { loadPolicyHookAssets } from '../../src/app/policy-hook-assets';
 import { applyInMemory } from '../../src/installer/apply-in-memory';
 import { KnowledgeIndex, Registry, validateCatalog, type ProfileEntry } from '../../src/registry';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
- * V1 text was written for JavaScript. Projects in JavaScript or TypeScript only keep it word for
- * word; other projects get text that names no stack (docs/v2/16).
+ * The default text of some workflows and agents is written for JavaScript. Projects in JavaScript or
+ * TypeScript keep it word for word; other projects get text that names no stack (docs/v2/16).
  */
 const report = validateCatalog(join(REPO_ROOT, 'catalog'));
 const registry = new Registry(report.entries);
@@ -45,7 +45,7 @@ describe('neutral content', () => {
     }
   });
 
-  it.each([[['typescript']], [['javascript']], [['typescript', 'ios', 'android']], [undefined]])('%s projects should keep the V1 text', (stacks) => {
+  it.each([[['typescript']], [['javascript']], [['typescript', 'ios', 'android']], [undefined]])('%s projects should keep the JavaScript text', (stacks) => {
     const files = claude(stacks);
     for (const name of NEUTRAL) expect(files.get(`.claude/commands/${name}.md`)).toContain(readFileSync(join(REPO_ROOT, 'catalog/workflows', `wf.${name}.md`), 'utf8'));
     for (const name of NEUTRAL_AGENTS) expect(files.get(`.claude/agents/${name}.md`)).toContain(readFileSync(join(REPO_ROOT, 'catalog/agents', `agent.${name}.md`), 'utf8'));

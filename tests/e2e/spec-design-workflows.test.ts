@@ -11,7 +11,7 @@ import { checkSpec, clarify, planSpec, specify, specTasks, verifySpec } from '..
 import type { ExecutionPlan } from '../../src/core/execution';
 import { writeTree } from '../helpers/fs-tree';
 import { usableBrowser } from '../helpers/browser';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * The three Spec Core / Design Core workflows end to end, through the existing planner, runtime,

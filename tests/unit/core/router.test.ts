@@ -5,7 +5,7 @@ import { TaskClassifier } from '../../../src/core/planning';
 import { routeTask } from '../../../src/core/routing';
 import { KnowledgeIndex, Registry, validateCatalog, type ProfileEntry } from '../../../src/registry';
 import { fixtures, writeCatalog } from '../../helpers/catalog-fixture';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const report = validateCatalog(join(REPO_ROOT, 'catalog'));
 const registry = new Registry(report.entries);
@@ -109,10 +109,6 @@ describe('routeTask — overrides and conflicts (05 §7.4–7.5)', () => {
     expect(plan('Add a modal component', { overrides: { agents: ['agent.nope'] } }).status).toBe('invalid');
     expect(plan('Add a modal component', { overrides: { skills: ['skill.nope'] } }).status).toBe('invalid');
     expect(plan('Add a modal component', { overrides: { workflow: 'wf.nope' } }).status).toBe('invalid');
-  });
-
-  it('should resolve a V1 agent name to its canonical agent', () => {
-    expect(plan('Add a modal component', { overrides: { agents: ['agent.frontend'] } }).agents).toEqual(['agent.implementer']);
   });
 
   it('should never re-add an excluded agent that is the only one for a step', () => {

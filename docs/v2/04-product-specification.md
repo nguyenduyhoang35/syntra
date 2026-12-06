@@ -8,7 +8,6 @@
 | Related | [05 Architecture](05-architecture-specification.md) · [08 Roadmap](08-implementation-roadmap.md) · [10 ADRs](10-architecture-decisions.md) |
 
 > **Status convention.** Everything in this document is `PLANNED` unless it is marked `EXISTING`.
-> V1 behaviour is described in [01](01-current-state-audit.md) and [02](02-feature-inventory.md).
 
 ## 1. Positioning
 
@@ -23,13 +22,13 @@ the catalog, the planning, the policy, the installation and the verification aro
 
 ### 1.1 Problem statement
 
-| Problem | V1 evidence |
+| Problem | Typical symptom in hand-written AI configuration |
 |---|---|
-| Configuration is tied to a single host | All artifacts are Claude Code files (F-07, F-15–F-22) |
-| Guidance covers a narrow slice of the lifecycle | Strong only for Node/React/React Native ([02 §3](02-feature-inventory.md#3-12-domain-coverage-of-existing-assets)) |
-| Context is static and large | About 125 KB loaded every session (F-18) |
-| Installation is unsafe and unreproducible | Unpinned `degit`, no setup, diff or rollback (F-07, F-10) |
-| Quality claims are unverified | Inert hooks, prose tiers, no tests (F-14, F-19, F-20) |
+| Configuration is tied to a single host | Every file is in one host's format; a second host means a second copy |
+| Guidance covers a narrow slice of the lifecycle | Rules exist for one stack; the other domains get nothing |
+| Context is static and large | Everything is loaded in every session, whatever the task |
+| Installation is unsafe and unreproducible | Files are copied from an unpinned source, with no diff, manifest or rollback |
+| Quality claims are unverified | Hooks that never run, tiers that exist only as prose, no tests |
 
 ### 1.2 Goals
 
@@ -45,7 +44,7 @@ the catalog, the planning, the policy, the installation and the verification aro
 
 Marketplace, web dashboard, standalone agent runtime, mandatory cloud backend, mandatory source-code
 telemetry, hosting or proxying model calls, and IDE plugins. Hosts other than Claude Code and Codex are
-future work ([08 §7](08-implementation-roadmap.md#7-future-phases-not-v2-commitments)).
+future work ([08 §6](08-implementation-roadmap.md#6-future-phases-not-2x-commitments)).
 
 ## 2. Users
 
@@ -105,40 +104,39 @@ Priority: **M** = must for the phase, **S** = should. Phase is the earliest deli
 
 | ID | Requirement | Phase | Pri. | Acceptance criteria |
 |---|---|---|---|---|
-| FR-01 | **Project initialization (`create`)** from a template, with the selected adapters and profile | 2.0 | M | Every flag combination in the option matrix produces the expected file set (golden tests); `-f`, `--db` and `--tier` are honoured (fixes F-04–F-06) |
+| FR-01 | **Project initialization (`create`)** from a template, with the selected adapters and profile | 2.0 | M | Every flag combination in the option matrix produces the expected file set (golden tests); `-f`, `--db` and `--tier` are honoured |
 | FR-02 | **Existing-project setup (`setup`)** | 2.0 | M | Detects existing host configuration; never overwrites user-modified files without explicit consent; produces a manifest |
-| FR-03 | **Project analysis**: languages, frameworks, package managers, test runners, CI, existing AI config | 2.0 (detection) / 2.1 (intelligence) | M | Detection fixtures for at least the V1 template stacks plus Python, Java, Go and .NET return the expected profile |
+| FR-03 | **Project analysis**: languages, frameworks, package managers, test runners, CI, existing AI config | 2.0 (detection) / 2.1 (intelligence) | M | Detection fixtures for at least the bundled template stacks plus Python, Java, Go and .NET return the expected profile |
 | FR-04 | **Framework and technology detection** feeding the profile selection | 2.0 | M | As FR-03; unknown stacks fall back to the generic profile with a warning |
 | FR-05 | **Capability discovery**: `catalog list/show` by domain, capability, agent, skill, rule or workflow | 2.0 | M | Lists all 12 domains; filters by status and adapter support |
-| FR-06 | **Automatic orchestration**: task → plan | 2.1 | M | Plan contains domains, capabilities, agents, skills, rules, workflow, tools, gates and a cost estimate; simple tasks yield ≤ 1 agent ([09 §4](09-testing-and-benchmark-strategy.md#4-routing-and-context-evaluation-v21)) |
+| FR-06 | **Automatic orchestration**: task → plan | 2.1 | M | Plan contains domains, capabilities, agents, skills, rules, workflow, tools, gates and a cost estimate; simple tasks yield ≤ 1 agent ([09 §4](09-testing-and-benchmark-strategy.md#4-routing-and-context-evaluation-21)) |
 | FR-07 | **Manual selection** of domain, agent, skill, workflow, order, exclusions, tools, budget and approvals | 2.1 | M | Every manual field is honoured or rejected with a policy reason |
 | FR-08 | **Hybrid execution planning**: propose, edit, accept; approval checkpoints | 2.1 | M | Edits are validated; the effective plan and its diff from the proposal are recorded |
 | FR-09 | **Context selection**: task-relevant loading under a budget | 2.1 (engine) / 2.0 (static tiers) | M | Always-loaded context per adapter stays within the configured budget; the budget is measured, not estimated |
 | FR-10 | **Skill and rule loading** through native host mechanisms | 2.0 | M | Generated artifacts validate against each host's documented format |
-| FR-11 | **Workflow execution** through the native adapter | 2.0 (generated workflows) / 2.1 (orchestrated) | M | V1 workflows `spec → plan → build → test → review` remain invocable in both hosts |
+| FR-11 | **Workflow execution** through the native adapter | 2.0 (generated workflows) / 2.1 (orchestrated) | M | The workflows `spec → plan → build → test → review` are invocable in both hosts |
 | FR-12 | **Quality verification**: gates return PASS, FAIL or NOT_VERIFIED with evidence | 2.2 (engine) / 2.0 (contract) | M | No PASS without an evidence record; a gate that cannot run returns NOT_VERIFIED |
 | FR-13 | **Installation management**: dry-run, diff, backup, manifest, integrity check (`doctor`) | 2.0 | M | Dry-run changes zero bytes on disk (hash check); `doctor` detects tampered managed files |
 | FR-14 | **Update and rollback** | 2.0 | M | `update` is idempotent; `rollback` restores byte-identical prior state for managed files |
 | FR-15 | **Cost and usage reporting**: local, per task and per accepted outcome | 2.2 | S | Each figure is labelled `measured` or `estimated`; no data leaves the machine by default |
-| FR-16 | **Benchmark execution** (`bench`) across baseline, V1 and V2 | 2.2 | S | Reproducible under the controls in [09 §5](09-testing-and-benchmark-strategy.md#5-benchmark-methodology-v22) |
+| FR-16 | **Benchmark execution** (`bench`): Syntra against a baseline with no configuration | 2.2 | S | Reproducible under the controls in [09 §5](09-testing-and-benchmark-strategy.md#5-benchmark-methodology-22) |
 | FR-17 | **Documentation generation**: catalog reference, adapter mapping, install report | 2.0 (catalog docs) / 2.2 (release readiness) | S | README counts generated from the catalog; no hand-maintained counts |
 | FR-18 | **Explainability**: `explain <plan>` answers the 8 questions in [05 §7.6](05-architecture-specification.md#76-explainability-record) | 2.1 | M | Every plan has a stored explanation record |
-| FR-19 | **V1 compatibility**: V1 flags and the positional project name keep working | 2.0 | M | V1 invocations in [07 §3](07-migration-strategy.md#3-cli-compatibility) produce equivalent output |
 
 ## 6. Non-functional requirements
 
 | ID | Attribute | Requirement | Verification |
 |---|---|---|---|
 | NFR-01 | Local-first | All core functions work offline after install; no network call is required except an explicit `update` from a remote source | Test suite run with networking disabled |
-| NFR-02 | Cross-platform | macOS, Linux and Windows (PowerShell and Git Bash); no reliance on GNU-only tools (see F-20 `grep -oP`) | CI matrix ([09 §3](09-testing-and-benchmark-strategy.md#3-toolkit-test-strategy)) |
+| NFR-02 | Cross-platform | macOS, Linux and Windows (PowerShell and Git Bash); no reliance on GNU-only tools (such as `grep -oP`) | CI matrix ([09 §3](09-testing-and-benchmark-strategy.md#3-toolkit-test-strategy)) |
 | NFR-03 | Provider-independent core | Core imports no adapter module and no host file format | Static dependency check in CI |
 | NFR-04 | Secure by default | Least-privilege host permissions; destructive commands require approval; secrets never written by the installer; no telemetry | Policy snapshot tests; secret-scan fixtures |
 | NFR-05 | Extensible | New domain, capability, skill or adapter added without core changes, through catalog entries or the adapter interface | Contract tests |
 | NFR-06 | Maintainable | One source of truth per asset; schemas validated in CI | `catalog validate` in CI |
 | NFR-07 | Reproducible | Same toolkit version + same inputs ⇒ byte-identical generated files | Golden-file tests |
 | NFR-08 | Cost-aware | Plans carry cost estimates; budgets are enforceable as approval thresholds | Routing evaluation |
-| NFR-09 | Low context overhead | Always-loaded instruction bytes per adapter ≤ configured budget (default proposed: 24 KiB for Codex, under its 32 KiB limit; a Claude Code default is to be set from V2.2 measurements) | Measured by `doctor --context` |
-| NFR-10 | Backward compatible | V1 projects keep working untouched; V1 CLI invocations keep working through V2.x | [07](07-migration-strategy.md) |
+| NFR-09 | Low context overhead | Always-loaded instruction bytes per adapter ≤ configured budget (default proposed: 24 KiB for Codex, under its 32 KiB limit; a Claude Code default is to be set from 2.2 measurements) | Measured by `doctor --context` |
+| NFR-10 | Non-destructive | Existing projects keep working: `setup` never deletes user configuration and warns about what it keeps | Installer and setup tests |
 | NFR-11 | Reliable installation | ≥ 99% success in the defined test environment (target hypothesis); every failure leaves the pre-install state | Installer matrix ([09](09-testing-and-benchmark-strategy.md)) |
 | NFR-12 | Transparent execution | Every write is listed in the dry-run and the manifest; every routing decision has an explanation record | Tests for FR-13 and FR-18 |
 
@@ -166,7 +164,7 @@ The surface below is PLANNED. Names are subject to OQ-02 ([10](10-architecture-d
 
 | Command | Phase | Purpose |
 |---|---|---|
-| `create-syntra [name] [V1 flags]` | 2.0 | V1-compatible create |
+| `create-syntra [name] [create flags]` | 2.0 | Create (positional name) |
 | `… create <name>` | 2.0 | Explicit create |
 | `… setup [dir] [--adapter claude-code,codex] [--profile] [--dry-run]` | 2.0 | Integrate into an existing repository |
 | `… diff` / `… doctor` / `… update` / `… rollback [--to <txn>]` | 2.0 | Install lifecycle |

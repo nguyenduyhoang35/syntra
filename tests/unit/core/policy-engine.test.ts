@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { commandSegments, matchesTokenGlob, PolicyEngine, type PolicyAction } from '../../../src/core/policy';
 import { validateCatalog, type PolicyDocument } from '../../../src/registry';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const catalogPolicies = validateCatalog(join(REPO_ROOT, 'catalog')).policies;
 const engine = new PolicyEngine(catalogPolicies);
@@ -231,7 +231,7 @@ describe('PolicyEngine — host configuration decides what agents may run', () =
   });
 });
 
-describe('PolicyEngine — runtime state is written by the toolkit only (docs/v2/08 §9.2)', () => {
+describe('PolicyEngine — runtime state is written by the toolkit only (docs/v2/08 §8.2)', () => {
   const write = (path: string): PolicyAction => ({ type: 'write', path, content: '{}' });
 
   it.each(['.syntra/runs/run-1/events.jsonl', './.syntra/gates.json', '.syntra\\manifest.json'])('should deny writing %s', (path) => {

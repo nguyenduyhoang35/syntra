@@ -2,7 +2,7 @@ apiVersion: catalog.syntra/v1
 kind: Profile
 id: profile.standard
 name: Standard
-description: "Production apps: adds lint, security scan and 80% coverage (V1 tier Standard)."
+description: "Production apps: adds lint, security scan and 80% coverage."
 version: 1.6.1
 category: profile
 status: experimental

@@ -11,7 +11,7 @@ import { bwrapPath } from '../../src/isolation/bubblewrap';
 import { SANDBOX_EXEC } from '../../src/isolation/seatbelt';
 import { writeTree } from '../helpers/fs-tree';
 import { PLAN_ID, projectWithPlan } from '../helpers/run-project';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * W2.2-09 security tests 1–12 against the real macOS kernel sandbox: every attack runs as a real

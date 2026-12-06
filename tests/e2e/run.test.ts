@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { approveRun } from '../../src/app/runs';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /** `gates` (V2.2) and `run` (ADR-009, W2.1-09/10) through bin/cli.js. */
 const CLI = join(REPO_ROOT, 'bin', 'cli.js');

@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { findBrowser } from '../../src/quality';
-import { REPO_ROOT } from './v1-cli';
+import { REPO_ROOT } from './repo-root';
 
 const STARTUP_TIMEOUT_MS = 30_000;
 

@@ -66,12 +66,9 @@ function generateRule(context: GenerationContext, rule: RuleEntry): void {
 function generateAgent(context: GenerationContext, agent: AgentEntry): void {
   const body = context.body(agent);
   if (body === null) return context.warn('W_NO_BODY', 'Agent has no body; not generated', agent.id);
-  const meta: Record<string, unknown> = { name: slugOf(agent), description: agent.aliasOf ? agent.purpose : agent.description };
-  // V1 aliases keep V1 behaviour (no tool limits); canonical agents get least-privilege tools.
-  if (!agent.aliasOf) {
-    if (agent.tools.allow.length > 0) meta.tools = toolList(agent.tools.allow);
-    if (agent.tools.deny.length > 0 && toolList(agent.tools.deny)) meta.disallowedTools = toolList(agent.tools.deny);
-  }
+  const meta: Record<string, unknown> = { name: slugOf(agent), description: agent.description };
+  if (agent.tools.allow.length > 0) meta.tools = toolList(agent.tools.allow);
+  if (agent.tools.deny.length > 0 && toolList(agent.tools.deny)) meta.disallowedTools = toolList(agent.tools.deny);
   const skills = agent.skills.filter((id) => context.has(id)).map((id) => slugOf(context.input.registry.get(id)!));
   if (skills.length > 0) meta.skills = skills;
   const path = `.claude/agents/${slugOf(agent)}.md`;
@@ -88,7 +85,7 @@ function generateWorkflows(context: GenerationContext, skillNames: ReadonlySet<s
     context.write(path, withFrontmatter({ description: workflow.description }, body), workflow);
     context.record(workflow, 'native', [path]);
     if (skillNames.has(name)) {
-      context.warn('W_COMMAND_SHADOWED', `Skill "${name}" takes precedence over the /${name} command in Claude Code (same as V1)`, workflow.id);
+      context.warn('W_COMMAND_SHADOWED', `Skill "${name}" takes precedence over the /${name} command in Claude Code`, workflow.id);
     }
   }
 }

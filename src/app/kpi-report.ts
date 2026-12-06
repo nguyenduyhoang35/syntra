@@ -10,7 +10,7 @@ import { readJsonLines, RUNS_DIR } from './run-files';
  * Performance analysis per KPI (W2.2-07, docs/v2/09 §6). Each KPI of the strategy is reported with
  * its definition, source and sample size, from the project's local artifacts. A KPI that needs the
  * benchmark (arms, hidden tests), a scanner or the CI installer matrix is NOT_VERIFIED with the reason;
- * no other figure is reported under its name. Every hypothesis of 09 §6 compares arm C with arm B and
+ * no other figure is reported under its name. Every hypothesis of 09 §6 compares arm C with arm A and
  * stays NOT_VERIFIED until the benchmark runs (W2.2-02, W2.2-03).
  */
 const PACKAGE_ROOT = join(__dirname, '..', '..');
@@ -45,7 +45,7 @@ export interface KpiReport {
   kpis: Kpi[];
 }
 
-const NO_ARMS = 'needs arms B (V1) and C (V2) under identical controls (W2.2-02, W2.2-03)';
+const NO_ARMS = 'needs arms A and C under identical controls (W2.2-02, W2.2-03)';
 const hypothesis = (target: string): Kpi['hypothesis'] => ({ target, status: 'NOT_VERIFIED', reason: NO_ARMS });
 
 type KpiBase = Pick<Kpi, 'id' | 'name' | 'definition' | 'source' | 'hypothesis'>;
@@ -237,7 +237,7 @@ const NOT_LOCAL: Array<KpiBase & { reason: string }> = [
   {
     id: 'installation-reliability',
     name: 'Installation reliability',
-    definition: 'successful installs ÷ attempts over the installer matrix (09 §3.3)',
+    definition: 'successful installs ÷ attempts over the installer matrix (09 §3.2)',
     source: 'CI installer matrix',
     hypothesis: { target: '≥ 99% in the defined test environment', status: 'NOT_VERIFIED', reason: 'measured by the CI installer matrix, which is not recorded in the project' },
     reason: 'measured by the CI installer matrix; its results are not recorded in the project',
@@ -278,7 +278,7 @@ export function renderKpiReport(report: KpiReport): string {
     '',
     `- Generated: ${report.generatedAt}; period: ${report.since ? `since ${report.since}` : 'all runs'}`,
     '- KPIs of docs/v2/09 §6 from local artifacts. NOT_VERIFIED means no figure: nothing else is reported under that name.',
-    '- Hypotheses compare arm C (V2) with arm B (V1); they stay NOT_VERIFIED until the benchmark runs.',
+    '- Hypotheses compare arm C (Syntra) with arm A (no configuration); they stay NOT_VERIFIED until the benchmark runs.',
     '',
     '| KPI | Status | Value | Hypothesis | Notes |',
     '|---|---|---|---|---|',

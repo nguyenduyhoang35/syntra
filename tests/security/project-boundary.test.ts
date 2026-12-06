@@ -13,7 +13,7 @@ import { prepareReportDir } from '../../src/quality/report-files';
 import type { FileOperation } from '../../src/shared/file-operations';
 import { snapshotTree, writeTree } from '../helpers/fs-tree';
 import { PLAN_ID, projectWithPlan } from '../helpers/run-project';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * Nothing the toolkit does in a project may touch a file outside it. Every case compares the whole

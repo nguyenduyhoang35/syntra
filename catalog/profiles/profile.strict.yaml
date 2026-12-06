@@ -3,7 +3,7 @@ kind: Profile
 id: profile.strict
 name: Strict
 description: "Regulated and enterprise: adds integration tests, documentation, 95% coverage and the
-  regression gates (V1 tier Strict)."
+  regression gates."
 version: 1.6.1
 category: profile
 status: experimental

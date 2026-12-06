@@ -12,7 +12,7 @@ import { decideMemory, proposeMemory } from '../../src/app/memory';
 import { parseEvidence } from '../../src/core/memory';
 import { SchemaValidator } from '../../src/registry';
 import { writeTree } from '../helpers/fs-tree';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * Spec intelligence end to end on a real project with real `node --test` runs:

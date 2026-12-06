@@ -62,7 +62,7 @@ function generateAgents(context: GenerationContext): void {
       continue;
     }
     const path = `.codex/agents/${slugOf(agent)}.toml`;
-    const definition = { name: slugOf(agent), description: agent.aliasOf ? agent.purpose : agent.description, developer_instructions: body };
+    const definition = { name: slugOf(agent), description: agent.description, developer_instructions: body };
     context.write(path, `${toToml(definition)}\n`, agent);
     context.record(agent, 'native', [path]);
   }

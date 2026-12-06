@@ -20,8 +20,7 @@ export const codexAdapter: Adapter = {
   generate: generateCodex,
   detectExistingConfig(root: string): HostConfigDetection {
     const artifacts = KNOWN_ARTIFACTS.filter((path) => existsSync(join(root, path))).sort();
-    // V1 never generated Codex files, so there is no Codex-side V1 fingerprint.
-    return { adapter: 'codex', present: artifacts.length > 0, artifacts, v1Fingerprint: false };
+    return { adapter: 'codex', present: artifacts.length > 0, artifacts };
   },
 };
 

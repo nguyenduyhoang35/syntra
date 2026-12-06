@@ -9,7 +9,7 @@
 - [ ] Bug fix (non-breaking change that fixes an issue)
 - [ ] New feature (non-breaking change that adds functionality)
 - [ ] Breaking change (fix or feature that would cause existing functionality to change)
-- [ ] Rule update (changes to .claude/rules/)
+- [ ] Catalog update (rules, skills, agents, workflows in `catalog/`)
 - [ ] Documentation update
 
 ## Changes Made
@@ -21,7 +21,7 @@
 ## Checklist
 <!-- Check all that apply -->
 
-- [ ] My code follows the project's code style (`.claude/rules/code-style.md`)
+- [ ] `npm run typecheck`, `npm run lint` and `npm run catalog:validate` pass
 - [ ] I have performed a self-review using the five-axis framework
 - [ ] I have added tests that prove my fix/feature works
 - [ ] New and existing tests pass locally

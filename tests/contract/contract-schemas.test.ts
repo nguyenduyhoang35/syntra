@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { SchemaValidator } from '../../src/registry';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 const schemas = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas'));
 const GATE_RESULT = 'urn:syntra:contracts:v1:gate-result';

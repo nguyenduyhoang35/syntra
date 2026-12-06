@@ -8,7 +8,7 @@ import { approveRun, createRun, deliverRun, loadRun, recordEvent, reportRun, sig
 import { renderExecutionPlan, type ExecutionPlan } from '../../src/core/execution';
 import { snapshotTree, writeTree } from '../helpers/fs-tree';
 import { PLAN_ID, projectWithPlan } from '../helpers/run-project';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * W2.0-15 / W2.1-10 end-to-end flow through real processes: plan → review → approve → dispatch to a

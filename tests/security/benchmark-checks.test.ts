@@ -5,7 +5,7 @@ import { dirname, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { CHECK_ROOMS, judge, snapshotTree } from '../../src/app/benchmark/oracle';
 import { loadSuite } from '../../src/app/benchmark/tasks';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * Finding 4b of docs/v2/15: code under test must not be able to end, skip, change or read the hidden

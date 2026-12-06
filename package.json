@@ -46,8 +46,6 @@
     "catalog",
     "foundations",
     "templates",
-    "!templates/.claude",
-    "!templates/.agents",
     "README.md",
     "LICENSE",
     "THIRD_PARTY_NOTICES.md"

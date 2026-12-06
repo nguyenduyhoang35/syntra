@@ -4,7 +4,7 @@ import { TaskClassifier } from '../../src/core/planning';
 import { routeTask } from '../../src/core/routing';
 import { KnowledgeIndex, Registry, validateCatalog, type ProfileEntry } from '../../src/registry';
 import { writeTree } from './fs-tree';
-import { REPO_ROOT } from './v1-cli';
+import { REPO_ROOT } from './repo-root';
 
 const report = validateCatalog(join(REPO_ROOT, 'catalog'));
 const registry = new Registry(report.entries);

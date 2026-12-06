@@ -8,7 +8,7 @@ import { gateReportErrors, type GateRecord, type GateReport } from '../../../src
 import { SchemaValidator } from '../../../src/registry';
 import { writeTree } from '../../helpers/fs-tree';
 import { PLAN_ID, projectWithPlan } from '../../helpers/run-project';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const schemas = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas'));
 const validateReport = (value: unknown) => schemas.validate('urn:syntra:contracts:v1:gate-report', value);

@@ -7,7 +7,7 @@ import { listFiles } from '../../src/app/benchmark/arms';
 import { judge, snapshotTree } from '../../src/app/benchmark/oracle';
 import { loadSuite } from '../../src/app/benchmark/tasks';
 import { matchesAnyGlob } from '../../src/shared/glob';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * W2.2-03 acceptance: the benchmark suite meets the distribution of docs/v2/09 §5.3, and every task is

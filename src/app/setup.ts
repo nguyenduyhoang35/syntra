@@ -35,7 +35,7 @@ export interface SetupOptions {
   /** Default: the hosts already configured in the project, else Claude Code. */
   adapters?: AdapterId[];
   profileId?: string;
-  /** Entries to include even though the profile excludes them (e.g. `rule.honesty` for V1 `-H`). */
+  /** Entries to include even though the profile excludes them (e.g. `rule.honesty` for `-H`). */
   includeIds?: string[];
   enabledTools?: string[];
   conflictStrategy?: ConflictStrategy;
@@ -64,11 +64,8 @@ function chooseAdapters(requested: AdapterId[] | undefined, hosts: HostConfigDet
   return present.length > 0 ? present : [DEFAULT_ADAPTER];
 }
 
-/** Pre-approved by projects that 1.x created before 2026-12-03. */
-const BROAD_V1_RULES = ['Bash(rm *)', 'Bash(curl *)'];
-
-/** V1 shipped broad allow rules (TD-01); setup never deletes user config, so it says so instead. */
-function permissionWarnings(root: string, hosts: HostConfigDetection[]): Diagnostic[] {
+/** Setup never deletes user config, so it points out the allow rules it keeps. */
+function permissionWarnings(root: string): Diagnostic[] {
   let settings: { permissions?: { allow?: unknown[] } };
   try {
     settings = JSON.parse(readFileSync(join(root, '.claude', 'settings.json'), 'utf8')) as typeof settings;
@@ -77,12 +74,11 @@ function permissionWarnings(root: string, hosts: HostConfigDetection[]): Diagnos
   }
   const allow = settings.permissions?.allow ?? [];
   if (allow.length === 0) return [];
-  const hasBroadV1Rules = hosts.some((host) => host.v1Fingerprint) && allow.some((rule) => BROAD_V1_RULES.includes(String(rule)));
   return [
     {
-      code: 'W_V1_PERMISSIONS',
+      code: 'W_EXISTING_PERMISSIONS',
       severity: 'warning',
-      message: `.claude/settings.json keeps ${allow.length} existing allow rule(s)${hasBroadV1Rules ? ' from V1 (they include Bash(rm *), Bash(curl *) and machine-specific paths)' : ''}; review and remove the ones you do not need. The policy hook still checks every command.`,
+      message: `.claude/settings.json keeps ${allow.length} existing allow rule(s); review and remove the ones you do not need. The policy hook still checks every command.`,
     },
   ];
 }
@@ -123,7 +119,7 @@ export function runSetup(options: SetupOptions): SetupOutcome {
       projectStacks: projectStacks(project),
     }),
   );
-  const diagnostics = [...generation.flatMap((result) => result.diagnostics), ...permissionWarnings(options.root, hosts)];
+  const diagnostics = [...generation.flatMap((result) => result.diagnostics), ...permissionWarnings(options.root)];
   const errors = diagnostics.filter((diagnostic) => diagnostic.severity === 'error');
   if (errors.length > 0) throw new Error(`Generation failed: ${errors.map((diagnostic) => `${diagnostic.code} ${diagnostic.message}`).join('; ')}`);
 

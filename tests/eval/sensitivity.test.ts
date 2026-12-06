@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { runSensitivityEvaluation } from '../../src/app/routing-eval-run';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * ADR-014 regression gate on the DEVELOPMENT set (benchmarks/eval/sensitivity.yaml): every positive

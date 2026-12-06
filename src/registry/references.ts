@@ -34,7 +34,6 @@ export function referencesOf(entry: CatalogEntry): Reference[] {
         ...common,
         ...refs('capabilities', entry.capabilities, 'Capability'),
         ...refs('skills', entry.skills, 'Skill'),
-        ...(entry.aliasOf ? refs('aliasOf', [entry.aliasOf], 'Agent') : []),
       ];
     case 'Rule':
       return [

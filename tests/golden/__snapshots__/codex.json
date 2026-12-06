@@ -249,7 +249,7 @@
   },
   {
     "path": ".agents/skills/tech-stack/SKILL.md",
-    "sha256": "00c35df36fe5b91b29dd6e3ce4e35447a82cfa5fe39d12b662a3f40835cda9d2"
+    "sha256": "dee3d6e3655924a9dfae7a72624ee882310eec5308456207a5406f48a3f4f186"
   },
   {
     "path": ".agents/skills/test/SKILL.md",
@@ -317,7 +317,7 @@
   },
   {
     "path": ".codex/hooks/syntra/policies.json",
-    "sha256": "f878c765f8e967b58362164c2a0d03dff348cbafdf55229f870aa7bbb42d98a9"
+    "sha256": "14306a2af3cf704fd0f34793c2299037df1c94eeddb0ef84514447abdd408c67"
   },
   {
     "path": ".codex/hooks/syntra/policy-check.cjs",

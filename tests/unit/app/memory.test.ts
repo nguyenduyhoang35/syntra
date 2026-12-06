@@ -8,7 +8,7 @@ import { parseEvidence, type MemoryContent, type MemoryRecord } from '../../../s
 import { SchemaValidator } from '../../../src/registry/schema-validator';
 import { writeTree } from '../../helpers/fs-tree';
 import { PLAN_ID, projectWithPlan } from '../../helpers/run-project';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const NOW = new Date('2026-12-04T10:00:00.000Z');
 const git = (root: string, ...args: string[]) => spawnSync('git', ['-c', 'user.name=t', '-c', 'user.email=t@example.invalid', '-c', 'commit.gpgsign=false', ...args], { cwd: root, encoding: 'utf8' });

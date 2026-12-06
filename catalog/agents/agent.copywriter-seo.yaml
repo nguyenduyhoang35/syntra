@@ -2,8 +2,8 @@ apiVersion: catalog.syntra/v1
 kind: Agent
 id: agent.copywriter-seo
 name: Copywriter & SEO
-description: V1 compatibility alias of agent.writer. Expert copywriter and SEO specialist who writes
-  compelling copy and optimizes for search.
+description: Expert copywriter and SEO specialist who writes
+  compelling copy and optimizes for search
 version: 1.6.1
 category: agent
 status: experimental
@@ -29,4 +29,3 @@ tools:
   deny: []
 modelHint: fast
 body: agent.copywriter-seo.md
-aliasOf: agent.writer

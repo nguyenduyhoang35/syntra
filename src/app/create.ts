@@ -62,8 +62,8 @@ function git(projectDir: string, args: string[]): boolean {
 }
 
 /**
- * `create` use case (W2.0-13, docs/v2/07 §3): V1 project creation with the V1 defects fixed and the
- * AI configuration generated from the bundled catalog through the safe installer (no download).
+ * `create` use case (W2.0-13): a project from a bundled template, with the AI configuration
+ * generated from the bundled catalog through the safe installer (no download).
  */
 export function createProject(options: CreateOptions): CreateOutcome {
   const nameError = validateProjectName(options.cwd, options.projectName);
@@ -89,7 +89,7 @@ export function createProject(options: CreateOptions): CreateOutcome {
     ...(options.now ? { now: options.now } : {}),
   });
 
-  // V1 aborted with a partly created project when git failed (F-11); now it only warns.
+  // A failed git step only warns: the project is already complete.
   const committed =
     git(projectDir, ['init', '-q']) &&
     git(projectDir, ['add', '-A']) &&

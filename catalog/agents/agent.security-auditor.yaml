@@ -40,6 +40,5 @@ tools:
     - vcs.push
 modelHint: deep
 body: agent.security-auditor.md
-aliasOf: null
 neutral:
   body: agent.security-auditor.neutral.md

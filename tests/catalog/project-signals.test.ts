@@ -2,7 +2,7 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { stacksOfSignal } from '../../src/core/project-detection';
 import { validateCatalog } from '../../src/registry';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 /** A signal the installer does not understand is ignored, so the entry would go to every project. */
 it('every rule, skill, agent and workflow should use signals the installer understands', () => {

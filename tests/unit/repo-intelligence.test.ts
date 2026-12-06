@@ -6,7 +6,7 @@ import { currentGraph, projectArchitecture, readRepoIndex, refreshRepoIndex, REP
 import { main, type CliIO } from '../../src/cli/main';
 import { architectureMap, architectureMermaid, buildRepoGraph, extractImports, ProjectFiles, relatedFiles, resolveImports, sourceLanguage, type ResolveConfig } from '../../src/core/project-intelligence';
 import { writeTree } from '../helpers/fs-tree';
-import { REPO_ROOT } from '../helpers/v1-cli';
+import { REPO_ROOT } from '../helpers/repo-root';
 
 const NO_CONFIG: ResolveConfig = { paths: [], baseUrl: null, goModule: null };
 const specifiers = (language: Parameters<typeof extractImports>[0], text: string) => extractImports(language, text).map((item) => item.specifier);

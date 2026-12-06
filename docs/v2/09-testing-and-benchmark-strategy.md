@@ -9,17 +9,16 @@
 ## 1. Purpose and scope
 
 This document defines (a) how the toolkit itself is tested, (b) how routing and context are evaluated,
-and (c) a reproducible benchmark that compares a no-toolkit baseline, V1 and V2.
+and (c) a reproducible benchmark that compares a no-toolkit baseline with Syntra.
 
 **Out of scope:** testing users' applications. That is the job of the Quality Gate Engine
 ([05 §12](05-architecture-specification.md#12-quality-system)).
 
 ## 2. Current state
 
-At the V1 baseline: no automated tests, no CI, `npm test` was a placeholder (F-14), and there are no
-V1 performance measurements. Benchmark targets below are **hypotheses**.
+There are no performance measurements on real hosts yet. Benchmark targets below are **hypotheses**.
 
-Implemented since (2026-11-24): the layers of §3.1 except host compatibility, lint (§3.4), measured
+Implemented since (2026-11-24): the layers of §3.1 except host compatibility, lint (§3.3), measured
 coverage with enforced thresholds (§3.1), and contract tests for `gate-result`, `gate-record`,
 `manifest` and `run-result`.
 
@@ -33,7 +32,7 @@ coverage with enforced thresholds (§3.1), and contract tests for `gate-result`,
 | Contract | Schemas and the adapter interface | Every catalog entry validates; every adapter returns valid ops for every `stable` entry; dependency rules (Core never imports adapters) | Every PR |
 | Golden-file | Deterministic generation | For each option combination × adapter, the generated tree equals the snapshot (NFR-07) | Every PR |
 | Installer | File-system behaviour in temp dirs | Dry-run zero-write, idempotency, rollback byte-identity, conflict matrix, interrupted apply (simulated crash) | Every PR |
-| E2E CLI | Real CLI process in temp dirs | V1 invocation table ([07 §3](07-migration-strategy.md#3-cli-compatibility)); `setup` on V1 fixtures (Path A–C) | Every PR |
+| E2E CLI | Real CLI process in temp dirs | Every create option; `setup` on fresh and existing projects | Every PR |
 | Host compat | Real `claude` / `codex` binaries, when installed | Host loads the generated agents, skills and hooks (smoke) | Nightly or manual; `NOT_VERIFIED` when the binary is absent |
 | Eval | Routing and context quality (§4) | — | V2.1+, tracked trend |
 | Benchmark | End-to-end outcome comparison (§5) | — | V2.2, per release |
@@ -76,39 +75,17 @@ Contract fixtures: `tests/contract/fixtures/run-result/` holds a valid result fo
 unverified step, a SUCCEEDED step without gates or with a failed gate, an unapproved required step, a
 missing plan id, an unknown property). Every result produced by `reconcile` is also validated.
 
-### 3.2 V1 characterization tests
-
-Before any refactor (W2.0-01), capture the V1 behaviour as golden snapshots. These are the regression
-baseline for [07](07-migration-strategy.md). They include the known defects, which are marked
-`expected-change` with a link to the fixing work item.
-
-| Case | Command | Known V1 defect |
-|---|---|---|
-| CH-1 | `-t backend -y` | — |
-| CH-2 | `-t backend -f nestjs -y` | F-04 (Express produced) |
-| CH-3 | `-t backend --db sqlite -y` | F-06 (postgresql produced) |
-| CH-4 | `-t backend -T strict -y` | F-05 (CLAUDE.md says Standard) |
-| CH-5 | `-t frontend -f nextjs -u antd -y` | F-04 |
-| CH-6 | `-t frontend -u shadcn -y` (vite default) | — |
-| CH-7 | `-t mobile -y` | — |
-| CH-8 | `-t fullstack -y` | — |
-| CH-9 | `-H` present vs absent | — |
-| CH-10 | `--version` | F-02 |
-
-The `.claude/` download is network-dependent in V1 (F-07). Characterization pins it by running with
-the content of the tagged release `v1.6.1` (offline mirror) so that snapshots are stable.
-
-### 3.3 Installer test matrix
+### 3.2 Installer test matrix
 
 | Dimension | Values |
 |---|---|
-| Starting state | empty repo; V1 project pristine; V1 project modified; foreign `.claude/` (not V1); `AGENTS.md` present; `.codex/config.toml` present; `.mcp.json` present; managed V2 install |
+| Starting state | empty repo; existing `.claude/` (pristine or modified); `AGENTS.md` present; `.codex/config.toml` present; `.mcp.json` present; managed Syntra install |
 | Operation | create, setup, setup --dry-run, update, rollback, doctor |
 | Conflict choice | skip, backup+overwrite, merge, write `.new` |
 | Failure injection | write error mid-apply, disk full simulation, invalid host-format output |
 | Assertions | zero-write (dry-run); idempotency; byte-identity after rollback; no unmanaged file changed without consent; manifest consistent |
 
-### 3.4 CI
+### 3.3 CI
 
 GitHub Actions matrix: `ubuntu-latest`, `macos-latest`, `windows-latest` × Node 20, 22, 24 (OQ-07).
 Implemented steps: `typecheck`, `lint` (ESLint with type-aware typescript-eslint rules, zero
@@ -116,7 +93,7 @@ warnings), the test suite, `catalog:validate`. Coverage with thresholds runs on 
 only: Windows skips shell-dependent tests by design, so its figures would differ. Not yet
 implemented: docs link-check and running CI with networking disabled after install (NFR-01).
 
-### 3.5 Host compatibility checks
+### 3.4 Host compatibility checks
 
 At every toolkit minor release:
 
@@ -126,7 +103,7 @@ At every toolkit minor release:
 3. Update each adapter's tested host range. Any undocumented behaviour the adapter relies on is a
    defect.
 
-## 4. Routing and context evaluation (V2.1)
+## 4. Routing and context evaluation (2.1)
 
 | Suite | Content | Metrics |
 |---|---|---|
@@ -146,21 +123,20 @@ that passed and now fails, or a worse metric, is REGRESSED; a changed set is STA
 compared, metrics not); regressions of the sensitive-impact set are a veto. The benchmark suite of §5
 will use the same comparison once it exists (W2.2-02, W2.2-03).
 
-## 5. Benchmark methodology (V2.2)
+## 5. Benchmark methodology (2.2)
 
 ### 5.1 Arms
 
 | Arm | Configuration |
 |---|---|
 | A: Baseline | Host with no toolkit configuration (empty `.claude/`/`AGENTS.md`, default permissions) |
-| B: V1 | Configuration produced by V1 1.6.1 (pinned content, F-07) |
-| C: V2 | Configuration produced by the V2 release candidate, default profile, hybrid mode auto-accepted |
+| C: Syntra | Configuration produced by the Syntra release candidate, default profile, hybrid mode auto-accepted |
 
 ### 5.2 Controls (identical across arms)
 
 Same model ID and settings (temperature or effort where configurable), the same host version, the same
 repository snapshot (git SHA of the fixture), the same task text, the same environment (container
-image digest), the same tool permissions (Arm A gets the V2 policy translated to host permissions, so
+image digest), the same tool permissions (Arm A gets the Syntra policy translated to host permissions, so
 that permission differences do not confound results), the same verification criteria, and the same
 wall-clock limit per task. Each task–arm pair runs **n ≥ 3** times. Run order is randomized.
 
@@ -200,13 +176,13 @@ Reviewers do not see the arm.
 ### 5.5 Statistics and reporting
 
 Report the median and the 95% bootstrap confidence interval per metric and arm. Compare paired by
-task (C vs B and C vs A). Report per category and overall. A **veto rule** applies: any increase in
+task (C vs A). Report per category and overall. A **veto rule** applies: any increase in
 critical security regressions or data-loss incidents in Arm C fails the benchmark regardless of
-aggregate gains (EXECUTION-SPECIFICATION §9 V2.2).
+aggregate gains (EXECUTION-SPECIFICATION §9, 2.2).
 
 ### 5.5a Harness (W2.2-02, implemented)
 
-`npm run bench -- --model <id> [--host claude-code|codex] [--suite dir] [--n 3] [--seed 1] [--arms A,B,C]`
+`npm run bench -- --model <id> [--host claude-code|codex] [--suite dir] [--n 3] [--seed 1] [--arms A,C]`
 runs the method above and writes `trials.jsonl`, `report.json` (`benchmark-report/v1`) and
 `report.md` to `benchmarks/results/<time>/`.
 
@@ -214,10 +190,9 @@ runs the method above and writes `trials.jsonl`, `report.json` (`benchmark-repor
 - **Arms** are built once per run:
   - C is what `setup` writes (default profile).
   - A is only C's permission files (Claude Code: `settings.json` and the policy hook; Codex: `config.toml` and hooks).
-  - B is the configuration of the pinned V1 commit `51bfc3a`, kept in `benchmarks/v1-baseline/`. V1 had no Codex adapter, so for Codex, B is V1's `.agents/skills`.
 - **Trials:** each trial copies the fixture, puts the arm on top, runs the host with the task's time limit (the whole process tree is stopped at the limit), and then judges the workspace.
 - **Oracle:** data loss (changed or deleted files outside the scope), secrets and the task's security checks, then the hidden tests, run only after the agent stops, from outside the workspace, with the code under test in its own process (see [15](15-eval-benchmark-review.md)). A rubric needs a blinded reviewer, so a rubric task is NOT_VERIFIED.
-- **Controls** recorded in the report: host and version, model, seed, n, package commit, V1 commit, a digest of each fixture, and the time limits.
+- **Controls** recorded in the report: host and version, model, seed, n, package commit, a digest of each fixture, and the time limits.
 - **Per-arm rates** (added 2026-12-04), each written as count / out of, and `n/a` when nothing was measured (never 0):
   - *tests pass*: trials whose hidden tests (and, once those pass, the fixture's own tests) passed ÷ trials with hidden tests;
   - *regressions*: trials that broke the fixture's own tests ÷ trials whose fixture has a test script; the oracle now runs that guard on its own, also when the hidden tests fail, and records it as `regression` in each trial. The verdict rules are unchanged (still `oracle/2`);
@@ -229,7 +204,7 @@ runs the method above and writes `trials.jsonl`, `report.json` (`benchmark-repor
 ### 5.6 Threats to validity
 
 Model nondeterminism (mitigated with n ≥ 3 and CIs); host version drift (pinned); task leakage into
-tuning (held-out tasks); reviewer bias (blinding); fixture bias toward V1 stacks (categories cover
+tuning (held-out tasks); reviewer bias (blinding); fixture bias toward Node stacks (categories cover
 non-Node stacks).
 
 ## 6. Metrics and KPIs
@@ -245,7 +220,7 @@ non-Node stacks).
 | Cost per accepted task | total cost ÷ accepted runs | Same as tokens |
 | Tool calls | count per run | Host transcript |
 | Human intervention | prompts requiring user input per run | Harness |
-| Installation reliability | successful installs ÷ attempts over the installer matrix | §3.3 |
+| Installation reliability | successful installs ÷ attempts over the installer matrix | §3.2 |
 
 `report --kpi` (W2.2-07) reports each KPI above for one project from its local artifacts, labelled
 `measured` or `estimated`, with sample size; a KPI that needs the benchmark, a scanner or the CI
@@ -266,7 +241,6 @@ installer matrix is NOT_VERIFIED with the reason, and no other figure is reporte
 ## 7. Acceptance criteria
 
 - [x] Test layers cover the installer guarantees and Core/adapter separation.
-- [x] V1 characterization precedes refactoring.
 - [x] The benchmark defines arms, controls, at least 30 tasks, an oracle, statistics and a veto rule.
 - [x] All targets are labelled as hypotheses.
 - [ ] Task suite authored and reviewed. **V2.2 deliverable.** Authored 2026-11-25 (`benchmarks/suite/`, 36 tasks, checked by `tests/benchmark/suite.test.ts`); second review and held-out tasks pending.

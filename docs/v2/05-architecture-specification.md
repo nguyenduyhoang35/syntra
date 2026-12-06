@@ -33,7 +33,7 @@ These definitions are normative for all V2 documents.
 | **Workflow** | A defined sequence of steps, decisions and gates that may span domains | `wf.feature-delivery` |
 | **Tool** | An executable capability (local command, host tool, MCP server) | `tool.npm-test` |
 | **Adapter** | A provider-specific layer that translates canonical contracts into host-native artifacts | `adapter.codex` |
-| **Profile** | A named preset of catalog selections and policy (V1 tiers become profiles) | `profile.standard` |
+| **Profile** | A named preset of catalog selections and policy (`starter`, `standard`, `strict`) | `profile.standard` |
 | **Plan** | The output of the router: the selected entities, the workflow and the gates for one task | `plan-2026…` |
 | **Gate** | A verification step that returns PASS, FAIL or NOT_VERIFIED with evidence | `gate.unit-tests` |
 
@@ -113,7 +113,7 @@ flowchart TB
 
 | # | Module | Responsibility | Inputs → outputs | First phase |
 |---|---|---|---|---|
-| 1 | **Project Detection** | Deterministic scan of manifests: languages, frameworks, package managers, build tools, test runners, CI, signals, workspaces. Existing AI host config and the V1 fingerprint are detected by each adapter (`detectExistingConfig`), so the Core stays host-neutral | repo path → `ProjectProfile`; adapters → `HostConfigDetection` | 2.0 |
+| 1 | **Project Detection** | Deterministic scan of manifests: languages, frameworks, package managers, build tools, test runners, CI, signals, workspaces. Existing AI host config is detected by each adapter (`detectExistingConfig`), so the Core stays host-neutral | repo path → `ProjectProfile`; adapters → `HostConfigDetection` | 2.0 |
 | 2 | **Project Intelligence** | Higher-level understanding: module map, ownership hints, risk areas, change impact for a file set | profile + repo → `ProjectModel`, `ImpactReport` | 2.1 |
 | 3 | **Context Engine** | Selects instructions and knowledge to load under a byte/token budget; assigns load tiers (§8) | plan + model + budget → `ContextSet` | 2.0 static, 2.1 dynamic |
 | 4 | **Task Planner** | Classifies a task (type, domains, risk, size) and decomposes it into steps | task text + model → `TaskClassification` | 2.1 |
@@ -184,7 +184,7 @@ deprecation: null                         # {since, replacedBy, removalIn} when 
 | `Agent` | `purpose`, `capabilities[]`, `skills[]` (default load), `tools.allow[]`/`tools.deny[]` (canonical), `modelHint` (`fast`/`balanced`/`deep`, mapped by the adapter), `body` (instructions file) |
 | `Skill` | `body`, `triggers` (description used for implicit invocation), `resources[]` (scripts, references), `disableImplicit` (bool) |
 | `Rule` | `body`, `scope`: `always` or `paths: [globs]` or `capabilities: [ids]`, `enforcement`: `advisory`/`gate`/`policy` |
-| `Workflow` | `steps[]` (`id`, `capability`, `agent`, `gates[]`, `approval` = `none`/`optional`/`required`), `entry` (manual command name), `domains[]`, `body` (procedure text; V1 command content) |
+| `Workflow` | `steps[]` (`id`, `capability`, `agent`, `gates[]`, `approval` = `none`/`optional`/`required`), `entry` (manual command name), `domains[]`, `body` (procedure text) |
 | `Tool` | `type` (command/mcp/host), `command` or `mcp` spec, `platforms[]`, `network` (bool); permissions use the envelope `requiredPermissions` |
 | `Profile` | `includes` (statuses, ids, domains), `excludes.ids` (e.g. the opt-in honesty rule), `policy` (ref to `catalog/policies/`), `contextBudget` per adapter, `gates` (required set) |
 
@@ -231,7 +231,7 @@ not from new agents. The list is a proposal for catalog review (OQ-04).
 | `agent.operator` | CI/CD, IaC, deployment, observability, incidents, cost | D07 |
 | `agent.writer` | Technical, API and architecture docs, onboarding, release notes | D11 |
 
-The V1 agents map to these plus skills; see [07 §2](07-migration-strategy.md#2-v1-asset-mapping).
+Stack-specific agents (backend, frontend, mobile, QA and others) sit beside these as plain catalog agents.
 
 ### 6.7 Initial domain catalog (V2.0 foundation)
 
@@ -266,8 +266,8 @@ agents.
 | L2 Orchestrated | ≥ 1 `stable` workflow with agent assignment and gates | Workflow contract test |
 | L3 Evaluated | ≥ 3 benchmark tasks in the suite and gates producing evidence | Benchmark report ([09](09-testing-and-benchmark-strategy.md)) |
 
-V2.0 commits **L0 for all 12 domains** and L1–L2 where V1 assets already exist. Targets per phase are
-in [08 §6](08-implementation-roadmap.md#6-domain-depth-by-phase).
+2.0 commits **L0 for all 12 domains** and L1–L2 where catalog assets already exist. Targets per phase are
+in [08 §5](08-implementation-roadmap.md#5-domain-depth-by-phase).
 
 ## 7. Hybrid orchestration
 
@@ -328,7 +328,7 @@ sequenceDiagram
 8. **Explain** (§7.6).
 
 **Minimality constraint:** a simple task (single domain, low risk, size S) must produce ≤ 1 agent and
-≤ 3 skills. This is evaluated in V2.1 ([09 §4](09-testing-and-benchmark-strategy.md#4-routing-and-context-evaluation-v21)).
+≤ 3 skills. This is evaluated in V2.1 ([09 §4](09-testing-and-benchmark-strategy.md#4-routing-and-context-evaluation-21)).
 
 ### 7.4 Override precedence
 
@@ -401,8 +401,8 @@ policyDecisions: [{rule: safety.no-force-push, effect: deny}]
 - **Execution order (W2.1-09):** each capability belongs to one of nine phases (define, design,
   architect, build-core, build-clients, verify, review, release, document). Steps depend on the
   previous non-empty phase; steps in one phase can run in parallel.
-- **Agents in plans are canonical ids.** Mapping them to the agent names each host has (for example
-  V1 aliases) is part of W2.1-10.
+- **Agents in plans are catalog ids.** Mapping them to the agent names each host has is part of
+  W2.1-10.
 
 ## 8. Context Engine
 
@@ -418,8 +418,7 @@ policyDecisions: [{rule: safety.no-force-push, effect: deny}]
 Rules:
 
 - Every generated T0 file has a **byte budget** checked at generation time (`doctor --context`
-  reports measured bytes). V1 loads about 125 KB at T0 (F-18). V2 moves stack-specific rules to T1
-  and T2.
+  reports measured bytes). Stack-specific rules go to T1 and T2, not T0.
 - Content is never duplicated across tiers. A skill may reference a rule by link.
 - In V2.1 the engine also ranks T2 and T3 items per task for the explanation record and for workflow
   steps that pass explicit context.
@@ -435,7 +434,7 @@ configurable.
 
 | ID | Policy |
 |---|---|
-| safety.no-destructive-unapproved | `rm -rf`, `git reset --hard`, `git push --force`, `DROP`/`TRUNCATE`, `DELETE` without `WHERE`, `docker system prune` require explicit approval (aligns with the V1 CLAUDE.md "Sensitive Commands Policy", which V1 permissions contradict, F-21) |
+| safety.no-destructive-unapproved | `rm -rf`, `git reset --hard`, `git push --force`, `DROP`/`TRUNCATE`, `DELETE` without `WHERE`, `docker system prune` require explicit approval |
 | safety.no-secret-write | The installer never writes secrets; the secret-scan gate blocks writes that contain known secret patterns |
 | safety.no-silent-overwrite | Installer writes to user-modified files require a diff and consent |
 | safety.no-telemetry | No outbound transmission of source code or usage data |
@@ -508,11 +507,11 @@ deprecated); adapters must use `.agents/skills`.
 
 | Canonical | Generated |
 |---|---|
-| T0 instructions + profile | `.claude/CLAUDE.md` (the V1 location) managed section between markers; user text outside the markers is preserved |
+| T0 instructions + profile | `.claude/CLAUDE.md` managed section between markers; user text outside the markers is preserved |
 | Rule `scope: always` | `.claude/rules/<id>.md` |
 | Rule `scope: paths` | `.claude/rules/<id>.md` with `paths:` frontmatter |
 | Skill | `.claude/skills/<slug>/SKILL.md` (`name` = slug; `description` from `triggers`) |
-| Workflow (manual entry) | `.claude/commands/<entry>.md` with `description` frontmatter (V1 layout; command files still work). Where a skill has the same name, the skill wins, as in V1, and generation reports `W_COMMAND_SHADOWED` |
+| Workflow (manual entry) | `.claude/commands/<entry>.md` with `description` frontmatter (command files still work). Where a skill has the same name, the skill wins and generation reports `W_COMMAND_SHADOWED` |
 | Agent | `.claude/agents/<slug>.md` with `name`, `description`, `tools`/`disallowedTools` from intents, `model` from `modelHint`, `skills` preload |
 | Permission intents | `.claude/settings.json` `permissions.allow`/`deny`/`ask`; destructive patterns go to `ask` or `deny` |
 | Gates and safety enforcement | `hooks` → `PreToolUse` (policy check, secret scan; exit 2 to block), `PostToolUse` (format/lint advisory), `SessionEnd` (usage log) |
@@ -524,13 +523,13 @@ deprecated); adapters must use `.agents/skills`.
 |---|---|
 | T0 instructions | Root `AGENTS.md` managed section, **hard byte budget** (default 24 KiB, under the 32 KiB default limit) |
 | Rule `scope: paths` | Nested `AGENTS.md` in the matching directory when the glob maps to a directory; otherwise folded into the relevant skill and reported as `emulated` |
-| Skill | `.agents/skills/<slug>/SKILL.md` (shared path; V1 assets already use it, F-23) |
+| Skill | `.agents/skills/<slug>/SKILL.md` (shared path) |
 | Workflow (manual entry) | Skill in `.agents/skills/<entry>/` (invoked with `$entry`); renamed `<entry>-workflow` when a skill already uses the name |
 | Agent | `.codex/agents/<slug>.toml` with `name`, `description`, `developer_instructions`, `model` from `modelHint` |
 | Permission intents | `.codex/config.toml`: `sandbox_mode` and `approval_policy` from the policy profile; command-level denials enforced through a `PreToolUse` hook |
 | Gates and safety | `.codex/hooks.json` (`PreToolUse`, `PostToolUse`, `SessionEnd`) |
 | Tools (MCP) | `[mcp_servers.<name>]` in `.codex/config.toml`, opt-in |
-| Trust | Setup reports that project `.codex/` config, hooks and agents load **only for trusted projects** and prints the trust step (MR-07) |
+| Trust | Setup reports that project `.codex/` config, hooks and agents load **only for trusted projects** and prints the trust step |
 
 ### 10.4.1 Implementation notes (W2.0-09/10, 2026-11-24)
 
@@ -554,8 +553,7 @@ Implemented in `src/adapters/{claude-code,codex}/generate.ts`. Facts re-verified
   added (`Bash(git push --force *)` next to `Bash(git push * --force *)`). Patterns with a wildcard
   inside a token (`rm * -*r* *`) are enforced only by the hook, because Claude's `*` also matches
   spaces and would ask for unrelated commands.
-- **Agents.** V1 aliases keep V1 behaviour (no tool limits). Canonical agents get `tools` and
-  `disallowedTools` from their intents. Codex agents are `.codex/agents/<slug>.toml` with `name`,
+- **Agents.** Every agent gets `tools` and `disallowedTools` from its intents. Codex agents are `.codex/agents/<slug>.toml` with `name`,
   `description` and `developer_instructions`.
 - **Scoped rules.** Capability-scoped rules become skills (Claude Code). All scoped rules become
   skills on Codex, because Codex has no scoped rule files. Both are reported as `emulated`.
@@ -574,7 +572,7 @@ Implemented in `src/adapters/{claude-code,codex}/generate.ts`. Facts re-verified
 - Adapter versions are semver and released with the toolkit. A breaking change in a generated layout
   is a major adapter bump, and migration is handled by `update` (§11).
 - Host documentation is re-verified at every toolkit minor release (checklist in
-  [09 §3.5](09-testing-and-benchmark-strategy.md#35-host-compatibility-checks)).
+  [09 §3.4](09-testing-and-benchmark-strategy.md#34-host-compatibility-checks)).
 
 ### 10.6 Unsupported capability behaviour
 
@@ -592,7 +590,7 @@ Implemented in `src/adapters/{claude-code,codex}/generate.ts`. Facts re-verified
 ```mermaid
 flowchart TD
   A[create name] --> T[copy template to empty dir] --> G
-  B[setup dir] --> D[detect: profile, host config, V1 fingerprint, manifest]
+  B[setup dir] --> D[detect: profile, host config, manifest]
   D --> G[generate FileOperations via adapters]
   G --> P[plan: classify each op]
   P --> DIFF[diff + conflict report]
@@ -691,11 +689,9 @@ Implemented in `src/installer/` (installer core) and `src/app/setup.ts` (setup u
   - Adapter choice: the hosts already configured in the project, otherwise Claude Code. Default
     profile: `profile.standard`.
   - When nothing would change it applies nothing (`upToDate`), so a second run makes zero writes.
-  - In a V1 project every V1 file stays byte-identical except `.claude/CLAUDE.md` (managed section
-    appended) and `.claude/settings.json` (merged). The V1 `allow` rules are kept and reported as
-    `W_V1_PERMISSIONS` rather than deleted.
-  - The `pristine-v1` refinement of 07 §4.1 (replacing unmodified V1 files after confirmation) is
-    not implemented yet.
+  - In a project that already has host configuration, every existing file stays byte-identical
+    except `.claude/CLAUDE.md` (managed section appended) and `.claude/settings.json` (merged). Its
+    `allow` rules are kept and reported as `W_EXISTING_PERMISSIONS` rather than deleted.
 
 ## 12. Quality system
 
@@ -740,9 +736,8 @@ Rules:
 | Documentation | Link check; required docs updated for changed public APIs | report |
 | Deployment readiness | Composite: build + tests + security PASS; migrations reviewed | gate list |
 
-Profiles map V1 tiers: `starter` requires build + unit; `standard` adds lint, security and coverage
-≥ 80% when measurable; `strict` adds integration, coverage ≥ 95% and documentation. These thresholds
-come from V1 `TIERS.md`; the profile names are kept for compatibility.
+Profiles set the gates: `starter` requires build + unit; `standard` adds lint, security and coverage
+≥ 80% when measurable; `strict` adds integration, coverage ≥ 95% and documentation.
 
 ### 12.3 Gate execution record (V2.2, implemented)
 
@@ -842,7 +837,7 @@ Policies can match the path being written (`match.paths`, globs on project-relat
 write, every write criterion of a rule must match). `policy.safety` denies file-tool and shell writes
 there and asks before other shell access; the hook makes host paths project-relative (Claude Code
 sends absolute paths) and checks each file of a Codex patch. This is a guard against mistakes, not a
-security boundary against code the agent runs under the same account (docs/v2/08 §9.2).
+security boundary against code the agent runs under the same account (docs/v2/08 §8.2).
 
 ### 12.6 Run integrity (ADR-016, implemented)
 
@@ -898,7 +893,7 @@ Controls are reported one by one (`identity-separation`, `filesystem-read`, `fil
 | Errors | Typed errors with codes; every installer failure triggers rollback of the current transaction |
 | Logging | Structured JSON lines for runs; human-readable CLI output |
 | Portability | Node.js, no shell-specific scripts in generated hooks (hooks call `node`-based scripts) |
-| Supply chain | No runtime downloads during install (fixes F-07); dependencies minimal and pinned |
+| Supply chain | No runtime downloads during install (no unpinned fetches); dependencies minimal and pinned |
 
 ## 14. Acceptance criteria for this architecture
 

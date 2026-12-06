@@ -19,7 +19,7 @@ import {
 import { TaskClassifier } from '../../../src/core/planning';
 import { routeTask } from '../../../src/core/routing';
 import { KnowledgeIndex, Registry, SchemaValidator, validateCatalog, type ProfileEntry } from '../../../src/registry';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const report = validateCatalog(join(REPO_ROOT, 'catalog'));
 const registry = new Registry(report.entries);

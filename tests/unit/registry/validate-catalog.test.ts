@@ -166,22 +166,6 @@ describe('validateCatalog', () => {
     expect(errorCodes(dir)).toEqual([]);
   });
 
-  it('should reject an alias that points to another alias', () => {
-    const entries = [
-      ...minimalValidEntries(),
-      fixtures.agent('agent.legacy', [], { aliasOf: 'agent.worker' }),
-      fixtures.agent('agent.older', [], { aliasOf: 'agent.legacy' }),
-    ];
-
-    expect(errorCodes(writeCatalog(entries))).toContain('E_ALIAS_CHAIN');
-  });
-
-  it('should accept an alias that points to a canonical agent', () => {
-    const entries = [...minimalValidEntries(), fixtures.agent('agent.legacy', [], { aliasOf: 'agent.worker' })];
-
-    expect(errorCodes(writeCatalog(entries))).toEqual([]);
-  });
-
   describe('policies', () => {
     const safety = [
       'schema: policy/v1',

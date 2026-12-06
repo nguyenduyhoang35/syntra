@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { checkContextBudget, measureContext, selectProfileEntries } from '../../../src/core/context';
 import { KnowledgeIndex, Registry, validateCatalog, type ProfileEntry } from '../../../src/registry';
 import { fixtures, minimalValidEntries, writeCatalog } from '../../helpers/catalog-fixture';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const rule = fixtures.rule.bind(fixtures);
 const profile = (overrides: Record<string, unknown> = {}) =>
@@ -101,7 +101,7 @@ describe('Context Engine — bundled catalog, standard profile', () => {
   const context = measureContext(selectProfileEntries(registry, standard), new KnowledgeIndex(report.loaded));
   const ruleBytes = (name: string) => statSync(join(REPO_ROOT, 'catalog', 'rules', `rule.${name}.md`)).size;
 
-  it('should load only the always-scoped rules at T0, without the opt-in honesty rule (V1 parity)', () => {
+  it('should load only the always-scoped rules at T0, without the opt-in honesty rule', () => {
     expect(context.tiers.T0.items.map((item) => item.id).sort()).toEqual([
       'rule.clean-code',
       'rule.code-style',
@@ -116,13 +116,5 @@ describe('Context Engine — bundled catalog, standard profile', () => {
 
   it('should keep T0 within the Codex budget', () => {
     expect(checkContextBudget(context, standard, 'codex').withinBudget).toBe(true);
-  });
-
-  it('should load less T0 rule content than V1 loads from .claude/rules', () => {
-    const v1Bytes = validateCatalog(join(REPO_ROOT, 'catalog'))
-      .loaded.filter((item) => item.entry.kind === 'Rule')
-      .reduce((sum, item) => sum + statSync(item.file.replace(/\.yaml$/, '.md')).size, 0);
-
-    expect(context.tiers.T0.bytes).toBeLessThan(v1Bytes);
   });
 });

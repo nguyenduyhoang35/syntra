@@ -5,7 +5,7 @@ const INFO_WORDS: readonly string[] = ['help', 'version'];
 
 export class UsageError extends Error {}
 
-/** Options that take a value. V1 short flags keep their meaning (docs/v2/07 §3). */
+/** Options that take a value. */
 const VALUE_FLAGS: Record<string, string> = {
   '-t': 'type',
   '--type': 'type',
@@ -118,7 +118,7 @@ export interface ParsedArgs {
 }
 
 /**
- * Parses argv. A first argument that is not a command keeps the V1 meaning
+ * Parses argv. A first argument that is not a command is a project name
  * (`create-syntra my-app -t backend` creates `my-app`), except `help` and `version`: people type
  * them to look around, so they must not create a project (`create help` still does).
  */

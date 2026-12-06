@@ -7,7 +7,7 @@ import { requiredGates } from '../../../src/app/gates';
 import { runGates, type BaselineCache, type GateRecord, type GateRunContext } from '../../../src/quality';
 import { SchemaValidator } from '../../../src/registry';
 import { writeTree } from '../../helpers/fs-tree';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const validator = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas'));
 const RECORD = 'urn:syntra:contracts:v1:gate-record';

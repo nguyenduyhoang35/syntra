@@ -5,7 +5,7 @@ import type { PolicyDocument } from '../../registry';
 import { touchesKeyDirectory } from '../../shared/key-location';
 
 /**
- * PreToolUse hook runtime (replaces the inert V1 hooks, TD-03). Copied into projects as
+ * PreToolUse hook runtime. Copied into projects as
  * self-contained `.cjs` files by the adapters; reads hook JSON from stdin (both hosts use stdin)
  * and the policies from the `policies.json` file next to it. No network, no dependencies.
  */

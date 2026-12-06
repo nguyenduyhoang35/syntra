@@ -82,7 +82,7 @@ rules:
         - "(password|passwd|secret|api[_-]?key|access[_-]?token)\\s*[:=]\\s*[\"'][^\"'\\s]{8,}[\"']"
   # Runtime state (ADR-009): approved plans, event logs, gate configuration and results, install
   # manifest. Only the toolkit writes there. A guard, not a security boundary: code that the agent runs
-  # under the same OS account can still write files (docs/v2/08 §9.2).
+  # under the same OS account can still write files (docs/v2/08 §8.2).
   - id: safety.runtime-state-write
     description: Run artifacts, gate configuration and install state under .syntra are written by the toolkit only.
     effect: deny
@@ -137,7 +137,7 @@ rules:
 invariants:
   - id: safety.no-silent-overwrite
     description: Installer writes to user-modified or unmanaged files require a diff and recorded consent.
-    enforcedBy: installer (W2.0-11, W2.0-12) and its test matrix (docs/v2/09 §3.3)
+    enforcedBy: installer (W2.0-11, W2.0-12) and its test matrix (docs/v2/09 §3.2)
   - id: safety.no-telemetry
     description: No outbound transmission of source code or usage data by the toolkit.
-    enforcedBy: CI runs with networking disabled after install (docs/v2/09 §3.4)
+    enforcedBy: CI runs with networking disabled after install (docs/v2/09 §3.3)

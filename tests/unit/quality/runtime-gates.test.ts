@@ -10,7 +10,7 @@ import { SchemaValidator } from '../../../src/registry';
 import { writeTree } from '../../helpers/fs-tree';
 import { usableBrowser } from '../../helpers/browser';
 import type { JourneyResult } from '../../../src/quality';
-import { REPO_ROOT } from '../../helpers/v1-cli';
+import { REPO_ROOT } from '../../helpers/repo-root';
 
 const validator = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas'));
 const browser = usableBrowser();
