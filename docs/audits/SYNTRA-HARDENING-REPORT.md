@@ -167,3 +167,28 @@ coverage above 80% on every metric, and real-kernel security tests on macOS.
 8. **Fail-closed hook (SYN-02).** Confirm the behaviour change for the release notes.
 9. **Merge.** Review the commits on `hardening/syntra-audit` and decide whether to push and open a
    pull request. Nothing has been pushed.
+
+## H. Status after merge (added 2026-12-07)
+
+Sections A–G above describe the audit as it was before the merge and are kept as written. This
+section records what happened next. The follow-up round is in
+[SYNTRA-POST-MERGE-READINESS.md](SYNTRA-POST-MERGE-READINESS.md).
+
+- **Merged.** The branch was pushed and opened as PR #3, then merged by the owner into `main` as
+  `b74ceb4` (a merge commit, so the branch history is part of `main`).
+- **CI on `b74ceb4`, read from GitHub.**
+  - Workflow `CI`, run 47681810554, `push` event: success, 8/8 jobs. Every step passed: install
+    without scripts, typecheck, lint, coverage on Ubuntu with Node 22, tests on the other jobs, catalog
+    and `npm audit --audit-level=high`.
+  - Workflow `Templates`, run 47681810612: success, 7/7 jobs.
+- **Findings changed by the follow-up round (on a local branch, not merged):**
+
+| ID | Before | After the follow-up round |
+|---|---|---|
+| SYN-08 | OPEN (owner) | Fixed in code: `release:check` no longer reads S1–S11 as approval; each version needs `releases/<version>.json`. No approval exists yet, so the release check is NOT_READY |
+| SYN-09 | OPEN (owner) | Still OPEN; the proposal is in [SYNTRA-BRANCH-PROTECTION-PROPOSAL.md](SYNTRA-BRANCH-PROTECTION-PROPOSAL.md) |
+| SYN-11 | FIXED, NOT_VERIFIED in CI | PASS on GitHub (CI run 47681810554) |
+| SYN-14 | DEFERRED | Fixed: minimatch 11.0.10, `npm audit` 0 vulnerabilities |
+| SYN-15 | Verification NOT_VERIFIED | PARTIAL: the 7 template checks PASS in CI within their scope (install, typecheck, build); unit tests, lint, audit and native builds stay NOT_VERIFIED |
+| SYN-05 (Linux) | BLOCKED | 10b PASS and the 10c difference confirmed on a Debian 12 VM with default settings |
+| SYN-12 | SECURITY.md added | SECURITY.md wrongly said no support window was published; corrected |
