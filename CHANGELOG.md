@@ -9,8 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 - Context intelligence (preview): `context impact|pack|run|search|show|list|purge|note|journal|index|status|symbols`.
-  `context impact` lists every dependent of a change with its distance, the tests that reach it through
-  imports (then by name), the files that use its exported names, and the approved decisions for those
+  `context impact` lists the dependents of a change that the static import graph finds, with their
+  distance, the tests that reach it through imports (then by name), the files that use its exported names, and the approved decisions for those
   files. It also says what the graph cannot see. `context pack` gathers task, source, graph, decision,
   memory, session and output items within a byte budget. Each item has a quality score and its
   provenance; stale items are left out, contradictions are marked, and each left-out item comes with the

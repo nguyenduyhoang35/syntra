@@ -126,7 +126,7 @@ năng lực, từ sản phẩm, thiết kế tới bảo mật, DevOps và dữ 
 |---|---|
 | Domains | 12 |
 | Capabilities | 123 |
-| Agents | 19 |
+| Agents | 19 (9 with capabilities the router can pick, 10 with instructions only) |
 | Skills | 25 |
 | Rules | 29 (6 always-scoped, 19 path-scoped, 4 capability-scoped) |
 | Workflows | 9 |
