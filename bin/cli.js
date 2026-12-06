@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 'use strict';
 
-// Thin launcher (docs/v2/06 §5). The V1 implementation is preserved in git history (commit 51bfc3a)
+// Thin launcher (docs/v2/06 §5). The V1 implementation is kept in benchmarks/v1-baseline (commit 51bfc3a)
 // and frozen by tests/characterization; V2 lives in src/ and is compiled to dist/.
 const fs = require('fs');
 const path = require('path');

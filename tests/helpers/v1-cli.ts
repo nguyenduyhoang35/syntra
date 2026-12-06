@@ -1,16 +1,16 @@
-import { execFileSync, spawnSync } from 'node:child_process';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, sep } from 'node:path';
 
 export const REPO_ROOT = join(__dirname, '..', '..');
 
-// Characterization runs the V1 CLI exactly as released at the audited baseline commit (bin/,
-// templates/ and the .claude/ it downloads from GitHub HEAD, F-07), extracted with git archive.
+// Characterization runs the V1 CLI as released at the audited baseline commit (bin/, templates/ and
+// the .claude/ it downloads from GitHub HEAD, F-07), copied from the baseline kept in the repository.
 // This keeps V1 behaviour frozen after bin/cli.js becomes the V2 launcher, offline and reproducible.
 export { V1_BASELINE_COMMIT } from '../../src/app/benchmark/arms';
-import { V1_BASELINE_COMMIT } from '../../src/app/benchmark/arms';
+import { V1_BASELINE_DIR } from '../../src/app/benchmark/arms';
 
 export interface V1Sandbox {
   root: string;
@@ -37,9 +37,7 @@ export function createV1Sandbox(): V1Sandbox {
   mkdirSync(baselineDir);
   mkdirSync(shimDir);
 
-  const archive = join(root, 'v1-baseline.tar');
-  execFileSync('git', ['-C', REPO_ROOT, 'archive', `--output=${archive}`, V1_BASELINE_COMMIT, '.claude', 'bin', 'templates']);
-  execFileSync('tar', ['-x', '-f', archive, '-C', baselineDir]);
+  for (const path of ['.claude', 'bin', 'templates']) cpSync(join(REPO_ROOT, V1_BASELINE_DIR, path), join(baselineDir, path), { recursive: true });
 
   // `npx degit <repo>/.claude <dest> --force` → copy the pinned baseline instead.
   const shim = [

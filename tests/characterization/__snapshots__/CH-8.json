@@ -299,7 +299,7 @@
     },
     {
       "path": "postcss.config.js",
-      "sha256": "07b4ffb972ea71847e29ba8c042de14363d6f48f7ea3b00f721fef47a87d5c90"
+      "sha256": "fa650b380adfabb151a0b352f7135e107e6352345f899060f1c5c231228f94bf"
     },
     {
       "path": "prisma/schema.prisma",
