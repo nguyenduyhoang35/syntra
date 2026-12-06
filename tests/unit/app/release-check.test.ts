@@ -31,6 +31,9 @@ describe('release gates (W2.2-08)', () => {
       'tests/a.test.js: development files',
       '.syntra/runs/x: toolkit run state',
     ]);
+    // Implementation tests ship with their implementation; other rules still apply inside it.
+    const implementation = ['foundations/source/backend.java.api-errors/src/test/java/X.java', 'foundations/source/x/.env', 'foundations/tests/a.js', 'templates/x/test/a.js'];
+    expect(packageProblems([...REQUIRED, ...implementation])).toEqual(['foundations/source/x/.env: environment file', 'foundations/tests/a.js: development files', 'templates/x/test/a.js: development files']);
   });
 
   it('should find real credentials but not example connection strings or allowed fixtures', () => {
@@ -154,19 +157,20 @@ describe('release check (W2.2-08)', () => {
 });
 
 describe('published build comes from the source tree', () => {
-  const tree = () => writeTree({ 'src/cli/main.ts': 'export {};\n', 'src/shared/a.ts': 'export {};\n', 'src/shared/a.test.ts': '', 'src/types.d.ts': '' });
+  const tree = () => writeTree({ 'src/cli/main.ts': 'export {};\n', 'src/shared/a.ts': 'export {};\n', 'src/shared/a.test.ts': '', 'src/types.d.ts': '', 'src/shared/data/x.json': '{}' });
 
-  it('should accept every output of every source module', () => {
-    const files = ['dist/cli/main.js', 'dist/cli/main.d.ts', 'dist/cli/main.js.map', 'dist/cli/main.d.ts.map', 'dist/shared/a.js', 'bin/cli.js'];
+  it('should accept every output of every source module, and JSON modules copied from src/', () => {
+    const files = ['dist/cli/main.js', 'dist/cli/main.d.ts', 'dist/cli/main.js.map', 'dist/cli/main.d.ts.map', 'dist/shared/a.js', 'dist/shared/data/x.json', 'bin/cli.js'];
     expect(buildOutputProblems(tree(), files)).toEqual([]);
   });
 
   it('should name a file left over from an earlier build and a module that was not built', () => {
-    const files = ['dist/cli/main.js', 'dist/quality/base-tree.js', 'dist/quality/base-tree.d.ts', 'dist/notes.txt'];
+    const files = ['dist/cli/main.js', 'dist/quality/base-tree.js', 'dist/quality/base-tree.d.ts', 'dist/notes.txt', 'dist/old/data.json'];
     expect(buildOutputProblems(tree(), files)).toEqual([
       'dist/quality/base-tree.js: no source file in src/ produces it',
       'dist/quality/base-tree.d.ts: no source file in src/ produces it',
       'dist/notes.txt: no source file in src/ produces it',
+      'dist/old/data.json: no source file in src/ produces it',
       'dist/shared/a.js: not published, but src/ has its source',
     ]);
   });
