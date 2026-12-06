@@ -4,7 +4,7 @@
 |---|---|
 | Repository | `nguyenduyhoang35/syntra`, package `create-syntra@2.1.1` |
 | Starting point | `main` at `b74ceb4`, the merge of PR #3 (hardening round, [report](SYNTRA-HARDENING-REPORT.md)) |
-| Work | Local branch `hardening/post-merge-governance`, 5 commits on `b74ceb4` plus this report. **Not pushed**; no pull request, merge, release, publish, dist-tag or settings change |
+| Work | Local branch `hardening/post-merge-governance`: 4 commits on `b74ceb4`, then this report. **Not pushed**; no pull request, merge, release, publish, dist-tag or settings change |
 | Machines | macOS 26.2, Node.js 24.21.0 (local); Debian 12 VM under lima, kernel 6.1.0-53 aarch64, Node.js 24.23.0 (Linux isolation); GitHub-hosted runners (CI evidence of `b74ceb4`) |
 | Who | An AI agent (Claude Code). This report is **not** a security review, a release approval or a sign-off |
 
@@ -95,21 +95,22 @@ until CI runs them.
 
 ## 5. Test evidence (local, after all code commits)
 
-Run from a clean `npm ci --ignore-scripts`, one run each, on macOS.
+Run on the committed tree (`3887056`, working tree clean before and after) from a clean
+`npm ci --ignore-scripts`, one run each, on macOS.
 
 | Command | Result |
 |---|---|
-| Marker scan before install and run | {{scan}} |
-| `npm ci --ignore-scripts` | {{npm-ci}} |
-| `npm run build` | {{build}} |
-| `npm run typecheck` | {{typecheck}} |
-| `npm run lint` | {{lint}} |
-| `npm test` | {{test}} |
-| `npm run test:coverage` | {{coverage}} |
-| `npm run catalog:validate` | {{catalog}} |
-| `npm run release:check` | {{release}} |
-| `npm audit` | {{audit}} |
-| `npm pack --dry-run --ignore-scripts` | {{pack}} |
+| Marker scan before install and run | PASS: no match |
+| `npm ci --ignore-scripts` | PASS (exit 0) |
+| `npm run build` | PASS |
+| `npm run typecheck` | PASS |
+| `npm run lint` | PASS (0 warnings) |
+| `npm test` | PASS: 117 files, 1784 passed, 2 skipped (the Linux-only variants) |
+| `npm run test:coverage` | PASS: Statements 90.77%, Branches 80.93%, Functions 94.12%, Lines 94.11% (after the hardening round: 90.75 / 80.87 / 94.06 / 94.11) |
+| `npm run catalog:validate` | PASS: 0 errors |
+| `npm run release:check` | NOT_READY, exit 1, as intended: 14 of 15 gates PASS; `ci-run` NOT_VERIFIED and all 8 approvals MISSING, because no `releases/2.1.1.json` exists. `npm publish` would stop here |
+| `npm audit` | PASS: 0 vulnerabilities |
+| `npm pack --dry-run --ignore-scripts` | PASS: 1335 files, 1.3 MB packed, 5.3 MB unpacked; `releases/` is not published |
 | Linux (Debian 12 VM), `scripts/verify-linux-isolation-vm.sh` | PASS: isolation 73 pass, 2 skipped (the macOS-only variants); full suite 1769 pass, 17 skipped |
 
 ## 6. Release gate behaviour
