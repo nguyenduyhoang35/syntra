@@ -88,6 +88,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `.claude/settings*.json`, `.claude/hooks`, `.codex/config.toml`, `.codex/hooks*` or `.mcp.json`.
   Git and the hosts run these later outside the sandbox, so writing them was a way out. On Linux,
   bubblewrap protects only the ones that exist when the run starts.
+- Engineering Foundation: `foundation validate` (and the loader) refuse `security: reviewed`
+  without reviewer, date and notes, `known-issues` without notes, and `quality: verified` on an
+  implementation or template without a PASS for its current files.
 - Claude Code `NotebookEdit` now goes through the policy hook, so notebook cells are checked for
   secrets and protected paths like other writes. Generated `.claude/settings.json` and hook files
   change accordingly.

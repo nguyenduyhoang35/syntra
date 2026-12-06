@@ -30,7 +30,7 @@ import { STATE_DIR } from '../installer';
 import type { FoundationSource } from '../quality';
 import { programExists, runCommand } from '../quality/execute';
 import { compareVersions } from '../registry';
-import { EVIDENCE_DIR, implementationDigest, loadFoundations, readEvidence, type LoadedRegistry } from './foundation-registry';
+import { EVIDENCE_DIR, evidenceStateOf, implementationDigest, loadFoundations, readEvidence, type LoadedRegistry } from './foundation-registry';
 import { readProjectFile } from '../shared/project-fs';
 import { redactText } from '../shared/redact';
 import { graphOf, refreshRepoIndex } from './repo-index';
@@ -70,12 +70,7 @@ const templateDir = (entry: TemplateEntry) => resolve(PACKAGE_ROOT, entry.path);
 /** Evidence state of an entry: implementations and templates need a PASS recorded for their current files. */
 export function evidenceState(loaded: LoadedRegistry, id: string): EvidenceState {
   const item = loaded.registry.loaded(id);
-  if (!item || item.entry.kind === 'Standard') return 'not-applicable';
-  const evidence = readEvidence(loaded.root, id);
-  if (!evidence) return 'missing';
-  const digest = implementationDigest(item.entry.kind === 'Template' ? templateDir(item.entry) : item.dir);
-  if (evidence.digest !== digest || evidence.version !== item.entry.version) return 'stale';
-  return evidence.status === 'PASS' ? 'pass' : evidence.status === 'FAIL' ? 'fail' : 'not-verified';
+  return item ? evidenceStateOf(loaded.root, PACKAGE_ROOT, item) : 'not-applicable';
 }
 
 /**

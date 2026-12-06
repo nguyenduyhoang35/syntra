@@ -33,7 +33,8 @@ const base = {
   license: 'MIT',
   provenance: { origin: 'first-party' as const, source: 'here', author: 'us', confidence: 0.9 },
   dependencies: { runtime: [] as Array<{ name: string; version: string; license: string }>, dev: [] as Array<{ name: string; version: string; license: string }>, foundations: [] as string[] },
-  security: { status: 'reviewed' as const },
+  // A complete review record: the registry refuses "reviewed" without reviewer, date and notes.
+  security: { status: 'reviewed' as const, reviewedBy: 'Test Fixture', reviewedAt: '2026-01-01', notes: 'fixture, not a real review' },
   quality: { status: 'verified' as const },
   deprecation: null,
 };
@@ -280,6 +281,19 @@ describe('FoundationRegistry', () => {
       ]),
     );
     expect(registry.validate(new Set())).toEqual([]);
+  });
+
+  it('should refuse a security status of reviewed without a reviewer, a date and the evidence', () => {
+    const codes = (security: ImplementationEntry['security']) =>
+      new FoundationRegistry(load([implementation('impl.x', { security })])).validate(new Set()).map((diagnostic) => `${diagnostic.code}: ${diagnostic.message}`);
+
+    expect(codes({ status: 'reviewed' })).toEqual([expect.stringMatching(/^E_SECURITY_REVIEW: .*without reviewedBy, reviewedAt, notes/) as unknown]);
+    expect(codes({ status: 'reviewed', reviewedBy: 'A. Reviewer', reviewedAt: '2026-12-01' })).toEqual([expect.stringMatching(/without notes/) as unknown]);
+    expect(codes({ status: 'reviewed', reviewedBy: ' ', reviewedAt: '2026-12-01', notes: 'threat model checked' })).toEqual([expect.stringMatching(/without reviewedBy/) as unknown]);
+    expect(codes({ status: 'reviewed', reviewedBy: 'A. Reviewer', reviewedAt: 'last week', notes: 'checked' })).toEqual([expect.stringMatching(/is not a date/) as unknown]);
+    expect(codes({ status: 'known-issues' })).toEqual([expect.stringMatching(/known-issues" without notes/) as unknown]);
+    expect(codes({ status: 'reviewed', reviewedBy: 'A. Reviewer', reviewedAt: '2026-12-01', notes: 'docs/security/review-1.md' })).toEqual([]);
+    expect(codes({ status: 'unreviewed' })).toEqual([]);
   });
 });
 

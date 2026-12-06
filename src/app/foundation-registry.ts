@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, lstatSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { parse } from 'yaml';
-import { FoundationRegistry, type FoundationDiagnostic, type FoundationEntry, type FoundationEvidence, type LoadedFoundation } from '../core/foundation';
+import { FoundationRegistry, type EvidenceState, type FoundationDiagnostic, type FoundationEntry, type FoundationEvidence, type LoadedFoundation } from '../core/foundation';
 import { compareCodeUnits } from '../shared/compare';
 import { SchemaValidator } from '../registry';
 
@@ -120,7 +120,28 @@ export function loadFoundations(root: string, packageRoot: string, catalogRules:
   }
   const registry = new FoundationRegistry(items, searchableText);
   diagnostics.push(...registry.validate(catalogRules));
+  for (const item of items) {
+    if (item.entry.kind === 'Standard' || item.entry.quality.status !== 'verified') continue;
+    const state = evidenceStateOf(root, packageRoot, item);
+    if (state !== 'pass') {
+      const message = `claims quality "verified" but its recorded evidence is ${state}: run foundation verify ${item.entry.id} --record, or set quality to unverified`;
+      diagnostics.push({ severity: 'error', code: 'E_QUALITY_CLAIM', file: item.file, id: item.entry.id, message });
+    }
+  }
   return { root, registry, diagnostics };
+}
+
+/**
+ * Evidence state of an entry: an implementation or template needs a PASS recorded for its current
+ * files and version; evidence for other content is stale. Standards have none.
+ */
+export function evidenceStateOf(root: string, packageRoot: string, item: LoadedFoundation): EvidenceState {
+  if (item.entry.kind === 'Standard') return 'not-applicable';
+  const evidence = readEvidence(root, item.entry.id);
+  if (!evidence) return 'missing';
+  const dir = item.entry.kind === 'Template' ? resolve(packageRoot, item.entry.path) : item.dir;
+  if (evidence.digest !== implementationDigest(dir) || evidence.version !== item.entry.version) return 'stale';
+  return evidence.status === 'PASS' ? 'pass' : evidence.status === 'FAIL' ? 'fail' : 'not-verified';
 }
 
 /** Reads `evidence/<id>.json`; null when there is none or it does not parse. */
