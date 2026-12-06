@@ -27,10 +27,10 @@ docker run --rm \
     tar -C /src --exclude=./node_modules --exclude=./dist --exclude=./.git -cf - . | tar -C /home/tester -xf - --one-top-level=w
     chown -R tester /home/tester/w
     if [ "$MODE" = fail-closed ]; then
-      su tester -c "cd ~/w && npm ci --silent && npm run build --silent && \
+      su tester -c "cd ~/w && npm ci --silent --ignore-scripts && npm run build --silent && \
         { node bin/cli.js isolation check --json; echo \"isolation-check-exit=\$?\"; }"
     else
-      su tester -c "cd ~/w && git init -q && npm ci --silent && npm run build --silent && \
+      su tester -c "cd ~/w && git init -q && npm ci --silent --ignore-scripts && npm run build --silent && \
         npx vitest run tests/unit/isolation tests/security/runtime-isolation.test.ts tests/unit/cli/main.test.ts"
     fi
   '
