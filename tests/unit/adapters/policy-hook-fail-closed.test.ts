@@ -1,4 +1,4 @@
-import { chmodSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { chmodSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -148,5 +148,27 @@ describe('policy hook: NotebookEdit', () => {
 
     expect(decisionOf(response)).toBe('deny');
     expect(reasonOf(response)).toContain('safety.no-secret-write');
+  });
+});
+
+describe('policy hook: path spelling does not sidestep path rules', () => {
+  const write = (cwd: string, filePath: string) => runHook('claude-code', JSON.stringify({ cwd, tool_name: 'Write', tool_input: { file_path: filePath, content: '{}' } }), policiesPath);
+
+  it('should resolve .. before matching', () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'hook-dotdot-'));
+    expect(decisionOf(write(cwd, 'src/../.syntra/gates.json'))).toBe('deny');
+    expect(decisionOf(write(cwd, join(cwd, 'src', '..', '.syntra', 'gates.json')))).toBe('deny');
+    expect(write(cwd, 'src/../src/a.ts').stdout).toBe('');
+  });
+
+  it.skipIf(process.platform === 'win32')('should follow a link inside the project to the path it names', () => {
+    const cwd = mkdtempSync(join(tmpdir(), 'hook-link-'));
+    mkdirSync(join(cwd, '.syntra'));
+    symlinkSync('.syntra', join(cwd, 'state'));
+    mkdirSync(join(cwd, '.git', 'hooks'), { recursive: true });
+    symlinkSync(join('.git', 'hooks'), join(cwd, 'h'));
+
+    expect(decisionOf(write(cwd, 'state/gates.json'))).toBe('deny');
+    expect(decisionOf(write(cwd, 'h/pre-commit'))).toBe('ask');
   });
 });

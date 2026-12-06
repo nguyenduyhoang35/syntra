@@ -91,6 +91,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Engineering Foundation: `foundation validate` (and the loader) refuse `security: reviewed`
   without reviewer, date and notes, `known-issues` without notes, and `quality: verified` on an
   implementation or template without a PASS for its current files.
+- The policy hook resolves `..` and follows links inside the project before it matches path rules,
+  so `src/../.syntra/gates.json` or a link to `.git/hooks` no longer slips past them.
 - Claude Code `NotebookEdit` now goes through the policy hook, so notebook cells are checked for
   secrets and protected paths like other writes. Generated `.claude/settings.json` and hook files
   change accordingly.

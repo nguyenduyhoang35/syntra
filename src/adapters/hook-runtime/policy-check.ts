@@ -1,8 +1,8 @@
 import { readFileSync } from 'node:fs';
-import { isAbsolute, join, relative, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { PolicyEngine, type PolicyAction, type PolicyDecision } from '../../core/policy';
 import type { PolicyDocument } from '../../registry';
-import { touchesKeyDirectory } from '../../shared/key-location';
+import { realPathLoose, touchesKeyDirectory } from '../../shared/key-location';
 
 /**
  * PreToolUse hook runtime. Copied into projects as
@@ -25,10 +25,12 @@ function asRecord(value: unknown): Record<string, unknown> {
 
 const READ_TOOLS = new Set(['Read', 'Grep', 'Glob', 'NotebookRead']);
 
-/** Project-relative path with forward slashes (hosts may send absolute paths). */
+/**
+ * Project-relative path with forward slashes. Hosts may send absolute paths; `..` is resolved and
+ * links are followed, so `src/../.syntra/x` or a link to `.git/hooks` meets the same path rules.
+ */
 function projectPath(path: string, cwd: string): string {
-  const relativePath = isAbsolute(path) ? relative(cwd, path) : path;
-  return relativePath.split('\\').join('/');
+  return relative(realPathLoose(cwd), realPathLoose(resolve(cwd, path))).split('\\').join('/');
 }
 
 function filePathOf(toolInput: Record<string, unknown>, cwd: string): string {
