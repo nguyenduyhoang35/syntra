@@ -41,7 +41,7 @@ File extensions (`.ts`) assume proposed ADR-011 (TypeScript), which is **not app
 rejected, the structure stays the same with `.js` files.
 
 ```
-ai-agent-setup/
+syntra/
 ├── bin/
 │   └── cli.js                      # thin launcher → dist/cli (keeps V1 bin path)
 ├── src/

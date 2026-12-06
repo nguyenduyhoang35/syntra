@@ -289,7 +289,7 @@ Add to Features section:
 
 ### Templates Updates
 
-Ensure `templates/` folder mirrors all changes for `npx ai-agent-setup` to work correctly:
+Ensure `templates/` folder mirrors all changes for `npx create-ai-agent-setup` to work correctly:
 
 ```
 templates/

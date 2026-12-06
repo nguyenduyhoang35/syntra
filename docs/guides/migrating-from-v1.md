@@ -1,9 +1,10 @@
 # Migrating from V1 (create-ai-agent-setup 1.x)
 
 This guide is for people who created a project with `create-ai-agent-setup` 1.x, or copied the V1
-`.claude/` folder into a project, and want to move to V2. V2 is 2.0.0 on npm: run the commands below
-with `npx create-ai-agent-setup`. 1.x stays available as `npx create-ai-agent-setup@1` and gets
-security fixes until 2027-05-25.
+`.claude/` folder into a project, and want to move to V2, now called Syntra. The CLI keeps the name
+`create-ai-agent-setup`. V2 is not on npm yet: npm serves 1.x, so `npx create-ai-agent-setup` gives you
+1.x. Until V2 is published, build it from source as the [README](../../README.md#install) shows and run
+the commands below as `node <path-to-syntra>/bin/cli.js` in place of `create-ai-agent-setup`.
 
 **Short version:** V2 never changes your V1 files silently. Run `diff`, then `setup --yes`; review the
 `*.ai-agent-setup.new` files it writes next to yours; remove the broad V1 `allow` rules; run `doctor`.
@@ -89,7 +90,7 @@ Start from a clean git working tree so every change is easy to review.
 
    ```bash
    create-ai-agent-setup doctor .
-   git add -A && git commit -m "chore: adopt ai-agent-setup V2 configuration"
+   git add -A && git commit -m "chore: adopt the Syntra configuration"
    ```
 
    Commit `.ai-agent-setup/manifest.json`; `backups/` and `transactions/` are git-ignored.

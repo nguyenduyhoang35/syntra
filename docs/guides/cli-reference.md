@@ -1,7 +1,10 @@
 # CLI reference
 
-Every command of `create-ai-agent-setup` (run with `npx create-ai-agent-setup <command>`). The
-everyday commands are in the [README](../../README.md#everyday-commands) and in `--help`; the
+Every command of Syntra. The CLI is still named `create-ai-agent-setup`: this guide writes
+`npx create-ai-agent-setup <command>`. Version 2 is not on npm yet (npm serves 1.x), so until it is,
+run `node bin/cli.js <command>` from a source checkout, as the [README](../../README.md#install)
+shows. Do not run `npx ai-agent-setup`: that is an unrelated npm package. The
+everyday commands are in the [README](../../README.md#commands) and in `--help`; the
 advanced ones (planning, runs, reports, isolation, catalog) in `--help --all` or `<command> --help`. Commands marked *preview*
 work and are tested, but their output and options may still change.
 

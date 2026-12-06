@@ -2,7 +2,7 @@
 
 Expo SDK 51 starter with Expo Router, NativeWind, SecureStore, MMKV and TanStack Query.
 
-Create it with `ai-agent-setup create --type mobile --framework expo`. The files come from `templates/mobile-expo` in the package.
+Create it with `npx create-ai-agent-setup create --type mobile --framework expo`. The files come from `templates/mobile-expo` in the package.
 
 Status: experimental. The registry does not build or test templates, and the dependency ranges have not been checked against security advisories. Run `npm audit` after creating a project.
 

@@ -143,6 +143,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `THIRD_PARTY_NOTICES.md` in the package.
 
 ### Changed
+- The project is now called Syntra and lives at `nguyenduyhoang35/syntra`. The READMEs, guides and
+  contributing guide use the new name. The CLI, the npm package (`create-ai-agent-setup`) and the
+  `.ai-agent-setup/` directory keep their names.
 - The install journal also records deleted files, with a backup, so `rollback` restores them.
 - Commands piped into a reader that stops early (`| head`) exit quietly instead of printing an EPIPE error.
 - `run deliver --host` with a known host that has no delivery adapter now says UNSUPPORTED and what to
@@ -178,6 +181,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   registered by each workspace.
 
 ### Fixed
+- Documentation: the engineering foundation guide, the template pages and two specs said to run
+  `npx ai-agent-setup …`. That name belongs to an unrelated npm package, so the command would have
+  downloaded and run someone else's code. They now say `npx create-ai-agent-setup …`.
 - Packs from git or a registry: the fetched files no longer depend on the user's git line-ending settings
   (`core.autocrlf`, on by default in Git for Windows). Such a setting turned LF into CRLF, so a correct
   pack failed the digest its registry published.

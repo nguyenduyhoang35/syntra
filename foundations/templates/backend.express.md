@@ -2,7 +2,7 @@
 
 Express 4 REST API starter with Prisma, Redis, JWT auth, Helmet, Zod validation and Pino logging.
 
-Create it with `ai-agent-setup create --type backend --framework express`. The files come from `templates/backend` in the package.
+Create it with `npx create-ai-agent-setup create --type backend --framework express`. The files come from `templates/backend` in the package.
 
 Status: experimental. The registry does not build or test templates, and the dependency ranges have not been checked against security advisories. Run `npm audit` after creating a project.
 

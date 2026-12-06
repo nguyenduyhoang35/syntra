@@ -141,7 +141,7 @@ URL, the commit and the digest its files must have. A pack is fetched at that co
 digest differs. Configure registries in `.ai-agent-setup/packs.json`:
 
 ```json
-{ "registries": { "acme": "https://intranet.example.com/ai-agent-setup/index.json" } }
+{ "registries": { "acme": "https://intranet.example.com/syntra/index.json" } }
 ```
 
 An index is read from an https URL or a path in the project, up to 5 MiB. Plain http is accepted only on

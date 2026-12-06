@@ -2,7 +2,7 @@
 
 React Native 0.74 bare-workflow starter with React Navigation, NativeWind, MMKV, Keychain and TanStack Query.
 
-Create it with `ai-agent-setup create --type mobile --framework cli`. The files come from `templates/mobile-cli` in the package.
+Create it with `npx create-ai-agent-setup create --type mobile --framework cli`. The files come from `templates/mobile-cli` in the package.
 
 Status: experimental. The registry does not build or test templates, and the dependency ranges have not been checked against security advisories. Run `npm audit` after creating a project.
 
