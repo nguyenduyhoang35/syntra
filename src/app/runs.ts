@@ -276,7 +276,7 @@ function appendSignature(root: string, file: string, key: ProjectKey, runId: str
   writeRunHead(key, runId, { count: seq, last: entry.mac });
 }
 
-const RUN_RESULT_SCHEMA = 'urn:ai-agent-setup:contracts:v1:run-result';
+const RUN_RESULT_SCHEMA = 'urn:syntra:contracts:v1:run-result';
 
 type Validate = (value: unknown) => { valid: boolean; errors: string[] };
 
@@ -458,7 +458,7 @@ export async function deliverRun(root: string, runId: string, host: string, opti
   const invocation = delivery.invocation(plan, {
     projectRoot: resolve(root),
     planPath: `${RUNS_DIR}/${runId}/execution-plan.json`,
-    eventCommand: options.eventCommand ?? `npx create-ai-agent-setup run event ${runId}`,
+    eventCommand: options.eventCommand ?? `npx create-syntra run event ${runId}`,
   });
   const outcome = (status: DeliveryOutcome['status'], reason: string, signals = 0, transcript: string | null = null): DeliveryOutcome => ({ host, invocation, status, reason, signals, transcript });
   if (options.dryRun) return outcome('DRY_RUN', 'not executed');

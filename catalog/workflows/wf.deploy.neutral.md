@@ -18,7 +18,7 @@ not invent commands.
 ### 2. Pre-deploy checklist
 
 ```bash
-npx create-ai-agent-setup gates run --gate gate.build --gate gate.unit-tests --gate gate.lint --gate gate.security-scan
+npx create-syntra gates run --gate gate.build --gate gate.unit-tests --gate gate.lint --gate gate.security-scan
 ```
 
 - [ ] Gates pass; every NOT_VERIFIED is explained

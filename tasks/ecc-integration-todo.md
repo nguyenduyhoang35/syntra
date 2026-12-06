@@ -53,4 +53,4 @@
 
 ## Final Checkpoint
 - [ ] Manual test all features
-- [ ] `npx ai-agent-setup` works
+- [ ] `npx create-syntra` works

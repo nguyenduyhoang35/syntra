@@ -30,7 +30,7 @@ export const DEFAULT_PREVIEW = 'design/preview.html';
 /** Widths the page is rendered at: 320 is the WCAG 1.4.10 reflow width. */
 export const RENDER_WIDTHS = [320, 768, 1280] as const;
 /** Screenshots a person approved (design baseline); a sandboxed agent can only read them. */
-export const BASELINE_DIR = '.ai-agent-setup/design-baseline';
+export const BASELINE_DIR = '.syntra/design-baseline';
 /** Share of pixels that may change before a page counts as visually changed (anti-aliasing, caret). */
 export const VISUAL_CHANGE_LIMIT = 0.002;
 

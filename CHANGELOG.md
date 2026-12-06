@@ -32,7 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   They may not ask for more than `fs.read`/`fs.write` without a grant, and their agents must list their
   tools; pack agents are not written for Codex, whose agent files cannot limit tools. An entry that
   would write a file another entry writes is refused (`E_OUTPUT_COLLISION`), and so is one that takes a
-  toolkit name (`E_PACK_NAME_TAKEN`). The digest is locked in `.ai-agent-setup/packs.lock.json`. Each
+  toolkit name (`E_PACK_NAME_TAKEN`). The digest is locked in `.syntra/packs.lock.json`. Each
   install is also approved on this machine with a key that is not in the project, so a lock and pack
   copied in by someone else are not used until a person runs `pack approve`, and `pack update` does not
   take the source or grants of an unapproved lock. Every setup checks both. `rollback` undoes pack
@@ -55,7 +55,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   locked spec or in `gates.json`) with its version at the base commit, and fails on a change that can
   break an existing client. Intended breaking changes are accepted by a person in `gates.json`; protobuf
   contracts are NOT_VERIFIED.
-- `gate.runtime-journey` (preview): runs the journeys in `.ai-agent-setup/journeys/` in headless Chrome
+- `gate.runtime-journey` (preview): runs the journeys in `.syntra/journeys/` in headless Chrome
   (DevTools protocol over a pipe). It can start the project's server, and fails on a failed step, a
   console error, an uncaught exception or a failed request, with screenshots as evidence. See
   docs/guides/runtime-verification.md.
@@ -65,7 +65,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   is append-only, decisions are signed, and only approved, trusted entries reach an agent, as advice
   in the spec context package. See docs/guides/project-memory.md.
 - `handoff write|show`: where work stands (spec tasks and notes, recent runs, changed files, memory,
-  next steps), written to `.ai-agent-setup/handoff/`.
+  next steps), written to `.syntra/handoff/`.
 - Runtime isolation on Linux: profile `restricted` through bubblewrap (`linux-bubblewrap` provider),
   with a live probe that refuses when bwrap is missing or user namespaces are blocked. Verified on one
   kernel (6.8 aarch64); see docs/v2/12 §1b for the differences from macOS.
@@ -74,7 +74,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   its count and what it is out of. Not measured shows as `n/a`, not 0.
 
 ### Security
-- The policy hook now also checks the command run by `create-ai-agent-setup context run -- <command>`
+- The policy hook now also checks the command run by `create-syntra context run -- <command>`
   (with `npx`, `npx -y` or `node`), so offloading output does not hide a command from a policy. Generated
   hook files change accordingly.
 - `setup`, `update` and `rollback` refuse, before any write, paths and links that lead outside the project
@@ -143,9 +143,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `THIRD_PARTY_NOTICES.md` in the package.
 
 ### Changed
-- The project is now called Syntra and lives at `nguyenduyhoang35/syntra`. The READMEs, guides and
-  contributing guide use the new name. The CLI, the npm package (`create-ai-agent-setup`) and the
-  `.ai-agent-setup/` directory keep their names.
+- **Renamed to Syntra** (ADR-030). The npm package and CLI are `create-syntra`, the project
+  directory is `.syntra/`, managed sections are marked `syntra:begin`/`syntra:end`, hooks live in
+  `.claude/hooks/syntra/` and `.codex/hooks/syntra/`, environment variables start with `SYNTRA_`,
+  contracts are `urn:syntra:…` and entries use `catalog.syntra/v1`, `foundation.syntra/v1` and
+  `pack.syntra/v1`. Projects installed by an earlier 2.x build are not migrated: roll back with that
+  build, then run `setup` again. The repository is `nguyenduyhoang35/syntra`.
 - The install journal also records deleted files, with a backup, so `rollback` restores them.
 - Commands piped into a reader that stops early (`| head`) exit quietly instead of printing an EPIPE error.
 - `run deliver --host` with a known host that has no delivery adapter now says UNSUPPORTED and what to
@@ -181,9 +184,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   registered by each workspace.
 
 ### Fixed
-- Documentation: the engineering foundation guide, the template pages and two specs said to run
-  `npx ai-agent-setup …`. That name belongs to an unrelated npm package, so the command would have
-  downloaded and run someone else's code. They now say `npx create-ai-agent-setup …`.
+- Documentation and the honesty rule told users to run a command under an npm name the project
+  does not own, so it would have downloaded and run someone else's code. They now say
+  `npx create-syntra …`. Do not run `npx syntra`: that name also belongs to an unrelated package.
 - Packs from git or a registry: the fetched files no longer depend on the user's git line-ending settings
   (`core.autocrlf`, on by default in Git for Windows). Such a setting turned LF into CRLF, so a correct
   pack failed the digest its registry published.
@@ -229,7 +232,7 @@ below.
 - The README is rewritten around what users need (quick start, supported languages, everyday
   commands, current limitations); the full command reference moves to
   [docs/guides/cli-reference.md](docs/guides/cli-reference.md).
-- The repository moved to `nguyenduyhoang35/ai-agent-setup`; `package.json` links point there.
+- The repository moved to `nguyenduyhoang35/syntra`; `package.json` links point there.
 - The CLI help no longer calls V2 a preview.
 
 ## [2.1.0] - 2026-11-25
@@ -331,7 +334,7 @@ Release notes: [docs/v2/14](docs/v2/14-release-notes-2.0.0.md).
 - Runtime Isolation (W2.2-09, ADR-017 proposed): `isolation check` and `run deliver --isolation
   none|restricted|isolated --network allow|deny --pass-env names`. On macOS, `restricted` runs the host
   in a Seatbelt kernel sandbox (key, credentials, home and temporary directories closed; workspace
-  only; `.ai-agent-setup/` read-only; no signals to other processes; optional network deny-all);
+  only; `.syntra/` read-only; no signals to other processes; optional network deny-all);
   step events go through a host-side inbox signed by the orchestrator; every descendant is killed at
   the end of the run. `isolated` (separate OS user), Linux and Windows are refused with the reason;
   nothing falls back to a weaker profile. Security tests: docs/v2/12.
@@ -342,7 +345,7 @@ Release notes: [docs/v2/14](docs/v2/14-release-notes-2.0.0.md).
 - Policy hook for both hosts: asks before destructive commands and blocks writing credentials in
   known token formats.
 - Safe installer: dry-run, unified diff, conflict strategies, journaled atomic apply with backups,
-  automatic rollback on failure, `rollback`, `doctor`, and `.ai-agent-setup/manifest.json`.
+  automatic rollback on failure, `rollback`, `doctor`, and `.syntra/manifest.json`.
 - Commands `setup`, `diff`, `doctor`, `rollback` and `catalog validate`, plus `--adapter`, `--profile`,
   `--strategy` and `--enable-tool`.
 - Project detection for JavaScript/TypeScript, Python, Java/Kotlin, Go, .NET, Rust, Ruby, PHP,
@@ -387,7 +390,7 @@ Release notes: [docs/v2/14](docs/v2/14-release-notes-2.0.0.md).
   `DEPENDENCY_ORDER_VIOLATION`; gates run only after the dependencies succeeded; a pending approval is
   never lost and keeps the run from SUCCEEDED. `run-result` rules version 2 (`deferred`,
   `approval.pending`); `run status` reports what changed when an old log is replayed.
-- Runtime state protection: mandatory policy rules deny agent writes to `.ai-agent-setup/**` (file
+- Runtime state protection: mandatory policy rules deny agent writes to `.syntra/**` (file
   tools, Codex patches and shell writes) and ask before other shell access; policies can now match
   written paths (`match.paths`). A gate never passes on a command that checks nothing. A guard, not
   a security boundary against code the agent runs under the same account.

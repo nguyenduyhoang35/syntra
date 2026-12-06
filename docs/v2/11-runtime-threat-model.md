@@ -2,7 +2,7 @@
 
 | Field | Value |
 |---|---|
-| Scope | `.ai-agent-setup/` run artifacts, plan approvals, events, gate evidence, the policy hook |
+| Scope | `.syntra/` run artifacts, plan approvals, events, gate evidence, the policy hook |
 | Decisions | [ADR-016](10-architecture-decisions.md#adr-016-local-integrity-of-run-artifacts), accepted by the Product Owner on 2026-11-24; [ADR-017](10-architecture-decisions.md#adr-017-runtime-isolation-w22-09), proposed |
 | Status | ADR-016 implemented. **PARTIAL:** not a security boundary against code running under the same OS account (§5). Runtime Isolation (ADR-017, proposed, §6) adds a kernel sandbox on macOS with `--isolation restricted` |
 | Date | 2026-11-24 |
@@ -15,8 +15,8 @@
 | Event log | `runs/<run-id>/events.jsonl` | Source of every step state and of the run result |
 | Gate records and logs | `runs/<run-id>/gates/g<n>/`, `evidence/g<n>/` | The only basis for SUCCEEDED |
 | Host transcript | `runs/<run-id>/evidence/host-*.jsonl` | What the host said it did |
-| Gate configuration | `.ai-agent-setup/gates.json` | Which commands verify the project |
-| Integrity key | `<user config>/ai-agent-setup/keys/<project-id>.key` (outside the project, mode 0600) | Signs approvals, events and evidence |
+| Gate configuration | `.syntra/gates.json` | Which commands verify the project |
+| Integrity key | `<user config>/syntra/keys/<project-id>.key` (outside the project, mode 0600) | Signs approvals, events and evidence |
 
 ## 2. Actors and trust boundaries
 
@@ -33,7 +33,7 @@
 
 | # | Threat | Control | Test |
 |---|---|---|---|
-| T1 | Forge an orchestrator event (gate PASS) by appending to `events.jsonl` | Every event the toolkit writes is signed in `integrity.jsonl`; unsigned events are not applied and become `INTEGRITY_VIOLATION`; file-tool and shell writes to `.ai-agent-setup/**` are denied by policy | `integrity.test.ts` T1 |
+| T1 | Forge an orchestrator event (gate PASS) by appending to `events.jsonl` | Every event the toolkit writes is signed in `integrity.jsonl`; unsigned events are not applied and become `INTEGRITY_VIOLATION`; file-tool and shell writes to `.syntra/**` are denied by policy | `integrity.test.ts` T1 |
 | T2 | Change a recorded event (for example a FAIL into a PASS) | The signature covers the exact line and its position | T2 |
 | T2b | Reorder signed events (revive a verification rejected the first time) | Signed events must appear in the order they were written | HIGH 2 regression |
 | T3 | Widen an approved plan and recompute its digest | The approval signature covers run id, revision, digest, approver and time; the run is refused | T3 |
@@ -45,7 +45,7 @@
 | T9 | Sign with another key (for example by pointing the key directory elsewhere) | Verification uses the key of the user's configuration | T9 |
 | T10 | Read the key | Key outside the project, mode 0600. The hook resolves every file-tool path (symlinks, case on macOS/Windows) and denies the key directory, anything in it and its parents; shell commands naming the configuration directory are denied whatever the case, quoting or wildcards after it | T10, MEDIUM 3 regression, policy tests |
 | T11 | Approve a step or plan as the agent | `run approve` and `run approve-step` need an interactive terminal and the id typed back; an agent's shell has no terminal. `project.run-approval` also makes the host ask | `main.test.ts`, `run.test.ts`, `policy-engine.test.ts` |
-| T14 | Point the key directory into the project | Refused (`AI_AGENT_SETUP_KEY_DIR` inside the project) | LOW 5 regression |
+| T14 | Point the key directory into the project | Refused (`SYNTRA_KEY_DIR` inside the project) | LOW 5 regression |
 | T12 | Make a gate pass with a no-op command (`echo`, `true`, empty script) | NOT_VERIFIED | `gate-engine.test.ts` |
 | T13 | Concurrent writers corrupt the log | Cross-process lock per run; stale locks are taken over | `integrity.test.ts` |
 
@@ -102,7 +102,7 @@ trusted more than before) or VIOLATED. Any violation keeps the run from SUCCEEDE
 | Boundary | Stops | Does not stop |
 |---|---|---|
 | **Integrity** (ADR-016) | Changes to run artifacts by anything that does not hold the key | Code that reads the key under the same account |
-| **Runtime isolation** (`--isolation restricted`, macOS) | The agent's processes reading the key, credentials, other projects and the home directory; writing outside the workspace or into `.ai-agent-setup/`; running dropped programs from temporary areas; signalling or inspecting the user's other processes; network (deny-all); Apple Events, `open`, clipboard | Anything §6.3 lists |
+| **Runtime isolation** (`--isolation restricted`, macOS) | The agent's processes reading the key, credentials, other projects and the home directory; writing outside the workspace or into `.syntra/`; running dropped programs from temporary areas; signalling or inspecting the user's other processes; network (deny-all); Apple Events, `open`, clipboard | Anything §6.3 lists |
 | **Host trust boundary** | The agent producing approvals, verdicts (RUN_COMPLETED, gate results) or signatures: only the toolkit outside the sandbox signs, and it accepts step reports only, through the inbox | A host that gives the agent the user's real terminal (approval typed by the agent: ADR-016 assumption 3) |
 | **OS trust boundary** | Everything between different OS users | Not in use: profile `isolated` needs an OS user created by an administrator, so it refuses |
 
@@ -112,7 +112,7 @@ trusted more than before) or VIOLATED. Any violation keeps the run from SUCCEEDE
 |---|---|---|---|
 | Script reads the key and signs forged events | Succeeds | Read refused by the kernel (EPERM); `run event` goes to the inbox, which refuses approvals and verdicts | security tests 1, 9 |
 | Shell builds the key path at run time | Succeeds | Refused whatever the command text | 1, 7 |
-| Agent deletes the key directory or `integrity.json` | Succeeds | Refused (key directory closed; `.ai-agent-setup/` not writable) | 1, 10 |
+| Agent deletes the key directory or `integrity.json` | Succeeds | Refused (key directory closed; `.syntra/` not writable) | 1, 10 |
 | Agent types an approval in a real terminal | Possible if the host gives a TTY | Still possible in principle: approvals need the user's terminal; NOT_VERIFIED with the real hosts | — |
 | Agent edits gate commands in project files | Succeeds | Still succeeds (workspace is writable by design) | — |
 
@@ -133,5 +133,5 @@ seccomp filter is installed; Windows has no provider. Details and the per-test r
 | Option | Required for it to count | Platform notes |
 |---|---|---|
 | Separate OS user for the agent (profile `isolated`) | Key directory and run state readable only by the user's account; the agent's account has write access only to the working tree; approvals only from the user's account | macOS, Linux, Windows; needs an administrator and the user's permission; not done by the toolkit |
-| Container or VM | Key directory not mounted; `.ai-agent-setup/` read-only or absent; network limited; the orchestrator outside | Needs a container runtime; never a default dependency |
+| Container or VM | Key directory not mounted; `.syntra/` read-only or absent; network limited; the orchestrator outside | Needs a container runtime; never a default dependency |
 | Linux / Windows kernel sandboxes | Linux: bubblewrap provider implemented (§1b of [12](12-runtime-isolation-security-report.md)); Landlock or seccomp would add noexec-like and syscall limits. Windows: AppContainer or restricted token + Job Object | Linux verified on one kernel; Windows not implemented (no machine) |

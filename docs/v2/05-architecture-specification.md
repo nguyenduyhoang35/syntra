@@ -128,7 +128,7 @@ flowchart TB
 
 Boundaries: modules communicate through typed value objects (`ProjectProfile`, `Plan`, …) defined in
 `core/contracts`. No module keeps global mutable state. Persistence is limited to the installer
-manifest and local run logs under `.ai-agent-setup/` (§11).
+manifest and local run logs under `.syntra/` (§11).
 
 ## 6. Capability Registry and catalog contracts
 
@@ -146,7 +146,7 @@ manifest and local run logs under `.ai-agent-setup/` (§11).
 ### 6.2 Common envelope (all kinds)
 
 ```yaml
-apiVersion: catalog.ai-agent-setup/v1     # contract version (see §6.5)
+apiVersion: catalog.syntra/v1     # contract version (see §6.5)
 kind: Capability                          # Domain|Capability|Agent|Skill|Rule|Workflow|Tool|Profile
 id: backend.api-design                    # stable, kebab-case, dot-namespaced; never reused
 name: API design
@@ -338,7 +338,7 @@ Highest wins. A lower layer can only **narrow** what a higher layer allows. It c
 |---|---|---|---|
 | 1 | **Mandatory safety policy** (built-in, non-configurable) | Deny destructive or exfiltrating actions; require approval for irreversible operations | Be disabled by any layer |
 | 2 | Organization policy (optional file) | Tighten tools, network, adapters, required gates; set budgets | Loosen rank 1 |
-| 3 | Project policy and profile (`.ai-agent-setup/project.yaml`) | Choose profile, enabled domains and entries, required gates, approval points | Loosen ranks 1–2 |
+| 3 | Project policy and profile (`.syntra/project.yaml`) | Choose profile, enabled domains and entries, required gates, approval points | Loosen ranks 1–2 |
 | 4 | **User manual selections** for this task | Pick or exclude agents, skills, workflow and order; restrict tools; set budget; add approvals | Remove mandatory gates; enable denied tools |
 | 5 | User edits to a proposed plan (hybrid) | Same as rank 4 | Same as rank 4 |
 | 6 | Router proposal | Fill everything not specified above | Override ranks 1–5 |
@@ -357,7 +357,7 @@ Highest wins. A lower layer can only **narrow** what a higher layer allows. It c
 
 ### 7.6 Explainability record
 
-Every plan stores `.ai-agent-setup/runs/<plan-id>/explain.json` (local only). It answers the 8
+Every plan stores `.syntra/runs/<plan-id>/explain.json` (local only). It answers the 8
 questions in EXECUTION-SPECIFICATION §6.4:
 
 ```yaml
@@ -538,10 +538,10 @@ Implemented in `src/adapters/{claude-code,codex}/generate.ts`. Facts re-verified
 (Codex `rust-v0.171.0`/`main`, Claude Code docs) changed or refined these points:
 
 - **Policy hook.** Both adapters install the same self-contained runtime
-  (`<host>/hooks/ai-agent-setup/policy-check.cjs`, built from the Core policy engine, plus
+  (`<host>/hooks/syntra/policy-check.cjs`, built from the Core policy engine, plus
   `policies.json`). It reads hook JSON from stdin.
   - Claude Code: returns `permissionDecision` ask or deny. Command:
-    `node "$CLAUDE_PROJECT_DIR/.claude/hooks/ai-agent-setup/policy-check.cjs"`.
+    `node "$CLAUDE_PROJECT_DIR/.claude/hooks/syntra/policy-check.cjs"`.
   - Codex: blocks with exit code 2 and a reason on stderr. Codex does **not** support `ask` (it
     treats it as a failed hook and continues), so ask is emulated as a block that tells the agent to
     get human approval. Codex reports shell commands as `Bash` and edits as `apply_patch`, with the
@@ -600,7 +600,7 @@ flowchart TD
   DIFF --> C{conflicts?}
   C -->|user-modified files| ASK[prompt: skip / backup+overwrite / merge / write .new]
   C -->|none| BK
-  ASK --> BK[backup touched files to .ai-agent-setup/backups/txn-id]
+  ASK --> BK[backup touched files to .syntra/backups/txn-id]
   BK --> AP[apply atomically: temp write + rename]
   AP --> V[verify hashes + host-format validation]
   V -->|fail| RB[auto rollback txn]
@@ -622,7 +622,7 @@ permission rules are unioned, and policy denials are always kept.
 
 ### 11.3 Manifest and lock
 
-`.ai-agent-setup/manifest.json` (committed):
+`.syntra/manifest.json` (committed):
 
 ```json
 {
@@ -634,14 +634,14 @@ permission rules are unioned, and policy denials are always kept.
   "profile": "standard",
   "files": [{"path": ".claude/skills/tdd/SKILL.md", "sha256": "…", "source": "skill.tdd@1.2.0",
              "class": "managed"}],
-  "sections": [{"path": "CLAUDE.md", "marker": "ai-agent-setup:t0", "sha256": "…"}],
+  "sections": [{"path": "CLAUDE.md", "marker": "syntra:t0", "sha256": "…"}],
   "transactions": [{"id": "txn-20261123T101500Z", "op": "setup", "backup": "backups/txn-…"}]
 }
 ```
 
-`.ai-agent-setup/project.yaml` (committed) holds team choices: profile, enabled domains, overrides,
-and approval points. Backups and runs live under `.ai-agent-setup/backups/` and
-`.ai-agent-setup/runs/`, both git-ignored.
+`.syntra/project.yaml` (committed) holds team choices: profile, enabled domains, overrides,
+and approval points. Backups and runs live under `.syntra/backups/` and
+`.syntra/runs/`, both git-ignored.
 
 ### 11.4 Guarantees (testable)
 
@@ -665,7 +665,7 @@ Implemented in `src/installer/` (installer core) and `src/app/setup.ts` (setup u
   - Sections and JSON merges into existing files are `merge` (user content kept), unless a managed
     section was edited by hand or the JSON is invalid; both of those are conflicts.
 - **Conflict strategies** (`resolveConflicts`): `write-new` is the default. It writes
-  `<path>.ai-agent-setup.new` next to the file and leaves the original untouched. Neither host loads
+  `<path>.syntra.new` next to the file and leaves the original untouched. Neither host loads
   these `.new` files: they are not `.md` or `SKILL.md`. The other strategies are `skip` and
   `backup-overwrite`. A plan with unresolved conflicts cannot be applied.
 - **Apply** (`applyPlan`):
@@ -673,13 +673,13 @@ Implemented in `src/installer/` (installer core) and `src/app/setup.ts` (setup u
      relative path, is inside `.git`, or goes through a link that leaves the project. Links that stay
      inside the project are followed. Run and gate artifacts follow the same rule.
   1. Refuses if any target changed after planning.
-  2. Writes a journal (`.ai-agent-setup/transactions/<txn>.json`) before each file.
-  3. Backs up existing files to `.ai-agent-setup/backups/<txn>/`.
+  2. Writes a journal (`.syntra/transactions/<txn>.json`) before each file.
+  3. Backs up existing files to `.syntra/backups/<txn>/`.
   4. Writes atomically (exclusively created temporary file + rename) and verifies the hash.
   5. Writes the manifest last.
 
   Any failure restores the backups, deletes created files and directories, and marks the journal
-  `rolled-back`. `.ai-agent-setup/.gitignore` excludes `backups/`, `transactions/` and `runs/`; the
+  `rolled-back`. `.syntra/.gitignore` excludes `backups/`, `transactions/` and `runs/`; the
   manifest is meant to be committed.
 - **Rollback** undoes the latest transaction that is not rolled back; call it again to step further
   back. Without `force` it refuses when a file changed after the transaction wrote it. With or without
@@ -712,7 +712,7 @@ evidence:
     exitCode: 0
     startedAt: 2026-11-23T10:20:01Z
     durationMs: 8123
-    artifact: .ai-agent-setup/runs/<plan-id>/gates/unit-tests.json
+    artifact: .syntra/runs/<plan-id>/gates/unit-tests.json
     summary: {passed: 142, failed: 0, skipped: 3}
 reason: null              # required when FAIL or NOT_VERIFIED
 ```
@@ -747,7 +747,7 @@ come from V1 `TIERS.md`; the profile names are kept for compatibility.
 ### 12.3 Gate execution record (V2.2, implemented)
 
 The Quality Gate Engine (`src/quality/`) stores one record per gate and run, contract
-`urn:ai-agent-setup:contracts:v1:gate-record`: the gate-result fields plus `runId`, `gateVersion`,
+`urn:syntra:contracts:v1:gate-record`: the gate-result fields plus `runId`, `gateVersion`,
 `project` (name, commit, dirty), `command` (redacted), `environment` (platform, arch, Node, CI),
 `startedAt`, `endedAt`, `durationMs`, `exitCode` and `checksum` (sha256 of the stored evidence log).
 Artifact evidence carries its own checksum.
@@ -758,12 +758,12 @@ Artifact evidence carries its own checksum.
 | FAIL | The gate ran and its check failed (non-zero exit, findings, threshold missed) |
 | NOT_VERIFIED | No trustworthy result: no command, tool missing, timeout, cancellation, unreadable output, stale artifact, skipped, unknown gate, or an invalid record |
 
-Required gates are the profile's gates plus `required` in `.ai-agent-setup/gates.json` (the file can
+Required gates are the profile's gates plus `required` in `.syntra/gates.json` (the file can
 add gates and commands, never remove a required gate). The overall status is PASS only when every
 required gate is PASS, FAIL when any required gate failed, NOT_VERIFIED otherwise — including when
-nothing is required. Records and reports live under `.ai-agent-setup/runs/<run-id>/gates/g<n>/`, one
+nothing is required. Records and reports live under `.syntra/runs/<run-id>/gates/g<n>/`, one
 folder per invocation so earlier evidence is never overwritten, with logs in `evidence/g<n>/`; history
-is `.ai-agent-setup/gates/history.jsonl`. Both top folders carry a `.gitignore` of `*`. A configured
+is `.syntra/gates/history.jsonl`. Both top folders carry a `.gitignore` of `*`. A configured
 command may replace a built-in check (secret scan, audit), and the record then says so in its reason.
 The coverage gates (1.1.0) require statements, branches, functions and lines; a metric counts as not
 applicable only when the report states `total: 0` (named in the reason), lines must be measured, and
@@ -785,8 +785,8 @@ anything else missing or `"Unknown"` is NOT_VERIFIED.
 
 ### 12.4 Run result (implemented)
 
-`run status` reconciles a run and writes `.ai-agent-setup/runs/<run-id>/result.json`, contract
-`urn:ai-agent-setup:contracts:v1:run-result`: run and plan identity (`runId`, `planId`, `planDigest`,
+`run status` reconciles a run and writes `.syntra/runs/<run-id>/result.json`, contract
+`urn:syntra:contracts:v1:run-result`: run and plan identity (`runId`, `planId`, `planDigest`,
 `revision`), `project`, `profile`, `generatedAt`, the plan `approval` (by, at), `status` and `reason`,
 the run-level state reported by events, one entry per step (`state` as logged, `final` always
 terminal, reason, approval required/approved, orchestrator gate results, evidence paths), counts per
@@ -837,7 +837,7 @@ continue. The result records `rulesVersion: 2`, `deferred` and `approval.pending
 
 ### 12.5 Runtime state protection (implemented)
 
-`.ai-agent-setup/**` holds run artifacts, gate configuration and results, and the install manifest.
+`.syntra/**` holds run artifacts, gate configuration and results, and the install manifest.
 Policies can match the path being written (`match.paths`, globs on project-relative paths; for a
 write, every write criterion of a rule must match). `policy.safety` denies file-tool and shell writes
 there and asks before other shell access; the hook makes host paths project-relative (Claude Code
@@ -847,7 +847,7 @@ security boundary against code the agent runs under the same account (docs/v2/08
 ### 12.6 Run integrity (ADR-016, implemented)
 
 The toolkit signs what it writes about a run with a per-project HMAC-SHA256 key kept in the user's
-configuration directory (`ai-agent-setup/keys`, mode 0600), never in the project:
+configuration directory (`syntra/keys`, mode 0600), never in the project:
 
 | Artifact | Signed | Stored |
 |---|---|---|
@@ -894,7 +894,7 @@ Controls are reported one by one (`identity-separation`, `filesystem-read`, `fil
 
 | Concern | Approach |
 |---|---|
-| Privacy | Local logs only (`.ai-agent-setup/runs/`); no telemetry (ADR-005); no secrets in logs |
+| Privacy | Local logs only (`.syntra/runs/`); no telemetry (ADR-005); no secrets in logs |
 | Errors | Typed errors with codes; every installer failure triggers rollback of the current transaction |
 | Logging | Structured JSON lines for runs; human-readable CLI output |
 | Portability | Node.js, no shell-specific scripts in generated hooks (hooks call `node`-based scripts) |

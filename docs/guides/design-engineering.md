@@ -1,6 +1,6 @@
 # Design engineering (preview)
 
-`create-ai-agent-setup design` builds a design system for a project and checks UI work against it.
+`create-syntra design` builds a design system for a project and checks UI work against it.
 The checks are run by the Quality Gate Engine, like every other gate. An agent that says "the design is
 done" does not change any result: only the gate records of a run do.
 
@@ -16,7 +16,7 @@ This is a preview. It is not part of 2.1.2.
 | `design init "<brief>" [--stack s] [--from-existing]` | Tokens (DTCG), CSS variables, `system.md`, a preview page and a theme for the stack. `--from-existing` keeps the values the project already has and fills only the missing roles. Refused if `design/tokens.json` exists. | `design/*` |
 | `design check` | Runs `gate.design-system`, `gate.design-slop` and `gate.design-render`. | gate records |
 | `design critique` | Runs the gates and scores only what they measured. | `design-critique.json`, `.md` in the run |
-| `design baseline` | A person approves the current screenshots as the reference for the render gate. | `.ai-agent-setup/design-baseline/` |
+| `design baseline` | A person approves the current screenshots as the reference for the render gate. | `.syntra/design-baseline/` |
 | `design export [--agent all\|claude-code,codex,cursor,windsurf]` | Writes the same design instructions for each coding agent in its own format. A file it did not write is left alone (exit 2). | agent rule files |
 
 Stack themes: `--stack` with Tailwind, Next, React, Vite, Vue, Svelte, Astro or HTML writes

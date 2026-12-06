@@ -90,10 +90,10 @@ describe('hookResponse', () => {
   });
 
   it('should turn each file of a Codex patch into its own write, relative to the project', () => {
-    const patch = '*** Begin Patch\n*** Update File: src/a.ts\n*** Add File: .ai-agent-setup/x.json\n*** End Patch';
+    const patch = '*** Begin Patch\n*** Update File: src/a.ts\n*** Add File: .syntra/x.json\n*** End Patch';
 
-    expect(patchPaths(patch)).toEqual(['src/a.ts', '.ai-agent-setup/x.json']);
-    expect(actionsFromHookInput({ tool_name: 'apply_patch', tool_input: { command: patch } }).map((action) => (action.type === 'write' ? action.path : ''))).toEqual(['src/a.ts', '.ai-agent-setup/x.json']);
+    expect(patchPaths(patch)).toEqual(['src/a.ts', '.syntra/x.json']);
+    expect(actionsFromHookInput({ tool_name: 'apply_patch', tool_input: { command: patch } }).map((action) => (action.type === 'write' ? action.path : ''))).toEqual(['src/a.ts', '.syntra/x.json']);
   });
 
   it('should make absolute paths project-relative using the hook cwd', () => {

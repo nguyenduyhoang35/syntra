@@ -1,4 +1,4 @@
-apiVersion: catalog.ai-agent-setup/v1
+apiVersion: catalog.syntra/v1
 kind: Tool
 id: tool.mcp-slack
 name: slack MCP server

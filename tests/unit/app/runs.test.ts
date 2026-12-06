@@ -11,7 +11,7 @@ import { PLAN_ID, projectWithPlan } from '../../helpers/run-project';
 import { REPO_ROOT } from '../../helpers/v1-cli';
 
 const validator = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas'));
-const RUN_RESULT = 'urn:ai-agent-setup:contracts:v1:run-result';
+const RUN_RESULT = 'urn:syntra:contracts:v1:run-result';
 const SECRET = `ghp_${'Qw8'.repeat(12)}`; // synthetic
 
 
@@ -22,7 +22,7 @@ const SECRET = `ghp_${'Qw8'.repeat(12)}`; // synthetic
 function legacyRun(root: string): ExecutionPlan {
   const draft = createRun(root, PLAN_ID, new Date('2020-01-01T00:00:00Z'));
   const approved = approveExecutionPlan(draft, 'user', '2020-01-01T00:01:00.000Z');
-  const dir = join(root, '.ai-agent-setup', 'runs', draft.runId);
+  const dir = join(root, '.syntra', 'runs', draft.runId);
   writeFileSync(join(dir, 'execution-plan.json'), JSON.stringify(approved));
   writeFileSync(join(dir, 'events.jsonl'), '');
   return approved;
@@ -32,12 +32,12 @@ describe('run artifacts (ADR-009)', () => {
   it('should write the plan files and refuse events before approval', () => {
     const root = projectWithPlan();
     const plan = createRun(root, PLAN_ID);
-    const dir = join(root, '.ai-agent-setup', 'runs', plan.runId);
+    const dir = join(root, '.syntra', 'runs', plan.runId);
 
     expect(existsSync(join(dir, 'execution-plan.json'))).toBe(true);
     expect(readFileSync(join(dir, 'execution-plan.md'), 'utf8')).toContain(`# Execution plan ${plan.runId} (revision 1)`);
     expect(existsSync(join(dir, 'evidence'))).toBe(true);
-    expect(readFileSync(join(root, '.ai-agent-setup', 'runs', '.gitignore'), 'utf8')).toContain('*');
+    expect(readFileSync(join(root, '.syntra', 'runs', '.gitignore'), 'utf8')).toContain('*');
     expect(() => recordEvent(root, plan.runId, { type: 'RUN_STARTED', source: 'orchestrator' })).toThrow(/not approved/);
   });
 
@@ -46,11 +46,11 @@ describe('run artifacts (ADR-009)', () => {
     const { runId, steps } = approveRun(root, createRun(root, PLAN_ID).runId, 'user');
     recordEvent(root, runId, { type: 'RUN_STARTED', source: 'orchestrator' });
     recordEvent(root, runId, { type: 'STEP_FAILED', source: 'host', stepId: steps[0]!.id, reason: `push failed with ${SECRET}`, evidence: [] });
-    writeFileSync(join(root, '.ai-agent-setup', 'runs', runId, 'execution-state.json'), '{}');
+    writeFileSync(join(root, '.syntra', 'runs', runId, 'execution-state.json'), '{}');
 
     const { state } = loadRun(root, runId);
     expect(state.steps[steps[0]!.id]!.state).toBe('FAILED');
-    expect(readFileSync(join(root, '.ai-agent-setup', 'runs', runId, 'events.jsonl'), 'utf8')).not.toContain(SECRET);
+    expect(readFileSync(join(root, '.syntra', 'runs', runId, 'events.jsonl'), 'utf8')).not.toContain(SECRET);
   });
 
   const fixture = (name: string) => JSON.parse(readFileSync(join(REPO_ROOT, 'tests', 'contract', 'fixtures', 'run-result', `${name}.json`), 'utf8')) as RunResult;
@@ -99,7 +99,7 @@ describe('run artifacts (ADR-009)', () => {
   it('should record lines that are not events and still report the run (unsigned run)', () => {
     const root = projectWithPlan();
     const { runId } = legacyRun(root);
-    writeFileSync(join(root, '.ai-agent-setup', 'runs', runId, 'events.jsonl'), '{"foo":1}\nnull\n{"eventId":"e9","type":"STEP_EXPLODED"}\n');
+    writeFileSync(join(root, '.syntra', 'runs', runId, 'events.jsonl'), '{"foo":1}\nnull\n{"eventId":"e9","type":"STEP_EXPLODED"}\n');
     const result = finishRun(root, runId);
 
     expect(result.status).toBe('NOT_VERIFIED');
@@ -114,7 +114,7 @@ describe('run artifacts (ADR-009)', () => {
     const root = projectWithPlan();
     const { runId, steps } = legacyRun(root);
     recordEvent(root, runId, { type: 'STEP_STARTED', source: 'host', stepId: steps[0]!.id });
-    writeFileSync(join(root, '.ai-agent-setup', 'runs', runId, 'events.jsonl'), '{"torn":', { flag: 'a' });
+    writeFileSync(join(root, '.syntra', 'runs', runId, 'events.jsonl'), '{"torn":', { flag: 'a' });
 
     const { state } = loadRun(root, runId);
     expect(state.steps[steps[0]!.id]!.state).toBe('RUNNING');
@@ -124,7 +124,7 @@ describe('run artifacts (ADR-009)', () => {
   it('should refuse a plan edited after approval', () => {
     const root = projectWithPlan();
     const { runId } = approveRun(root, createRun(root, PLAN_ID).runId, 'user');
-    const file = join(root, '.ai-agent-setup', 'runs', runId, 'execution-plan.json');
+    const file = join(root, '.syntra', 'runs', runId, 'execution-plan.json');
     writeFileSync(file, readFileSync(file, 'utf8').replace('"revision": 1', '"revision": 7'));
 
     expect(() => loadRun(root, runId)).toThrow(/changed after approval/);
@@ -144,9 +144,9 @@ describe('run artifacts (ADR-009)', () => {
 
     expect(result.status).toBe('SUCCEEDED');
     expect(result.reason).not.toContain('contract validation');
-    expect(existsSync(join(root, '.ai-agent-setup', 'runs', runId, 'result.json'))).toBe(true);
-    expect(existsSync(join(root, '.ai-agent-setup', 'runs', runId, 'gates', 'g1', 'gate.build.json'))).toBe(true);
-    expect(existsSync(join(root, '.ai-agent-setup', 'runs', runId, 'gates', 'g2', 'gate.build.json'))).toBe(true);
+    expect(existsSync(join(root, '.syntra', 'runs', runId, 'result.json'))).toBe(true);
+    expect(existsSync(join(root, '.syntra', 'runs', runId, 'gates', 'g1', 'gate.build.json'))).toBe(true);
+    expect(existsSync(join(root, '.syntra', 'runs', runId, 'gates', 'g2', 'gate.build.json'))).toBe(true);
   }, 30000);
 });
 
@@ -158,7 +158,7 @@ describe('ADR-015 in the run store', () => {
     recordEvent(root, runId, { type: 'STEP_COMPLETED', source: 'host', stepId: first.id, gates: [], evidence: [] });
 
     await expect(verifyStep(root, runId, second.id)).rejects.toThrow(`${second.id} depends on ${first.id} (NOT_VERIFIED); verify the dependencies first`);
-    expect(existsSync(join(root, '.ai-agent-setup', 'runs', runId, 'gates'))).toBe(false);
+    expect(existsSync(join(root, '.syntra', 'runs', runId, 'gates'))).toBe(false);
   });
 
   it('should refuse to run gates while an approval is pending', async () => {
@@ -180,7 +180,7 @@ describe('ADR-015 in the run store', () => {
     await verifyStep(root, runId, first.id);
     await verifyStep(root, runId, second.id);
     // The result an older version wrote for this log: no rulesVersion, the second step without execution evidence.
-    const file = join(root, '.ai-agent-setup', 'runs', runId, 'result.json');
+    const file = join(root, '.syntra', 'runs', runId, 'result.json');
     writeFileSync(file, JSON.stringify({ status: 'OUTCOME_VERIFIED', steps: [{ id: first.id, final: 'SUCCEEDED' }, { id: second.id, final: 'SUCCEEDED' }] }));
 
     const { result, changes } = reportRun(root, runId);
@@ -205,7 +205,7 @@ describe('plan delivery (W2.1-10)', () => {
 
       expect(outcome.status).toBe('DRY_RUN');
       expect(prompt).toContain(plan.approval.digest!);
-      expect(prompt).toContain(`.ai-agent-setup/runs/${plan.runId}/execution-plan.json`);
+      expect(prompt).toContain(`.syntra/runs/${plan.runId}/execution-plan.json`);
       expect(prompt).toContain(`The project root is your working directory: ${root}. Every path below is relative to it.`);
       expect(prompt).toContain(`run event ${plan.runId}`);
       expect(outcome.invocation.unsupported.length).toBeGreaterThan(0);
@@ -218,7 +218,7 @@ describe('plan delivery (W2.1-10)', () => {
     const claude = await deliverRun(root, plan.runId, 'claude-code', { dryRun: true });
     const codex = await deliverRun(root, plan.runId, 'codex', { dryRun: true });
 
-    expect(claude.invocation.args.slice(-2)).toEqual(['--allowedTools', `Bash(npx create-ai-agent-setup run event ${plan.runId} *)`]);
+    expect(claude.invocation.args.slice(-2)).toEqual(['--allowedTools', `Bash(npx create-syntra run event ${plan.runId} *)`]);
     expect(codex.invocation.args).not.toContain('--allowedTools');
   });
 

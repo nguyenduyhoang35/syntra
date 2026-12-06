@@ -23,13 +23,13 @@ describe('release gates (W2.2-08)', () => {
   it('should require the published essentials and refuse private or removed files', () => {
     expect(packageProblems(REQUIRED)).toEqual([]);
     expect(packageProblems(['package.json'])).toEqual(['missing README.md', 'missing LICENSE', 'missing bin/cli.js', 'missing dist/', 'missing catalog/schemas/']);
-    const extra = ['.env', 'templates/x/.env.production', 'templates/x/.env.example', 'certs/server.pem', 'tests/a.test.js', '.ai-agent-setup/runs/x', 'templates/.claude/CLAUDE.md'];
+    const extra = ['.env', 'templates/x/.env.production', 'templates/x/.env.example', 'certs/server.pem', 'tests/a.test.js', '.syntra/runs/x', 'templates/.claude/CLAUDE.md'];
     expect(packageProblems([...REQUIRED, ...extra])).toEqual([
       '.env: environment file',
       'templates/x/.env.production: environment file',
       'certs/server.pem: key material',
       'tests/a.test.js: development files',
-      '.ai-agent-setup/runs/x: toolkit run state',
+      '.syntra/runs/x: toolkit run state',
       'templates/.claude/CLAUDE.md: V1 template configuration removed in 2.0 (07 §5)',
     ]);
   });

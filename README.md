@@ -19,9 +19,6 @@ do. It writes each host's native configuration (`.claude/` for Claude Code; `AGE
 and `.codex/` for Codex) and manages it like a dependency: every change is reviewable, updatable and
 reversible.
 
-> **Name.** Syntra was called AI Agent Setup. The CLI and npm package are still named
-> `create-ai-agent-setup`, and installs still write `.ai-agent-setup/`.
-
 ## Why Syntra
 
 - **Native for both hosts.** One versioned catalog becomes Claude Code rules, skills, agents and
@@ -62,8 +59,8 @@ node bin/cli.js setup ../my-project --adapter claude-code,codex --yes
 node bin/cli.js create my-api -t backend -f nestjs -y   # new project from a template
 ```
 
-The npm package `create-ai-agent-setup` currently serves 1.x (the earlier project generator).
-Running `npx create-ai-agent-setup` gives you 1.x, not the commands below.
+When version 2 is published, `npx create-syntra <command>` will run it. Do not run `npx syntra`:
+that npm name belongs to an unrelated package.
 
 Open the project in Claude Code or Codex. For Codex, trust the project and approve its hooks with
 `/hooks`: Codex loads project configuration only in trusted projects.
@@ -116,8 +113,8 @@ Git workflow, code review) and agents for planning, implementation, review and s
 | Safety | `ask`/`deny` permissions and the policy hook in `.claude/settings.json` | policy hook in `.codex/hooks.json`; `workspace-write` sandbox with `on-request` approvals |
 | MCP servers | `.mcp.json`, only those you enable | `[mcp_servers]` in `.codex/config.toml`, only those you enable |
 
-Everything written is recorded in `.ai-agent-setup/manifest.json` (commit it). Backups and
-transaction journals stay local in `.ai-agent-setup/`.
+Everything written is recorded in `.syntra/manifest.json` (commit it). Backups and
+transaction journals stay local in `.syntra/`.
 
 ## Catalog
 

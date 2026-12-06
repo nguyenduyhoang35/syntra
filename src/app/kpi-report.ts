@@ -15,7 +15,7 @@ import { readJsonLines, RUNS_DIR } from './run-files';
  */
 const PACKAGE_ROOT = join(__dirname, '..', '..');
 
-export const KPI_REPORT_SCHEMA = 'urn:ai-agent-setup:contracts:v1:kpi-report';
+export const KPI_REPORT_SCHEMA = 'urn:syntra:contracts:v1:kpi-report';
 
 export interface KpiValue {
   scope: string;
@@ -112,7 +112,7 @@ function regression(history: HistoryEntry[]): Kpi {
     id: 'regression-rate',
     name: 'Regression rate',
     definition: 'gate invocations that fail a gate whose previous verified result passed ÷ gate invocations with a verified result',
-    source: 'gate history (.ai-agent-setup/gates/history.jsonl)',
+    source: 'gate history (.syntra/gates/history.jsonl)',
     hypothesis: null,
   };
   const verified = history.filter((entry) => entry.status === 'PASS' || entry.status === 'FAIL').sort((a, b) => a.at.localeCompare(b.at));

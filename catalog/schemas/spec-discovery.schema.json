@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:spec-discovery",
+  "$id": "urn:syntra:contracts:v1:spec-discovery",
   "title": "Brownfield discovery",
   "description": "What `spec discover` found in the existing code (Project Detection and Project Intelligence), with the commit it describes.",
   "type": "object",
@@ -132,7 +132,7 @@
     "specs": {
       "type": "array",
       "items": {
-        "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/slug"
+        "$ref": "urn:syntra:catalog:v1:envelope#/$defs/slug"
       }
     },
     "constitution": {

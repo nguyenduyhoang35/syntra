@@ -3,19 +3,19 @@ import { homedir } from 'node:os';
 import { basename, dirname, join, resolve } from 'node:path';
 
 /**
- * Where the toolkit keeps per-project integrity keys (ADR-016): `<user config>/ai-agent-setup/keys`,
- * outside every project. AI_AGENT_SETUP_KEY_DIR overrides it (tests, custom locations); a key
+ * Where the toolkit keeps per-project integrity keys (ADR-016): `<user config>/syntra/keys`,
+ * outside every project. SYNTRA_KEY_DIR overrides it (tests, custom locations); a key
  * directory inside the project is refused by the toolkit.
  */
 export function keyDirectory(): string {
-  if (process.env.AI_AGENT_SETUP_KEY_DIR) return process.env.AI_AGENT_SETUP_KEY_DIR;
+  if (process.env.SYNTRA_KEY_DIR) return process.env.SYNTRA_KEY_DIR;
   const base =
     process.platform === 'win32'
       ? (process.env.APPDATA ?? join(homedir(), 'AppData', 'Roaming'))
       : process.platform === 'darwin'
         ? join(homedir(), 'Library', 'Application Support')
         : (process.env.XDG_CONFIG_HOME ?? join(homedir(), '.config'));
-  return join(base, 'ai-agent-setup', 'keys');
+  return join(base, 'syntra', 'keys');
 }
 
 /** macOS and Windows file systems are case-insensitive by default. */

@@ -6,7 +6,7 @@ import { FoundationRegistry, type FoundationDiagnostic, type FoundationEntry, ty
 import { compareCodeUnits } from '../shared/compare';
 import { SchemaValidator } from '../registry';
 
-export const FOUNDATION_SCHEMA_ID = 'urn:ai-agent-setup:foundation:v1:entry';
+export const FOUNDATION_SCHEMA_ID = 'urn:syntra:foundation:v1:entry';
 /** Where each kind lives under the registry root. Implementations are one directory each. */
 const ENTRY_GLOBS = { standards: 'standards', templates: 'templates', source: 'source' } as const;
 export const EVIDENCE_DIR = 'evidence';

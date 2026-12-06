@@ -22,7 +22,7 @@ const SENSITIVE_IN_HOME = ['.ssh', '.aws', '.azure', '.kube', '.docker', '.gnupg
 const ENV_NAMES = new Set(['PATH', 'HOME', 'USER', 'LOGNAME', 'SHELL', 'LANG', 'TERM', 'TZ', 'COLORTERM', 'NO_COLOR']);
 const ENV_PREFIXES = ['LC_', 'ANTHROPIC_', 'CLAUDE_', 'OPENAI_', 'CODEX_'];
 
-export const INBOX_ENV = 'AI_AGENT_SETUP_EVENT_INBOX';
+export const INBOX_ENV = 'SYNTRA_EVENT_INBOX';
 
 export interface IsolationRequest {
   profile: IsolationProfile;
@@ -64,7 +64,7 @@ export function buildIsolationPolicy(root: string, request: IsolationRequest): I
   const hostState = (HOST_STATE[request.host] ?? []).map((path) => join(home, path));
   const runtime = dirname(dirname(realPathLoose(process.execPath)));
   const keys = keyDirectory();
-  const configDir = basename(dirname(keys)) === 'ai-agent-setup' ? [dirname(keys)] : [];
+  const configDir = basename(dirname(keys)) === 'syntra' ? [dirname(keys)] : [];
   const environment: Record<string, string> = {};
   for (const [name, value] of Object.entries(process.env)) {
     if (value === undefined) continue;
@@ -76,7 +76,7 @@ export function buildIsolationPolicy(root: string, request: IsolationRequest): I
     profile: request.profile,
     network: request.network,
     workspace,
-    workspaceReadOnly: [join(workspace, '.ai-agent-setup')],
+    workspaceReadOnly: [join(workspace, '.syntra')],
     readable: [PACKAGE_ROOT, runtime, ...hostInstallDirs(request.executable), ...(request.allowRead ?? [])].map(realPathLoose),
     writable: [...hostState, ...(request.allowWrite ?? [])].map(realPathLoose),
     protected: [keys, ...configDir, ...homes.flatMap((dir) => SENSITIVE_IN_HOME.map((path) => join(dir, path)))].map(realPathLoose),

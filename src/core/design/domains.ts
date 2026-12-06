@@ -35,7 +35,7 @@ export interface PlatformGuide {
   source: Source;
 }
 
-const OWN: Source = { name: 'ai-agent-setup', ref: 'src/core/design/domains.ts (written for the toolkit)', license: 'MIT' };
+const OWN: Source = { name: 'syntra', ref: 'src/core/design/domains.ts (written for the toolkit)', license: 'MIT' };
 const cite = (name: string, url: string): Source => ({ name, ref: url, license: 'cited, summarised in own words' });
 
 export const DOMAINS: readonly DomainProfile[] = [

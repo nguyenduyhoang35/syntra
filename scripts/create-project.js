@@ -31,7 +31,7 @@ const question = (query) => new Promise((resolve) => rl.question(query, resolve)
 async function main() {
   console.log('');
   log.info('╔═══════════════════════════════════════════════════════════╗');
-  log.info('║          AI Agent Setup - Project Initializer             ║');
+  log.info('║          Syntra - Project Initializer             ║');
   log.info('╚═══════════════════════════════════════════════════════════╝');
   console.log('');
 
@@ -140,7 +140,7 @@ async function main() {
     // Clone .claude configuration
     log.info('Setting up AI Agent configuration...');
     execSync(
-      'npx degit nguyenduyhoang35/ai-agent-setup/.claude .claude --force',
+      'npx degit nguyenduyhoang35/syntra/.claude .claude --force',
       { stdio: 'inherit' }
     );
 

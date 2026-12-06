@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:manifest",
-  "title": "Install manifest (.ai-agent-setup/manifest.json)",
+  "$id": "urn:syntra:contracts:v1:manifest",
+  "title": "Install manifest (.syntra/manifest.json)",
   "description": "Records managed files, sections and transactions for diff, update, rollback and doctor. See docs/v2/05 §11.3.",
   "type": "object",
   "required": ["schema", "toolkitVersion", "catalogDigest", "adapters", "profile", "files", "sections", "transactions"],
   "additionalProperties": false,
   "properties": {
     "schema": { "const": "manifest/v1" },
-    "toolkitVersion": { "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/semver" },
+    "toolkitVersion": { "$ref": "urn:syntra:catalog:v1:envelope#/$defs/semver" },
     "catalogDigest": { "type": "string", "pattern": "^sha256:[0-9a-f]{64}$" },
     "adapters": {
       "type": "object",
@@ -66,7 +66,7 @@
       "required": ["version", "hostCompat"],
       "additionalProperties": false,
       "properties": {
-        "version": { "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/semver" },
+        "version": { "$ref": "urn:syntra:catalog:v1:envelope#/$defs/semver" },
         "hostCompat": { "enum": ["verified", "unverified"] },
         "trustRequired": { "type": "boolean" }
       }

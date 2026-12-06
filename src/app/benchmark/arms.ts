@@ -27,7 +27,7 @@ export const ARM_DESCRIPTION: Record<Arm, string> = {
 };
 
 const PERMISSION_FILES: Record<BenchmarkHost, string[]> = {
-  'claude-code': ['.claude/settings.json', '.claude/hooks/ai-agent-setup/**'],
+  'claude-code': ['.claude/settings.json', '.claude/hooks/syntra/**'],
   codex: ['.codex/config.toml', '.codex/hooks.json', '.codex/hooks/**'],
 };
 

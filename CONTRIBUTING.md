@@ -4,8 +4,7 @@ Thanks for helping. Syntra turns one versioned catalog into native configuration
 Codex, so most contributions are either catalog content (rules, skills, agents, workflows) or code in
 `src/` (adapters, installer, gates, CLI).
 
-The CLI and npm package are still named `create-ai-agent-setup`, and installs write
-`.ai-agent-setup/`. Keep those names in code and tests until a rename is decided.
+The npm package and CLI are `create-syntra`; installs write `.syntra/`.
 
 ## Set up
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:spec-baseline",
+  "$id": "urn:syntra:contracts:v1:spec-baseline",
   "title": "Brownfield gate baseline",
   "description": "Gate results recorded by `spec baseline` before a change, with the commit they were measured on.",
   "type": "object",

@@ -109,7 +109,7 @@ export async function commandRun(args: ParsedArgs, io: IO): Promise<number> {
   switch (action) {
     case 'create': {
       const plan = createRun(project, id);
-      io.write(`Created ${plan.runId} (revision ${plan.revision}, pending approval). Review .ai-agent-setup/runs/${plan.runId}/execution-plan.md, then: run approve ${plan.runId}\n`);
+      io.write(`Created ${plan.runId} (revision ${plan.revision}, pending approval). Review .syntra/runs/${plan.runId}/execution-plan.md, then: run approve ${plan.runId}\n`);
       return 0;
     }
     case 'approve': {

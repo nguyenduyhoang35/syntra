@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From ai-agent-setup foundation impl.backend.ts.structured-logger 1.0.0
+// From Syntra foundation impl.backend.ts.structured-logger 1.0.0
 import { createLogger } from './logger';
 
 export const lines: string[] = [];

@@ -1,5 +1,5 @@
 /**
- * Typed view of catalog entries (contract `catalog.ai-agent-setup/v1`).
+ * Typed view of catalog entries (contract `catalog.syntra/v1`).
  * The JSON Schemas in `catalog/schemas/` are the normative source; these types mirror them.
  */
 
@@ -42,7 +42,7 @@ export interface NeutralText {
 }
 
 export interface CatalogEntryBase {
-  apiVersion: 'catalog.ai-agent-setup/v1';
+  apiVersion: 'catalog.syntra/v1';
   kind: EntityKind;
   id: string;
   name: string;
@@ -196,7 +196,7 @@ export interface PolicyRule {
   match: PolicyMatch;
 }
 
-/** Contract: `urn:ai-agent-setup:contracts:v1:policy` (docs/v2/05 §9). */
+/** Contract: `urn:syntra:contracts:v1:policy` (docs/v2/05 §9). */
 export interface PolicyDocument {
   schema: 'policy/v1';
   id: string;

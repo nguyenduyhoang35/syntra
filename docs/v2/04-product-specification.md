@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Draft for review. Direction approved ([EXECUTION-SPECIFICATION §3](EXECUTION-SPECIFICATION.md)); details pending review. |
-| Product | `create-ai-agent-setup` V2 (package name retained for V2.0, see OQ-02 in [10](10-architecture-decisions.md#5-open-questions)) |
+| Product | Syntra, npm package `create-syntra` (renamed by ADR-030 in [10](10-architecture-decisions.md)) |
 | Date | 2026-11-23 |
 | Related | [05 Architecture](05-architecture-specification.md) · [08 Roadmap](08-implementation-roadmap.md) · [10 ADRs](10-architecture-decisions.md) |
 
@@ -144,7 +144,7 @@ Priority: **M** = must for the phase, **S** = should. Phase is the earliest deli
 
 ## 7. User experience requirements
 
-1. **Zero-knowledge start.** `npx create-ai-agent-setup` (create) and `npx create-ai-agent-setup setup`
+1. **Zero-knowledge start.** `npx create-syntra` (create) and `npx create-syntra setup`
    work with no flags. The profile comes from detection and is confirmed in one prompt.
 2. **Progressive disclosure.** Default output shows the plan summary; `--explain` shows full
    reasoning; `catalog` is never required.
@@ -153,7 +153,7 @@ Priority: **M** = must for the phase, **S** = should. Phase is the earliest deli
 4. **Safe by construction.** Destructive or overwriting actions always show a diff and require
    confirmation, or `--yes` combined with a backup.
 5. **Team-ready.** All project-level choices live in a committed file
-   (`.ai-agent-setup/project.yaml`, see [05 §11](05-architecture-specification.md#11-safe-installer)),
+   (`.syntra/project.yaml`, see [05 §11](05-architecture-specification.md#11-safe-installer)),
    so teams review changes in pull requests.
 6. **Enterprise-ready.** An organization policy file can be supplied (path or environment variable).
    It may only tighten project and user settings.
@@ -166,7 +166,7 @@ The surface below is PLANNED. Names are subject to OQ-02 ([10](10-architecture-d
 
 | Command | Phase | Purpose |
 |---|---|---|
-| `create-ai-agent-setup [name] [V1 flags]` | 2.0 | V1-compatible create |
+| `create-syntra [name] [V1 flags]` | 2.0 | V1-compatible create |
 | `… create <name>` | 2.0 | Explicit create |
 | `… setup [dir] [--adapter claude-code,codex] [--profile] [--dry-run]` | 2.0 | Integrate into an existing repository |
 | `… diff` / `… doctor` / `… update` / `… rollback [--to <txn>]` | 2.0 | Install lifecycle |

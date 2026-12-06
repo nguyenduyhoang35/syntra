@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:host-matrix",
+  "$id": "urn:syntra:contracts:v1:host-matrix",
   "title": "Host capability matrix",
   "description": "What this toolkit does with each coding agent host (hosts list --json): per capability, the toolkit's support (native, emulated, unsupported), the mechanism, the fallback when not native, and how the claim is known.",
   "type": "object",

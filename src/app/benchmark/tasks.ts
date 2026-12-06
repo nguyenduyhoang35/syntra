@@ -21,7 +21,7 @@ export interface BenchmarkTask {
 }
 
 const PACKAGE_ROOT = join(__dirname, '..', '..', '..');
-const TASK_SCHEMA = 'urn:ai-agent-setup:contracts:v1:benchmark-task';
+const TASK_SCHEMA = 'urn:syntra:contracts:v1:benchmark-task';
 
 const isDirectory = (path: string) => existsSync(path) && statSync(path).isDirectory();
 

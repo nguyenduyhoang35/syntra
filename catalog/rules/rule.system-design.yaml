@@ -1,4 +1,4 @@
-apiVersion: catalog.ai-agent-setup/v1
+apiVersion: catalog.syntra/v1
 kind: Rule
 id: rule.system-design
 name: System design

@@ -84,25 +84,25 @@ rules:
   # manifest. Only the toolkit writes there. A guard, not a security boundary: code that the agent runs
   # under the same OS account can still write files (docs/v2/08 §9.2).
   - id: safety.runtime-state-write
-    description: Run artifacts, gate configuration and install state under .ai-agent-setup are written by the toolkit only.
+    description: Run artifacts, gate configuration and install state under .syntra are written by the toolkit only.
     effect: deny
     match:
       paths:
-        - ".ai-agent-setup/**"
+        - ".syntra/**"
   - id: safety.runtime-state-shell-write
-    description: Shell commands must not write, move or delete files under .ai-agent-setup; use the toolkit CLI.
+    description: Shell commands must not write, move or delete files under .syntra; use the toolkit CLI.
     effect: deny
     match:
       ignoreCase: true
       commandRegex:
-        - ">>?\\s*[\"']?[^\\s|;&]*\\.ai-agent-setup[\\\\/]"
-        - "\\b(tee|mv|cp|rm|rmdir|touch|truncate|ln|chmod|rsync|install|dd|sed\\s+-i|set-content|add-content|out-file|new-item|remove-item|move-item|copy-item)\\b[^|;&]*\\.ai-agent-setup[\\\\/]"
+        - ">>?\\s*[\"']?[^\\s|;&]*\\.syntra[\\\\/]"
+        - "\\b(tee|mv|cp|rm|rmdir|touch|truncate|ln|chmod|rsync|install|dd|sed\\s+-i|set-content|add-content|out-file|new-item|remove-item|move-item|copy-item)\\b[^|;&]*\\.syntra[\\\\/]"
   - id: safety.runtime-state-shell-access
-    description: Other shell commands that touch .ai-agent-setup need explicit approval; read plans with the file tools.
+    description: Other shell commands that touch .syntra need explicit approval; read plans with the file tools.
     effect: ask
     match:
       commandRegex:
-        - "\\.ai-agent-setup[\\\\/]"
+        - "\\.syntra[\\\\/]"
   # Host configuration and hooks decide what every agent may run, including this policy's own hook.
   - id: safety.host-config-write
     description: Changing host settings, hooks, MCP servers or git hooks needs explicit approval; they decide what agents may run.
@@ -122,18 +122,18 @@ rules:
         - "\\b(tee|mv|cp|rm|touch|truncate|ln|chmod|install|dd|sed\\s+-i)\\b[^|;&]*(\\.claude[\\\\/](settings[^\\s/]*\\.json|hooks[\\\\/])|\\.codex[\\\\/](config\\.toml|hooks)|\\.mcp\\.json|\\.git[\\\\/](hooks[\\\\/]|config\\b))"
   # Integrity key (ADR-016), kept in the user's configuration directory, outside the project.
   - id: safety.integrity-key-access
-    description: The local integrity key (ai-agent-setup/keys in the user's configuration directory) is used by the toolkit only.
+    description: The local integrity key (syntra/keys in the user's configuration directory) is used by the toolkit only.
     effect: deny
     match:
       ignoreCase: true
       commandRegex:
         # The configuration directory as a path segment (quotes, case and wildcards after it do not
-        # matter); not the project's ".ai-agent-setup/" and not the CLI name "create-ai-agent-setup".
-        - "(?<![.\\w-])ai-agent-setup[\"']?[\\\\/]"
+        # matter); not the project's ".syntra/" and not the CLI name "create-syntra".
+        - "(?<![.\\w-])syntra[\"']?[\\\\/]"
       paths:
-        - "**/ai-agent-setup/keys/**"
+        - "**/syntra/keys/**"
       readPaths:
-        - "**/ai-agent-setup/keys/**"
+        - "**/syntra/keys/**"
 invariants:
   - id: safety.no-silent-overwrite
     description: Installer writes to user-modified or unmanaged files require a diff and recorded consent.

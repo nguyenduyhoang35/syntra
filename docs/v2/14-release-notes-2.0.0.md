@@ -1,15 +1,15 @@
-# 14. Release notes: create-ai-agent-setup 2.0.0
+# 14. Release notes: create-syntra 2.0.0
 
 > Released 2026-11-25 on the npm dist-tag `latest` (2.0.0-alpha.0 was on `next` the same day).
 > Signed off by the maintainer ([13](13-release-checklist.md)). 1.x gets security fixes until
-> 2027-05-25 (`npx create-ai-agent-setup@1`).
+> 2027-05-25.
 
 ## Highlights
 
 - **Generated, managed configuration.** The AI configuration comes from a catalog bundled with the
   package instead of a download from GitHub. It is installed as a transaction with a manifest, a
   diff before writing, backups and `rollback`. Files you changed are never overwritten: the new
-  version is written next to them as `<file>.ai-agent-setup.new`.
+  version is written next to them as `<file>.syntra.new`.
 - **Claude Code and Codex.** `--adapter claude-code` reproduces the V1 layout. `--adapter codex`
   writes `AGENTS.md`, `.agents/skills/` and `.codex/`.
 - **Existing projects.** `setup` adds the configuration to a project. `diff` shows every change

@@ -26,7 +26,7 @@ describe('context runtime: stored outputs', () => {
     expect(stored.text).not.toContain(TOKEN);
     expect(stored.meta.command).not.toContain(TOKEN);
     if (process.platform !== 'win32') expect(statSync(join(root, OUTPUTS_DIR, `${summary.id}.txt`)).mode & 0o777).toBe(0o600);
-    expect(readFileSync(join(root, '.ai-agent-setup/context/.gitignore'), 'utf8')).toContain('*');
+    expect(readFileSync(join(root, '.syntra/context/.gitignore'), 'utf8')).toContain('*');
 
     const { hits } = searchOutputs(root, 'refunds');
     expect(hits[0]).toMatchObject({ doc: summary.id });

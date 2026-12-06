@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From ai-agent-setup foundation impl.backend.ts.rbac 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
+// From Syntra foundation impl.backend.ts.rbac 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
 
 /** Who is asking. Roles come from your identity provider; never from the request body. */
 export interface Principal {

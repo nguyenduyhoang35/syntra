@@ -10,8 +10,8 @@ import { writeTree } from '../../helpers/fs-tree';
 import { REPO_ROOT } from '../../helpers/v1-cli';
 
 const validator = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas'));
-const RECORD = 'urn:ai-agent-setup:contracts:v1:gate-record';
-const REPORT = '.ai-agent-setup/reports/junit.xml';
+const RECORD = 'urn:syntra:contracts:v1:gate-record';
+const REPORT = '.syntra/reports/junit.xml';
 
 /** A tiny test runner: every export of tests/*.case.js is a test; results go to a JUnit report. */
 const RUNNER = `const fs = require('fs'), path = require('path');
@@ -25,7 +25,7 @@ for (const file of fs.readdirSync(dir).filter((name) => name.endsWith('.case.js'
     xml += '<testcase classname="' + esc(file) + '" name="' + esc(name) + '">' + (ok ? '' : '<failure message="failed"/>') + '</testcase>';
   }
 }
-fs.mkdirSync('.ai-agent-setup/reports', { recursive: true });
+fs.mkdirSync('.syntra/reports', { recursive: true });
 fs.writeFileSync('${REPORT}', xml + '</testsuite></testsuites>');
 process.exit(failed ? 1 : 0);
 `;

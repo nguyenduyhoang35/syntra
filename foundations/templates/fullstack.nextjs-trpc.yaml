@@ -1,4 +1,4 @@
-apiVersion: foundation.ai-agent-setup/v1
+apiVersion: foundation.syntra/v1
 kind: Template
 id: tpl.fullstack.nextjs-trpc
 name: Full-stack Next.js + tRPC app (TypeScript)
@@ -26,8 +26,8 @@ appliesTo:
 license: MIT
 provenance:
   origin: first-party
-  source: ai-agent-setup templates/fullstack
-  author: ai-agent-setup maintainers
+  source: syntra templates/fullstack
+  author: Syntra maintainers
   confidence: 0.6
   notes: Shipped since V1. Dependency ranges were written by hand and have not been re-audited for this registry.
 dependencies:

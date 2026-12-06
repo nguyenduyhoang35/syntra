@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From ai-agent-setup foundation impl.backend.ts.pagination 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
+// From Syntra foundation impl.backend.ts.pagination 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
 import { createHmac, timingSafeEqual } from 'node:crypto';
 
 export interface PageOptions {

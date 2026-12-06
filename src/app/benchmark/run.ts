@@ -24,7 +24,7 @@ import { loadSuite, type BenchmarkTask } from './tasks';
  * Nothing runs without the host CLI: a missing host stops the run before any trial.
  */
 const PACKAGE_ROOT = join(__dirname, '..', '..', '..');
-const BENCHMARK_REPORT_SCHEMA = 'urn:ai-agent-setup:contracts:v1:benchmark-report';
+const BENCHMARK_REPORT_SCHEMA = 'urn:syntra:contracts:v1:benchmark-report';
 const HOSTS: Record<BenchmarkHost, HostDelivery> = { 'claude-code': claudeCodeDelivery, codex: codexDelivery };
 
 export interface BenchmarkOptions {

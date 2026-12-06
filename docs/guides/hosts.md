@@ -6,9 +6,9 @@ place: the capability matrix in `src/adapters/common/host-matrix.ts`. Commands r
 logic elsewhere. This is a preview and not part of 2.1.2.
 
 ```bash
-npx create-ai-agent-setup hosts list            # the table below
-npx create-ai-agent-setup hosts show copilot    # mechanism, fallback, evidence and source per capability
-npx create-ai-agent-setup hosts check           # host programs on PATH and host files in this project
+npx create-syntra hosts list            # the table below
+npx create-syntra hosts show copilot    # mechanism, fallback, evidence and source per capability
+npx create-syntra hosts check           # host programs on PATH and host files in this project
 ```
 
 All three only read. `hosts check` looks for the program on PATH and for the host's files in the
@@ -54,8 +54,8 @@ write the four original hosts (Claude Code, Codex, Cursor, Windsurf), with the s
 Other hosts are written only when named:
 
 ```bash
-npx create-ai-agent-setup spec agents --host copilot,opencode,cline
-npx create-ai-agent-setup design export --agent cline
+npx create-syntra spec agents --host copilot,opencode,cline
+npx create-syntra design export --agent cline
 ```
 
 | Host | File | Scoped rule (design) | On-demand rule (spec) |

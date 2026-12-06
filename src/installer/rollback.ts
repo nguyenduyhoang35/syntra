@@ -21,7 +21,7 @@ function latestToRollBack(root: string): Journal | null {
  */
 export function rollback(root: string, { force = false }: { force?: boolean } = {}): RollbackResult {
   const journal = latestToRollBack(root);
-  if (!journal) throw new Error('Nothing to roll back: no committed ai-agent-setup transaction found');
+  if (!journal) throw new Error('Nothing to roll back: no committed Syntra transaction found');
   const { restored, removed } = restoreJournal(root, journal, force);
   saveJournal(root, { ...journal, status: 'rolled-back' });
   return { transactionId: journal.id, restored, removed };

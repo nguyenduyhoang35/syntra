@@ -11,7 +11,7 @@ import { writeTree } from '../../helpers/fs-tree';
 import { REPO_ROOT } from '../../helpers/v1-cli';
 
 const validator = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas'));
-const RECORD = 'urn:ai-agent-setup:contracts:v1:gate-record';
+const RECORD = 'urn:syntra:contracts:v1:gate-record';
 const RUN_ID = 'run-20261124T100000Z-abcdef';
 const SECRET = `ghp_${'Zx9'.repeat(12)}`; // synthetic
 
@@ -28,7 +28,7 @@ function project(gates: Record<string, string>, extra: Record<string, string> = 
   const files: Record<string, string> = { ...extra };
   for (const [name, body] of Object.entries(SCRIPTS)) files[`scripts/${name}`] = body;
   const config = { gates: Object.fromEntries(Object.entries(gates).map(([id, command]) => [id, { command }])) };
-  files['.ai-agent-setup/gates.json'] = JSON.stringify(config);
+  files['.syntra/gates.json'] = JSON.stringify(config);
   return { root: writeTree(files, 'gates-'), config };
 }
 
@@ -405,7 +405,7 @@ describe('runQualityGates (persistence)', () => {
   it('should store records, report and history in git-ignored folders with matching checksums', async () => {
     const { root } = project({ 'gate.build': node('ok.js'), 'gate.unit-tests': node('fail.js') });
     const outcome = await runQualityGates({ root, profileId: 'profile.starter' });
-    const runDir = join(root, '.ai-agent-setup', 'runs', outcome.report.runId);
+    const runDir = join(root, '.syntra', 'runs', outcome.report.runId);
     const record = JSON.parse(readFileSync(join(root, outcome.recordsDir, 'gate.build.json'), 'utf8')) as GateRecord;
     const log = record.evidence.find((item) => item.type === 'artifact')!;
 
@@ -413,9 +413,9 @@ describe('runQualityGates (persistence)', () => {
     expect(outcome.report.status).toBe('FAIL');
     expect(record).toMatchObject({ project: { name: expect.any(String) as unknown, commit: null }, environment: { node: process.version } });
     expect(`sha256:${createHash('sha256').update(readFileSync(join(root, log.artifact!))).digest('hex')}`).toBe(log.checksum);
-    expect(readFileSync(join(root, '.ai-agent-setup', 'runs', '.gitignore'), 'utf8')).toContain('*');
-    expect(readFileSync(join(root, '.ai-agent-setup', 'gates', '.gitignore'), 'utf8')).toContain('*');
-    expect(outcome.recordsDir).toBe(`.ai-agent-setup/runs/${outcome.report.runId}/gates/g1`);
+    expect(readFileSync(join(root, '.syntra', 'runs', '.gitignore'), 'utf8')).toContain('*');
+    expect(readFileSync(join(root, '.syntra', 'gates', '.gitignore'), 'utf8')).toContain('*');
+    expect(outcome.recordsDir).toBe(`.syntra/runs/${outcome.report.runId}/gates/g1`);
     expect(readFileSync(join(runDir, 'gates', 'g1', 'report.md'), 'utf8')).toContain('| gate.unit-tests | yes | FAIL |');
     expect(readGateHistory(root, 'gate.build')).toEqual([expect.objectContaining({ runId: outcome.report.runId, status: 'PASS' })]);
   });
@@ -435,7 +435,7 @@ describe('runQualityGates (persistence)', () => {
   });
 
   it('should keep required gates from the profile even if the config lists fewer', async () => {
-    const root = writeTree({ '.ai-agent-setup/gates.json': JSON.stringify({ required: ['gate.typecheck'] }) });
+    const root = writeTree({ '.syntra/gates.json': JSON.stringify({ required: ['gate.typecheck'] }) });
     const outcome = await runQualityGates({ root, profileId: 'profile.starter' });
 
     expect(outcome.report.required).toEqual(['gate.build', 'gate.unit-tests', 'gate.typecheck']);

@@ -153,7 +153,7 @@ export function tokensFromExisting(extracted: ExtractedSystem, base: TokenTree |
     kept.push(`font.body = ${font} (most used font)`);
   }
   const extensions = ((tree.$extensions ??= {}) as Record<string, unknown>);
-  const own = (extensions['ai-agent-setup'] ??= {}) as Record<string, unknown>;
+  const own = (extensions['syntra'] ??= {}) as Record<string, unknown>;
   own.extractedFrom = kept;
   if (filled.length) own.filledFromRecommendation = filled;
   return { tree, kept, filled, missing };

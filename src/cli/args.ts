@@ -119,7 +119,7 @@ export interface ParsedArgs {
 
 /**
  * Parses argv. A first argument that is not a command keeps the V1 meaning
- * (`create-ai-agent-setup my-app -t backend` creates `my-app`), except `help` and `version`: people type
+ * (`create-syntra my-app -t backend` creates `my-app`), except `help` and `version`: people type
  * them to look around, so they must not create a project (`create help` still does).
  */
 export function parseArgs(argv: readonly string[]): ParsedArgs {

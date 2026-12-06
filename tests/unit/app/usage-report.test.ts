@@ -82,7 +82,7 @@ describe('token usage in the execution report (W2.2-04)', () => {
     // The same empty transcript in a run whose plan was changed proves nothing.
     const tampered = run(root);
     delivery(root, tampered, { transcript: '' });
-    const planFile = join(root, '.ai-agent-setup', 'runs', tampered, 'execution-plan.json');
+    const planFile = join(root, '.syntra', 'runs', tampered, 'execution-plan.json');
     writeFileSync(planFile, readFileSync(planFile, 'utf8').replace('"revision": 1', '"revision": 7'));
     expect(statuses(root, [tampered])).toEqual([['NOT_RECORDED']]);
     expect(buildExecutionReport(root).usage.hosts[0]!.complete).toBe(false);

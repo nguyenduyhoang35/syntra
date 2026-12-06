@@ -7,12 +7,12 @@ import { createHash } from 'node:crypto';
  */
 export const AGENT_SKILL_NAME = 'spec-driven';
 export const AGENT_DESCRIPTION = 'Spec-driven work in this repository: specify, plan, implement task by task with checkpoints, verify through the gates, and change locked behavior only through a change proposal.';
-const MARKER = /^<!-- ai-agent-setup spec-driven; body sha256:([0-9a-f]{64}); regenerate with: npx create-ai-agent-setup spec agents -->$/m;
+const MARKER = /^<!-- syntra spec-driven; body sha256:([0-9a-f]{64}); regenerate with: npx create-syntra spec agents -->$/m;
 
 export const AGENT_BODY = `# Spec-driven development
 
 Use this when a request changes behavior: a feature, a fix, or a change to something already specified.
-Commands are \`npx create-ai-agent-setup spec <command>\`; each prints JSON with --json.
+Commands are \`npx create-syntra spec <command>\`; each prints JSON with --json.
 
 ## Start
 
@@ -25,7 +25,7 @@ Commands are \`npx create-ai-agent-setup spec <command>\`; each prints JSON with
 1. \`spec specify "<request>" --id <id>\` drafts specs/<id>/spec.md. Ask the person only the questions whose answer changes the result; record the rest as A-xxx assumptions.
 2. Write requirements (FR-xxx; NFR-xxx with numbers), each with Given/When/Then scenarios that name the test proving them, scope, out of scope, decisions (D-xxx), risks with rollback (R-xxx), contracts (C-xxx) and tasks (T-xxx with Covers, After, Files, Gates).
 3. \`spec analyze <id>\` scores readiness and lists contradictions and gaps. Fix them; do not lower the bar.
-4. \`spec plan <id>\` locks the spec. The lock copy under .ai-agent-setup is the authority.
+4. \`spec plan <id>\` locks the spec. The lock copy under .syntra is the authority.
 
 ## Implement
 
@@ -36,7 +36,7 @@ Commands are \`npx create-ai-agent-setup spec <command>\`; each prints JSON with
 ## Verify
 
 - \`spec verify <id>\` runs gate.spec-trace and the gates the tasks name. Only gate records decide PASS. A task you marked done is a claim, not a result.
-- FAIL or NOT_VERIFIED: fix the code or the test, never the scenario. Do not edit a locked spec, its lock, or anything under .ai-agent-setup to make a gate pass.
+- FAIL or NOT_VERIFIED: fix the code or the test, never the scenario. Do not edit a locked spec, its lock, or anything under .syntra to make a gate pass.
 
 ## Change locked behavior
 
@@ -53,7 +53,7 @@ Commands are \`npx create-ai-agent-setup spec <command>\`; each prints JSON with
 
 export const bodyDigest = (body: string = AGENT_BODY): string => createHash('sha256').update(body).digest('hex');
 
-export const agentMarker = (digest: string) => `<!-- ai-agent-setup spec-driven; body sha256:${digest}; regenerate with: npx create-ai-agent-setup spec agents -->`;
+export const agentMarker = (digest: string) => `<!-- syntra spec-driven; body sha256:${digest}; regenerate with: npx create-syntra spec agents -->`;
 
 export type AgentFileState = 'missing' | 'current' | 'outdated' | 'edited' | 'unmanaged';
 

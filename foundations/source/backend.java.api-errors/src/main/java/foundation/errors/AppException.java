@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From ai-agent-setup foundation impl.backend.java.api-errors 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
+// From Syntra foundation impl.backend.java.api-errors 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
 package foundation.errors;
 
 /** An expected, operational failure whose message is safe to show to the caller. */

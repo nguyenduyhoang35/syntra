@@ -6,10 +6,10 @@ toolkit: a team's own conventions, or a community collection. Packs are a previe
 ## Install a pack
 
 ```bash
-npx create-ai-agent-setup pack add ./packs/acme-mobile --by "Your Name"                 # a directory
-npx create-ai-agent-setup pack add git+https://git.example.com/acme/pack.git#v1.2.0 --by "Your Name"
-npx create-ai-agent-setup pack add acme:acme-mobile@1.2.0 --by "Your Name"               # a registry
-npx create-ai-agent-setup update                                                          # write it into the host files
+npx create-syntra pack add ./packs/acme-mobile --by "Your Name"                 # a directory
+npx create-syntra pack add git+https://git.example.com/acme/pack.git#v1.2.0 --by "Your Name"
+npx create-syntra pack add acme:acme-mobile@1.2.0 --by "Your Name"               # a registry
+npx create-syntra update                                                          # write it into the host files
 ```
 
 `pack add` fetches the pack, copies it to a temporary directory without following links, checks the copy
@@ -29,7 +29,7 @@ Answer those prompts yourself. The policy also asks before an agent writes host 
 (`.claude/settings*.json`, `.claude/hooks/`, `.codex/config.toml`, `.codex/hooks*`, `.mcp.json`,
 `.git/hooks/`, `.git/config`; rule `safety.host-config-write`).
 
-The pack is copied to `.ai-agent-setup/packs/<id>/`, and `.ai-agent-setup/packs.lock.json` records:
+The pack is copied to `.syntra/packs/<id>/`, and `.syntra/packs.lock.json` records:
 - its version and licence;
 - where it came from (directory, or git URL and the exact commit);
 - the sha256 digest of its files;
@@ -43,7 +43,7 @@ Commit both, so the team reviews the pack's text and everyone installs the same 
 
 The lock alone is not trusted. Anyone who can write the project, a pull request or an agent, can write
 a pack directory and a lock that matches it. So each install also records an approval in
-`.ai-agent-setup/pack-approvals/approvals.json` (ignored by git). The approval is signed with this
+`.syntra/pack-approvals/approvals.json` (ignored by git). The approval is signed with this
 machine's project key, which is kept outside the project. `setup` uses a pack only when its digest
 matches the lock and the approval matches the digest.
 
@@ -51,7 +51,7 @@ After you pull a pack that a teammate installed, `setup` stops with "not approve
 Read the pack's files, then approve it:
 
 ```bash
-npx create-ai-agent-setup pack approve acme-mobile --by "Your Name"
+npx create-syntra pack approve acme-mobile --by "Your Name"
 ```
 
 The command lists the files and the grants, and you type the pack id to confirm. If the lock changes
@@ -79,7 +79,7 @@ acme-mobile/
 ```
 
 ```yaml
-apiVersion: pack.ai-agent-setup/v1
+apiVersion: pack.syntra/v1
 id: acme-mobile
 name: Acme mobile
 version: 1.2.0
@@ -107,7 +107,7 @@ A pack is refused when it:
   `~~~!`: Claude Code runs both before the model reads a command or skill;
 - has invisible or direction-changing characters (Unicode format characters, tag characters, variation
   selectors), except a byte-order mark at the start of a file;
-- has the text `ai-agent-setup:`, which the toolkit uses to mark its own sections in host files;
+- has the text `syntra:`, which the toolkit uses to mark its own sections in host files;
 - adds tools, profiles, policies, schemas or hooks. A pack can therefore not run anything, change the
   permission policy, or choose what a profile installs;
 - has a body or resource path that is not one of the pack's own files;
@@ -138,7 +138,7 @@ someone edited since install is kept and reported as a conflict.
 
 A registry is a JSON index (`catalog/schemas/pack-index.schema.json`): for each pack version, the git
 URL, the commit and the digest its files must have. A pack is fetched at that commit and refused when its
-digest differs. Configure registries in `.ai-agent-setup/packs.json`:
+digest differs. Configure registries in `.syntra/packs.json`:
 
 ```json
 { "registries": { "acme": "https://intranet.example.com/syntra/index.json" } }
@@ -152,9 +152,9 @@ says so.
 ## Explorer
 
 ```bash
-npx create-ai-agent-setup explore release --kind skill        # search, filter by --kind, --domain, --pack
-npx create-ai-agent-setup explore show skill.acme-release     # metadata, permissions, the profiles that install it, the start of its text
-npx create-ai-agent-setup explore profile profile.standard    # what setup --profile profile.standard would install
+npx create-syntra explore release --kind skill        # search, filter by --kind, --domain, --pack
+npx create-syntra explore show skill.acme-release     # metadata, permissions, the profiles that install it, the start of its text
+npx create-syntra explore profile profile.standard    # what setup --profile profile.standard would install
 ```
 
 The explorer only reads. It shows the bundled catalog and the installed packs together, so you can see

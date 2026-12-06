@@ -11,9 +11,9 @@ import { safeProjectPath } from '../shared/project-path';
 import { appendText, ensureIgnoredDir, GATES_DIR, makeDirs, newRunId, projectIdentity, projectPath, readJsonLines, runDir, runFile, sha256, writeJson, writeText } from './run-files';
 
 const PACKAGE_ROOT = join(__dirname, '..', '..');
-const CONFIG_PATH = '.ai-agent-setup/gates.json';
-const RECORD_SCHEMA = 'urn:ai-agent-setup:contracts:v1:gate-record';
-const REPORT_SCHEMA = 'urn:ai-agent-setup:contracts:v1:gate-report';
+const CONFIG_PATH = '.syntra/gates.json';
+const RECORD_SCHEMA = 'urn:syntra:contracts:v1:gate-record';
+const REPORT_SCHEMA = 'urn:syntra:contracts:v1:gate-report';
 
 /** When lockfiles of several managers are present, the first of these wins. */
 const MANAGER_PRIORITY = ['pnpm', 'yarn', 'bun', 'npm'];
@@ -159,7 +159,7 @@ function baselineCache(root: string): BaselineCache {
   };
 }
 
-/** Runs the gates, stores records, report and history under .ai-agent-setup (git-ignored). */
+/** Runs the gates, stores records, report and history under .syntra (git-ignored). */
 export async function runQualityGates(options: GateRunOptions): Promise<GateRunOutcome> {
   const now = options.now ?? (() => new Date());
   const config = readGateConfig(options.root);

@@ -11,7 +11,7 @@ import { signedEvidence } from './runs';
  * listed with its status and makes the host's totals incomplete, and then no figure per accepted
  * outcome is given. An accepted outcome is a SUCCEEDED run.
  */
-export const HOST_USAGE_SCHEMA = 'urn:ai-agent-setup:contracts:v1:host-usage';
+export const HOST_USAGE_SCHEMA = 'urn:syntra:contracts:v1:host-usage';
 
 export const DELIVERY_USAGE = ['MEASURED', 'NOT_STARTED', 'NOT_REPORTED', 'UNSIGNED', 'NOT_RECORDED', 'INVALID'] as const;
 export type DeliveryUsageStatus = (typeof DELIVERY_USAGE)[number];

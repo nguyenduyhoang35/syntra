@@ -7,7 +7,7 @@ import { instructionPreamble } from '../common/instructions';
 import { writePolicyHook } from '../common/policy-hook';
 
 const SKILLS_DIR = '.agents/skills';
-const HOOK_DIR = '.codex/hooks/ai-agent-setup';
+const HOOK_DIR = '.codex/hooks/syntra';
 // Codex runs hooks in the session cwd with no project-root variable; its docs recommend git's root.
 const HOOK_COMMAND = `node "$(git rev-parse --show-toplevel)/${HOOK_DIR}/policy-check.cjs" --host codex`;
 /** Default sandbox and approval for generated projects (open question OQ-10, docs/v2/10). */
@@ -87,7 +87,7 @@ function writeConfig(context: GenerationContext): void {
 
 function writeHooks(context: GenerationContext): void {
   writePolicyHook(context, HOOK_DIR);
-  const handler = { type: 'command', command: HOOK_COMMAND, timeout: 30, statusMessage: 'Checking ai-agent-setup policy' };
+  const handler = { type: 'command', command: HOOK_COMMAND, timeout: 30, statusMessage: 'Checking Syntra policy' };
   context.operations.push({
     kind: 'merge-json',
     path: '.codex/hooks.json',

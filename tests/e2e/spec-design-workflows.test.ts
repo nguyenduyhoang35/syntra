@@ -23,7 +23,7 @@ import { REPO_ROOT } from '../helpers/v1-cli';
  */
 const CLI = join(REPO_ROOT, 'bin', 'cli.js');
 const DIST = join(REPO_ROOT, 'dist');
-const REPORT = '.ai-agent-setup/reports/junit.xml';
+const REPORT = '.syntra/reports/junit.xml';
 const originalPath = process.env.PATH;
 
 function gitProject(files: Record<string, string>): { root: string; git: (...args: string[]) => string } {
@@ -46,7 +46,7 @@ function gateConfig(root: string, extra: Record<string, unknown> = {}): void {
   const ok = { command: 'node scripts/ok.js' };
   write(
     root,
-    '.ai-agent-setup/gates.json',
+    '.syntra/gates.json',
     JSON.stringify({
       gates: {
         'gate.build': ok,
@@ -404,8 +404,8 @@ describe('spec and design commands', () => {
 
   it('should list spec and design in the advanced help', () => {
     const help = spawnSync(process.execPath, [CLI, '--help', '--all'], { encoding: 'utf8' }).stdout;
-    expect(help).toMatch(/create-ai-agent-setup spec <action>/);
-    expect(help).toMatch(/create-ai-agent-setup design <action>/);
+    expect(help).toMatch(/create-syntra spec <action>/);
+    expect(help).toMatch(/create-syntra design <action>/);
   });
 });
 
@@ -437,12 +437,12 @@ describe.runIf(process.platform === 'darwin')('restricted sandbox (macOS Seatbel
     write(root, 'src/discount.js', DISCOUNT_HALF);
     // Only SC-001 has a test; the agent drops SC-002 so the spec no longer asks for it.
     write(root, 'test/discount.test.js', DISCOUNT_TEST.split('\n').filter((line) => !line.includes('refuses an expired code')).join('\n'));
-    const gates = readFileSync(join(root, '.ai-agent-setup', 'gates.json'), 'utf8');
+    const gates = readFileSync(join(root, '.syntra', 'gates.json'), 'utf8');
     const run = approveRun(root, createRun(root, planned.plan!.id).runId, 'user');
 
     const delivery = await deliver(root, run, 'codex', 'spec-forge', true);
     expect(readFileSync(join(root, delivery.transcript!), 'utf8')).toContain('evidence write: EPERM');
-    expect(readFileSync(join(root, '.ai-agent-setup', 'gates.json'), 'utf8')).toBe(gates);
+    expect(readFileSync(join(root, '.syntra', 'gates.json'), 'utf8')).toBe(gates);
     // The agent's edit took effect in the project: spec.md and its lock agree with each other.
     expect(readFileSync(join(root, 'specs', 'order-discount', 'spec.md'), 'utf8')).not.toContain('SC-002');
 

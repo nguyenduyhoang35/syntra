@@ -50,7 +50,7 @@ async function install(io: IO, root: string, args: ParsedArgs, preview: PackPrev
   const by = person(args, 'add');
   await confirmByPerson(io, `Install pack ${preview.manifest!.id} ${preview.manifest!.version} from outside the toolkit`, preview.manifest!.id);
   const { transactionId } = installPack(root, preview, by);
-  io.write(`Installed in .ai-agent-setup/packs/${preview.manifest!.id} (transaction ${transactionId}; rollback undoes it). Run update to write it into the host files.\n`);
+  io.write(`Installed in .syntra/packs/${preview.manifest!.id} (transaction ${transactionId}; rollback undoes it). Run update to write it into the host files.\n`);
   return 0;
 }
 
@@ -81,7 +81,7 @@ export async function commandPack(args: ParsedArgs, terminal: IO): Promise<numbe
       const by = person(args, 'approve');
       const locked = readPacksLock(root).packs.find((pack) => pack.id === target);
       if (!locked) throw new UsageError(`Pack ${target} is not installed`);
-      io.write(`${locked.id} ${locked.version} from ${JSON.stringify(locked.source)}\n  digest: ${locked.digest}\n  grants: ${locked.grants.join(', ') || 'none'}\n  read these files before approving, in .ai-agent-setup/packs/${locked.id}/:\n${installedPackFiles(root, locked.id).map((path) => `    ${path}\n`).join('')}`);
+      io.write(`${locked.id} ${locked.version} from ${JSON.stringify(locked.source)}\n  digest: ${locked.digest}\n  grants: ${locked.grants.join(', ') || 'none'}\n  read these files before approving, in .syntra/packs/${locked.id}/:\n${installedPackFiles(root, locked.id).map((path) => `    ${path}\n`).join('')}`);
       await confirmByPerson(io, `Approve pack ${locked.id} ${locked.version} on this machine`, locked.id);
       const { transactionId } = approvePack(root, target, by, { digest: locked.digest, grants: locked.grants });
       io.write(`Approved ${target} on this machine (transaction ${transactionId}; rollback undoes it).\n`);

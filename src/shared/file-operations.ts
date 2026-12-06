@@ -27,7 +27,7 @@ export type FileOperation =
       source: string | null;
     };
 
-export const SECTION_PREFIX = 'ai-agent-setup';
+export const SECTION_PREFIX = 'syntra';
 
 export function sectionMarkers(marker: string, style: 'html' | 'hash'): { begin: string; end: string } {
   return style === 'html'

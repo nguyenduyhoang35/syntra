@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From ai-agent-setup foundation impl.backend.ts.structured-logger 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
+// From Syntra foundation impl.backend.ts.structured-logger 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
 
 export type Level = 'debug' | 'info' | 'warn' | 'error';
 const RANK: Record<Level, number> = { debug: 10, info: 20, warn: 30, error: 40 };

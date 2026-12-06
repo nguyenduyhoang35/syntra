@@ -93,7 +93,7 @@ The command prints the steps and marks the ones whose files already exist.
   1. `spec constitution` writes the project principles, and later locks record their digest.
   2. Then: specify → analyze → plan → implement task by task → verify.
 - **Brownfield**
-  1. `spec discover` writes `.ai-agent-setup/spec/discovery.json`: modules, languages, entry points,
+  1. `spec discover` writes `.syntra/spec/discovery.json`: modules, languages, entry points,
      existing tests and gates.
   2. `spec baseline` writes `baseline.json`: the gate statuses before the work starts.
   3. `spec impact --files …` or `spec impact --since <ref>` reuses the impact engine.
@@ -112,14 +112,14 @@ The command prints the steps and marks the ones whose files already exist.
 
 ## 5. Context engineering
 
-- **`spec context <id> <task> [--budget bytes]`:** writes `.ai-agent-setup/spec/context/<id>/<task>.json`.
+- **`spec context <id> <task> [--budget bytes]`:** writes `.syntra/spec/context/<id>/<task>.json`.
   - The package holds the task, its requirements and scenarios, the MUST principles, the
     contracts, decisions and risks it touches, its file list, and the tasks it waits for.
   - The default budget is 12 KiB.
   - When the budget is tight, the lowest-priority items are dropped and listed. The task, its
     acceptance and the MUST principles are never dropped.
 - **`spec checkpoint <id> <task> <state> --reason "…"`:** records progress in
-  `.ai-agent-setup/spec-state/<id>.json`.
+  `.syntra/spec-state/<id>.json`.
   - A checkpoint is a claim, not evidence. `gate.spec-tasks` checks it: a `done` task must have its
     files present, `blocked` fails, and `deferred` stays NOT_VERIFIED.
 - **`spec resume <id>`:** prints the next runnable tasks, the blocked ones, the context packages that
@@ -130,7 +130,7 @@ The command prints the steps and marks the ones whose files already exist.
 ## 6. Gates
 
 All four return only PASS, FAIL or NOT_VERIFIED. None of them is required by a profile. Add them to
-`.ai-agent-setup/gates.json` to require them.
+`.syntra/gates.json` to require them.
 
 | Gate | PASS | FAIL | NOT_VERIFIED |
 |---|---|---|---|
@@ -139,9 +139,9 @@ All four return only PASS, FAIL or NOT_VERIFIED. None of them is required by a p
 | `gate.spec-tasks` | every task is recorded `done` and its files exist | a task is `blocked`, or `done` with files missing | a task is pending, in progress or deferred |
 | `gate.spec-change` | every active change reviews clean and its lock equals the authority copy | review errors, or the change lock was edited after apply | no active change, or not applied yet |
 
-**Tamper resistance.** Spec Core keeps authority copies of the locks under `.ai-agent-setup/`, and
+**Tamper resistance.** Spec Core keeps authority copies of the locks under `.syntra/`, and
 sandboxed agents can only read that directory. Change locks follow the same rule:
-`.ai-agent-setup/spec-change-locks/<spec>--<change>.json`. As a result:
+`.syntra/spec-change-locks/<spec>--<change>.json`. As a result:
 
 - an agent that edits `change.lock.json` or `spec.md` gets FAIL or NOT_VERIFIED, never PASS;
 - an agent cannot drop a scenario to turn a FAIL into a PASS without a new signed lock.

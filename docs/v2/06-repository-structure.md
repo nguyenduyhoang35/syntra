@@ -17,7 +17,7 @@ repository (EXECUTION-SPECIFICATION §12).
 ## 2. Current structure (EXISTING, `51bfc3a`)
 
 ```
-ai-agent-setup/
+syntra/
 ├── bin/cli.js                 # entire V1 CLI (1,404 lines, CommonJS)
 ├── scripts/                   # compile-skills.js, create-project.js, init.sh (not shipped)
 ├── templates/                 # 7 app templates + ui-configs + copies of .claude/.agents (shipped)

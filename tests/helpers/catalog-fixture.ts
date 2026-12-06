@@ -19,7 +19,7 @@ const KIND_DIRS: Record<string, string> = {
 
 function envelope(kind: string, id: string, category: string): Entry {
   return {
-    apiVersion: 'catalog.ai-agent-setup/v1',
+    apiVersion: 'catalog.syntra/v1',
     kind,
     id,
     name: id,

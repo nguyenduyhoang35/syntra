@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:gate-report",
+  "$id": "urn:syntra:contracts:v1:gate-report",
   "title": "Quality gate report",
   "description": "One invocation of the Quality Gate Engine (V2.2, W2.2-05): every gate record and the overall status. PASS only when every required gate passed; totals must agree with the records (checked in code).",
   "type": "object",
@@ -15,12 +15,12 @@
       "additionalProperties": false,
       "properties": { "name": { "type": "string", "minLength": 1 }, "commit": { "type": ["string", "null"] }, "dirty": { "type": "boolean" } }
     },
-    "startedAt": { "$ref": "urn:ai-agent-setup:contracts:v1:gate-record#/$defs/timestamp" },
-    "endedAt": { "$ref": "urn:ai-agent-setup:contracts:v1:gate-record#/$defs/timestamp" },
+    "startedAt": { "$ref": "urn:syntra:contracts:v1:gate-record#/$defs/timestamp" },
+    "endedAt": { "$ref": "urn:syntra:contracts:v1:gate-record#/$defs/timestamp" },
     "status": { "enum": ["PASS", "FAIL", "NOT_VERIFIED"] },
     "reason": { "type": "string", "minLength": 1 },
-    "required": { "type": "array", "items": { "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/gateId" }, "uniqueItems": true },
-    "records": { "type": "array", "items": { "$ref": "urn:ai-agent-setup:contracts:v1:gate-record" } },
+    "required": { "type": "array", "items": { "$ref": "urn:syntra:catalog:v1:envelope#/$defs/gateId" }, "uniqueItems": true },
+    "records": { "type": "array", "items": { "$ref": "urn:syntra:contracts:v1:gate-record" } },
     "summary": {
       "type": "object",
       "required": ["PASS", "FAIL", "NOT_VERIFIED"],

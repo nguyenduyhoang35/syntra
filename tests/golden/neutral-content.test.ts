@@ -14,7 +14,7 @@ import { REPO_ROOT } from '../helpers/v1-cli';
  */
 const report = validateCatalog(join(REPO_ROOT, 'catalog'));
 const registry = new Registry(report.entries);
-const JAVASCRIPT = /\b(npm (test|run|install|audit)|npx (?!create-ai-agent-setup)|prisma|express(\.js)?\b(?= |,)|node\.js|next\.js|react|expo|vitest|jest|zod|tailwind|bullmq)\b|```(js|javascript|ts|typescript|tsx)\b|console\.log|code-style\.md/i;
+const JAVASCRIPT = /\b(npm (test|run|install|audit)|npx (?!create-syntra)|prisma|express(\.js)?\b(?= |,)|node\.js|next\.js|react|expo|vitest|jest|zod|tailwind|bullmq)\b|```(js|javascript|ts|typescript|tsx)\b|console\.log|code-style\.md/i;
 const NEUTRAL = ['build', 'debug', 'deploy', 'plan', 'review', 'simplify', 'test'];
 const NEUTRAL_AGENTS = ['backend', 'frontend', 'mobile', 'qa', 'security-auditor', 'systems-architect'];
 

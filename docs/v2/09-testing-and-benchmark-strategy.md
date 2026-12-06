@@ -153,7 +153,7 @@ will use the same comparison once it exists (W2.2-02, W2.2-03).
 | Arm | Configuration |
 |---|---|
 | A: Baseline | Host with no toolkit configuration (empty `.claude/`/`AGENTS.md`, default permissions) |
-| B: V1 | Configuration produced by `create-ai-agent-setup@1.6.1` (pinned content, F-07) |
+| B: V1 | Configuration produced by V1 1.6.1 (pinned content, F-07) |
 | C: V2 | Configuration produced by the V2 release candidate, default profile, hybrid mode auto-accepted |
 
 ### 5.2 Controls (identical across arms)

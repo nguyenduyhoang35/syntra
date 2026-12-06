@@ -1,13 +1,12 @@
-# Migrating from V1 (create-ai-agent-setup 1.x)
+# Migrating from V1 (1.x)
 
-This guide is for people who created a project with `create-ai-agent-setup` 1.x, or copied the V1
-`.claude/` folder into a project, and want to move to V2, now called Syntra. The CLI keeps the name
-`create-ai-agent-setup`. V2 is not on npm yet: npm serves 1.x, so `npx create-ai-agent-setup` gives you
-1.x. Until V2 is published, build it from source as the [README](../../README.md#install) shows and run
-the commands below as `node <path-to-syntra>/bin/cli.js` in place of `create-ai-agent-setup`.
+This guide is for people who created a project with the V1 project generator (1.x), or copied the V1
+`.claude/` folder into a project, and want to move to Syntra. Syntra is not on npm yet: until it is,
+build it from source as the [README](../../README.md#install) shows and run the commands below as
+`node <path-to-syntra>/bin/cli.js` in place of `create-syntra`.
 
 **Short version:** V2 never changes your V1 files silently. Run `diff`, then `setup --yes`; review the
-`*.ai-agent-setup.new` files it writes next to yours; remove the broad V1 `allow` rules; run `doctor`.
+`*.syntra.new` files it writes next to yours; remove the broad V1 `allow` rules; run `doctor`.
 `rollback` undoes everything.
 
 ## 1. What changes when you create a new project
@@ -22,7 +21,7 @@ the commands below as `node <path-to-syntra>/bin/cli.js` in place of `create-ai-
 | `.claude/settings.json` | broad `allow` list (`Bash(rm *)`, `Bash(curl *)`, `Edit(*)`, …) plus the maintainer's machine paths | no `allow` list; destructive commands are `ask`; a policy hook checks every command and write |
 | Hooks | 7 shell scripts that never received their input (inert) | one policy hook that reads the host's JSON input and asks or blocks |
 | `.claude/CLAUDE.md` | V1 document | managed section (workflows, agents, quality gates, safety) |
-| Install record | none | `.ai-agent-setup/manifest.json`; `doctor` and `rollback` work |
+| Install record | none | `.syntra/manifest.json`; `doctor` and `rollback` work |
 | Unknown options | silently ignored | error |
 | Project named `setup`, `doctor`, … | allowed | use `create setup` (these names are commands now) |
 | Git commit failure | aborted with a half-created project | warns; the project is complete |
@@ -35,7 +34,7 @@ Start from a clean git working tree so every change is easy to review.
 1. **Preview.** Nothing is written:
 
    ```bash
-   create-ai-agent-setup diff .
+   create-syntra diff .
    ```
 
    Lines marked `create` are new files, `merge` adds managed content to a file you keep, and
@@ -44,7 +43,7 @@ Start from a clean git working tree so every change is easy to review.
 2. **Apply.**
 
    ```bash
-   create-ai-agent-setup setup . --yes
+   create-syntra setup . --yes
    ```
 
    What happens to V1 files:
@@ -54,24 +53,24 @@ Start from a clean git working tree so every change is easy to review.
    - V1 rules whose content is unchanged in V2 (for example `.claude/rules/security.md`) are adopted
      as managed files without changes.
    - Where the V2 version differs (agents and skills gain frontmatter, path-scoped rules gain
-     `paths:`), V2 writes `<file>.ai-agent-setup.new` next to yours. Claude Code does not load these
+     `paths:`), V2 writes `<file>.syntra.new` next to yours. Claude Code does not load these
      `.new` files.
 
 3. **Review the `.new` files.**
 
    ```bash
-   find . -name '*.ai-agent-setup.new'
-   diff -u .claude/agents/backend.md .claude/agents/backend.md.ai-agent-setup.new
+   find . -name '*.syntra.new'
+   diff -u .claude/agents/backend.md .claude/agents/backend.md.syntra.new
    ```
 
    To let V2 manage those files (recommended if you never edited them), re-run with backups:
 
    ```bash
-   create-ai-agent-setup setup . --yes --strategy backup-overwrite
+   create-syntra setup . --yes --strategy backup-overwrite
    ```
 
-   Your versions are saved in `.ai-agent-setup/backups/<transaction>/`, and `rollback` restores
-   them. Then delete the leftover `*.ai-agent-setup.new` files.
+   Your versions are saved in `.syntra/backups/<transaction>/`, and `rollback` restores
+   them. Then delete the leftover `*.syntra.new` files.
 
 4. **Remove the broad V1 permissions.** `setup` warns with `W_V1_PERMISSIONS` but does not delete
    your configuration. In `.claude/settings.json`, review `permissions.allow` and remove entries you
@@ -83,26 +82,26 @@ Start from a clean git working tree so every change is easy to review.
    `PostToolUse/*.sh` and `Lifecycle/*.sh` in `settings.json`. In projects created before
    2026-12-03 the first two groups read a `$TOOL_INPUT` variable that Claude Code does not provide,
    so they never did anything; newer 1.x projects download working copies. The V2 policy hook
-   (`.claude/hooks/ai-agent-setup/policy-check.cjs`) replaces the secret scan. Remove the old entries
+   (`.claude/hooks/syntra/policy-check.cjs`) replaces the secret scan. Remove the old entries
    and scripts if you do not use them for something else.
 
 6. **Check and commit.**
 
    ```bash
-   create-ai-agent-setup doctor .
+   create-syntra doctor .
    git add -A && git commit -m "chore: adopt the Syntra configuration"
    ```
 
-   Commit `.ai-agent-setup/manifest.json`; `backups/` and `transactions/` are git-ignored.
+   Commit `.syntra/manifest.json`; `backups/` and `transactions/` are git-ignored.
 
-**Undo at any step:** `create-ai-agent-setup rollback .` restores the previous state byte for byte.
+**Undo at any step:** `create-syntra rollback .` restores the previous state byte for byte.
 Run it again to step further back. It refuses when a file changed after the install; `--force`
 discards those later changes.
 
 ## 3. Add Codex
 
 ```bash
-create-ai-agent-setup setup . --yes --adapter claude-code,codex
+create-syntra setup . --yes --adapter claude-code,codex
 ```
 
 Codex gets a managed section in `AGENTS.md`, skills in `.agents/skills/`, agents in

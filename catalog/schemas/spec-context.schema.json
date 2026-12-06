@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:spec-context",
+  "$id": "urn:syntra:contracts:v1:spec-context",
   "title": "Spec task context package",
   "description": "The minimal context `spec context` builds for one task, trimmed to a byte budget, with the digest of the inputs it was built from (stale when they change).",
   "type": "object",
@@ -22,7 +22,7 @@
       "const": "spec-context/v1"
     },
     "spec": {
-      "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/slug"
+      "$ref": "urn:syntra:catalog:v1:envelope#/$defs/slug"
     },
     "task": {
       "type": "string",

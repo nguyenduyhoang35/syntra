@@ -12,7 +12,7 @@ import { appendJournal } from './journal';
  * fetches the parts it needs by search or by line range. Secrets and personal data the redaction
  * patterns know are removed before anything is written; nothing leaves the machine.
  */
-export const CONTEXT_DIR = '.ai-agent-setup/context';
+export const CONTEXT_DIR = '.syntra/context';
 export const OUTPUTS_DIR = `${CONTEXT_DIR}/outputs`;
 /** Every output together; the oldest go first when a new one would pass it. */
 export const MAX_TOTAL_BYTES = 64 * 1024 * 1024;

@@ -32,7 +32,7 @@ function approvedRun(): { root: string; plan: ExecutionPlan } {
   const root = projectWithPlan();
   const draft = createRun(root, PLAN_ID);
   // Review: the human-readable plan the user approves.
-  expect(readFileSync(join(root, '.ai-agent-setup', 'runs', draft.runId, 'execution-plan.md'), 'utf8')).toBe(renderExecutionPlan(draft));
+  expect(readFileSync(join(root, '.syntra', 'runs', draft.runId, 'execution-plan.md'), 'utf8')).toBe(renderExecutionPlan(draft));
   return { root, plan: approveRun(root, draft.runId, 'user') };
 }
 
@@ -260,7 +260,7 @@ describe.skipIf(process.platform === 'win32')('host delivery end to end (fake ho
     });
     // Under a loaded machine the CLI can take seconds to start: wait for the host's first event
     // (so the SIGINT handler is installed) before pressing Ctrl-C, and fail clearly if it never comes.
-    const started = () => readFileSync(join(root, '.ai-agent-setup', 'runs', plan.runId, 'events.jsonl'), 'utf8').includes('STEP_STARTED');
+    const started = () => readFileSync(join(root, '.syntra', 'runs', plan.runId, 'events.jsonl'), 'utf8').includes('STEP_STARTED');
     for (let tries = 0; tries < 400 && !started(); tries += 1) {
       await new Promise((resolveWait) => setTimeout(resolveWait, 100));
     }
@@ -293,7 +293,7 @@ describe.skipIf(process.platform === 'win32')('host delivery end to end (fake ho
     const delivery = await deliver(root, plan, 'codex', 'leak');
     const transcript = readFileSync(join(root, delivery.transcript!), 'utf8');
 
-    expect(delivery.transcript!.startsWith(`.ai-agent-setup/runs/${plan.runId}/evidence/host-codex-`)).toBe(true);
+    expect(delivery.transcript!.startsWith(`.syntra/runs/${plan.runId}/evidence/host-codex-`)).toBe(true);
     expect(transcript).not.toContain('Zq7Zq7');
     expect(transcript.trim().split('\n').every((line) => typeof JSON.parse(line) === 'object')).toBe(true);
     expect(transcript).toContain('[REDACTED');

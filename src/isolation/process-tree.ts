@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 
 /** Environment variable carrying the per-launch mark; every process of the launch inherits it. */
-export const RUN_MARK_ENV = 'AI_AGENT_SETUP_RUN_MARK';
+export const RUN_MARK_ENV = 'SYNTRA_RUN_MARK';
 
 interface ProcessRow {
   pid: number;

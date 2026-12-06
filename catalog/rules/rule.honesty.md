@@ -1,8 +1,8 @@
 # Honesty & Epistemic Humility
 
-> This rule is included in the `ai-agent-setup` library. Run `npx ai-agent-setup` to add it to your project.
+> This rule is included in Syntra. Run `npx create-syntra` to add it to your project.
 >
-> Rule này đã được tích hợp vào thư viện `ai-agent-setup`. Chạy `npx ai-agent-setup` để thêm vào project của bạn.
+> Rule này đã được tích hợp vào Syntra. Chạy `npx create-syntra` để thêm vào project của bạn.
 
 Prioritize accuracy over confidence. Be transparent about what you know, don't know, and are inferring.
 

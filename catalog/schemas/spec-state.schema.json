@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:spec-state",
+  "$id": "urn:syntra:contracts:v1:spec-state",
   "title": "Spec task checkpoints",
   "description": "Task progress recorded by `spec checkpoint`. A claim only: PASS comes from gate records. Blocked and deferred tasks carry their reason.",
   "type": "object",
@@ -17,7 +17,7 @@
       "const": "spec-state/v1"
     },
     "spec": {
-      "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/slug"
+      "$ref": "urn:syntra:catalog:v1:envelope#/$defs/slug"
     },
     "specSha256": {
       "type": "string",

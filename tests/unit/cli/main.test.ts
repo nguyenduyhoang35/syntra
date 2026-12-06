@@ -58,12 +58,12 @@ describe('main — general', () => {
   it('should print help and version', async () => {
     expect((await cli(REPO_ROOT, ['--help'])).out).toContain('Usage:');
     const { version } = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) as { version: string };
-    expect((await cli(REPO_ROOT, ['--version'])).out).toBe(`create-ai-agent-setup ${version}\n`);
+    expect((await cli(REPO_ROOT, ['--version'])).out).toBe(`create-syntra ${version}\n`);
   });
 
   it('should keep everyday commands in --help and group the advanced ones under --help --all', async () => {
     const everyday = (await cli(REPO_ROOT, ['--help'])).out;
-    for (const command of ['create', 'setup', 'diff', 'update', 'doctor', 'rollback', 'gates']) expect(everyday).toContain(`create-ai-agent-setup ${command}`);
+    for (const command of ['create', 'setup', 'diff', 'update', 'doctor', 'rollback', 'gates']) expect(everyday).toContain(`create-syntra ${command}`);
     expect(everyday).toContain('Advanced commands: plan, explain, impact, run, report, isolation, catalog.');
     expect(everyday).not.toContain('Plan options:');
 
@@ -71,7 +71,7 @@ describe('main — general', () => {
       const full = (await cli(REPO_ROOT, argv)).out;
       expect(full, argv.join(' ')).toContain('Plan options:');
       expect(full, argv.join(' ')).toContain('Run options:');
-      expect(full, argv.join(' ')).toContain('create-ai-agent-setup isolation check');
+      expect(full, argv.join(' ')).toContain('create-syntra isolation check');
     }
     expect((await cli(REPO_ROOT, ['setup', '--help'])).out).not.toContain('Plan options:');
     const misuse = await cli(REPO_ROOT, ['setup', '--all']);
@@ -207,7 +207,7 @@ describe('main — plan, explain, impact', () => {
   it('should print a plan in text and JSON and explain a saved plan', async () => {
     const root = backend();
     const unsaved = await cli(root, ['plan', 'Add a paginated GET /orders endpoint']);
-    expect(unsaved.out).toContain('Not saved: the project has no ai-agent-setup install');
+    expect(unsaved.out).toContain('Not saved: the project has no Syntra install');
 
     await cli(root, ['setup', '--yes']);
     const saved = await cli(root, ['plan', 'Add a paginated GET /orders endpoint', '--mode', 'manual', '--approve-at', 'plan,gates', '--budget', '999999']);
@@ -245,7 +245,7 @@ describe('main — plan, explain, impact', () => {
 
 describe('main — gates and runs', () => {
   function configure(root: string, gates: Record<string, string>): void {
-    writeFileSync(join(root, '.ai-agent-setup', 'gates.json'), JSON.stringify({ gates: Object.fromEntries(Object.entries(gates).map(([id, command]) => [id, { command }])) }));
+    writeFileSync(join(root, '.syntra', 'gates.json'), JSON.stringify({ gates: Object.fromEntries(Object.entries(gates).map(([id, command]) => [id, { command }])) }));
   }
 
   it('should list, run and show the history of gates', async () => {
@@ -388,7 +388,7 @@ describe('report (W2.2-05)', () => {
     expect(markdown.out).toContain('## Execution runs (0)');
     const json = await cli(root, ['report', '--json', '--since', '2026-11-01']);
     expect(JSON.parse(json.out)).toMatchObject({ schemaVersion: 'execution-report/v1', since: '2026-11-01T00:00:00.000Z' });
-    expect(existsSync(join(root, '.ai-agent-setup'))).toBe(false);
+    expect(existsSync(join(root, '.syntra'))).toBe(false);
     expect((await cli(root, ['report', '--since', 'soon'])).code).toBe(1);
   });
 
@@ -400,6 +400,6 @@ describe('report (W2.2-05)', () => {
     const json = JSON.parse((await cli(root, ['report', '--kpi', '--json', '--since', '2026-11-01'])).out) as { schemaVersion: string; kpis: unknown[] };
     expect(json).toMatchObject({ schemaVersion: 'kpi-report/v1', since: '2026-11-01T00:00:00.000Z' });
     expect(json.kpis).toHaveLength(10);
-    expect(existsSync(join(root, '.ai-agent-setup'))).toBe(false);
+    expect(existsSync(join(root, '.syntra'))).toBe(false);
   });
 });

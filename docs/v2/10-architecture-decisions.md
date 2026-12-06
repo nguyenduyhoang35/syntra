@@ -130,7 +130,7 @@ No approval is implied for anything outside ADR-001–009 and ADR-014–016; ADR
 - **Decision:**
   - The Universal Core owns a versioned **ExecutionPlan** contract and its run artifacts, which are
     local and git-ignored:
-    `.ai-agent-setup/runs/<run-id>/{execution-plan.json, execution-plan.md, execution-state.json, events.jsonl, result.json, evidence/}`.
+    `.syntra/runs/<run-id>/{execution-plan.json, execution-plan.md, execution-state.json, events.jsonl, result.json, evidence/}`.
   - An approved plan is immutable; a change of scope produces a new plan revision. Every step has a
     stable id, dependencies, inputs, expected outputs, verification criteria, permissions, risk and
     approval requirements.
@@ -293,7 +293,7 @@ anomalies), but they no longer influence the state.
   stored next to the data does not help when both can be rewritten.
 - **Decision:**
   - A per-project HMAC-SHA256 key is created by the toolkit in the user's configuration directory
-    (`ai-agent-setup/keys`, mode 0600, never in the project or the repository).
+    (`syntra/keys`, mode 0600, never in the project or the repository).
   - The toolkit signs the plan approval (run, revision, digest, approver, time), every event it
     appends (position + exact line, in `integrity.jsonl` next to an unchanged `events.jsonl`) and
     the checksums of the evidence it records with an event (gate records, gate logs, host transcript).
@@ -321,6 +321,41 @@ anomalies), but they no longer influence the state.
 - **Consequences:** (+) tampering through host tools and ordinary scripts that do not read the key is
   detected and cannot produce SUCCEEDED. (−) Not a boundary against code the agent runs under the
   same OS account; the result reports what was verified, not more.
+
+### ADR-030: Rename to Syntra, with no compatibility for the earlier name
+
+- **Status:** Accepted. The maintainer asked on 2026-12-06 for the product to drop its earlier name
+  everywhere; the technical choices below were made by the implementer.
+- **Context:** The repository moved to `nguyenduyhoang35/syntra`. The earlier name appeared in the
+  npm package and CLI, the project state directory, managed-section markers in host files, hook
+  directories, environment variables, contract identifiers and entry `apiVersion`s, 1,249 times in
+  544 files. On npm, `syntra` belongs to an unrelated package; `create-syntra` is unused.
+- **Decision:**
+  - npm package and the only `bin`: `create-syntra` (`npm create syntra` resolves to it). No `syntra`
+    bin: it would teach `npx syntra`, which runs the unrelated package. The docs warn against it.
+  - Project state `.syntra/`; conflict copies `<file>.syntra.new`; sections
+    `syntra:begin`/`syntra:end`; hooks in `.claude/hooks/syntra/` and `.codex/hooks/syntra/`; keys in
+    `<user config>/syntra/keys` (ADR-016); environment variables `SYNTRA_*`.
+  - Contracts `urn:syntra:contracts:v1:*` and `urn:syntra:catalog:v1:*`; entries
+    `catalog.syntra/v1`, `foundation.syntra/v1`, `pack.syntra/v1`. They stay at `v1`: only the name
+    changed, not the shape.
+  - No reading of the earlier names. 2.x was unpublished from npm, so no installed base is known, and
+    a dual-name code path would keep the earlier name in the product indefinitely.
+  - The V1 baseline in `benchmarks/v1-baseline/` is not changed: it is the audited V1 1.6.1 content that
+    benchmark arm B and the characterization tests measure, and editing it would invalidate both.
+    Documents that describe V1 call it "V1 (1.x)" rather than by its npm name.
+- **Verification:** the same project installed with the build before and after the rename gives the
+  same 134 files with identical content once names are mapped, apart from the content hashes in the
+  manifest; no file of the new install contains the earlier name. The golden snapshots were updated
+  from that change only, and the eight foundation implementations were re-verified with their own tests.
+- **Alternatives considered:** keep the earlier names for on-disk and protocol identifiers (rejected:
+  the maintainer wants the earlier name gone); read both names during a transition (rejected: no known
+  users, and it keeps the earlier name in the code); a scoped package such as `@syntra/cli` (not
+  chosen: `create-syntra` keeps `npm create` working and is unused).
+- **Consequences:** (+) one name everywhere. (−) a project installed by an earlier 2.x build is not
+  recognised: roll it back with that build, then run `setup` again; its signed runs cannot be verified
+  because the key directory moved. (−) Third-party packs must declare `pack.syntra/v1`. (−) The
+  `create-syntra` name is not reserved until the first publish.
 
 ## 3. Conflicts between the specification and the repository
 
@@ -383,7 +418,7 @@ None of these reopens an approved decision. Each one has a proposed resolution.
      replaced.
   2. `restricted` on macOS: a Seatbelt profile generated per launch. Reads closed under the home and
      temporary directories except the workspace, the toolkit and runtime, the host executable and the
-     host's own state; writes only to the workspace (not `.ai-agent-setup/`), a per-launch scratch
+     host's own state; writes only to the workspace (not `.syntra/`), a per-launch scratch
      directory and the host state; no execution from the home, temporary or scratch areas; the key
      directory, the toolkit's configuration directory and credential locations (`.ssh`, `.aws`,
      `.azure`, `.kube`, `.docker`, `.gnupg`, `.netrc`, `.git-credentials`, `.npmrc`, `.config/gcloud`,
@@ -465,7 +500,7 @@ None of these reopens an approved decision. Each one has a proposed resolution.
 | ID | Question | Impact | Owner |
 |---|---|---|---|
 | OQ-01 | ~~How do hosts receive and follow a plan?~~ **Resolved 2026-11-24 by ADR-009 (accepted).** | — | Product Owner |
-| OQ-02 | Keep the package name `create-ai-agent-setup` and the manifest directory `.ai-agent-setup/`, or rename to reflect the "OS" positioning? A rename affects npm discoverability and V1 users. **Approved by the maintainer on 2026-11-25 (sign-off S10): keep both.** The package has 19 published versions and V1 users invoke `npx create-ai-agent-setup`; migration paths A–D, the manifest, the run store, the integrity key location (`ai-agent-setup` configuration directory) and every generated `.gitignore` entry use these names, so a rename is a breaking change for every installed project and needs a deprecation package on npm. The positioning belongs in the description and README, which can change in any release. Trade-off: the name says *create* while V2 also runs `setup`, `update` and `run`. A shorter second command name (`bin` alias) can be added later without breaking anything. | CLI and migration | Maintainer |
+| OQ-02 | Keep the earlier package name and manifest directory, or rename? **Approved by the maintainer on 2026-11-25 (sign-off S10): keep both. Superseded on 2026-12-06: the maintainer asked for the rename, recorded in [ADR-030](#adr-030-rename-to-syntra-with-no-compatibility-for-the-earlier-name).** The 2026-11-25 answer weighed the installed base and npm discoverability; 2.x has since been unpublished, so the rename breaks no known install. | CLI and migration | Maintainer |
 | OQ-03 | Which actual token and cost data does each host expose locally (Claude Code transcripts or status data; Codex `PostModelRequest` hook payload)? Needs verification before W2.2-04. **Answered for Claude Code 2026-11-25** (installed CLI 2.1.332, `-p --output-format stream-json`): `assistant` lines carry `message.usage` and `message.model`, repeated unchanged on every line of a message id, but with the output count from the start of the message; the `result` message carries the session totals: `usage` (main loop), `modelUsage` (every model call, per model) and `total_cost_usd`. Totals are read from `modelUsage`. **Codex not verified:** installed, not signed in. | Cost KPIs | Implementer |
 | OQ-04 | Is the 9-agent canonical set ([05 §6.6](05-architecture-specification.md#66-canonical-agent-set-proposed)) right, for example whether to split `implementer` by platform? | Routing, migration aliases | Maintainer + review |
 | OQ-05 | Who authors new content for D02, D06, D07, D11 and D12 to reach L2, and what review standard applies? | Depth targets ([08 §6](08-implementation-roadmap.md#6-domain-depth-by-phase)) | Maintainer |

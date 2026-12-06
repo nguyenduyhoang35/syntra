@@ -9,7 +9,7 @@ import { computeRunResult } from './runs';
 import { readTaskState, resume, type ResumeOutcome } from './spec-intel';
 
 /** Session notes for the next person or agent; local, never committed by default. */
-export const HANDOFF_DIR = '.ai-agent-setup/handoff';
+export const HANDOFF_DIR = '.syntra/handoff';
 const RECENT_RUNS = 5;
 const MAX_CHANGED = 200;
 

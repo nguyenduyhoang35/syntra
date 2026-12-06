@@ -76,7 +76,7 @@ export function readPacksLock(root: string): PacksLock {
   } catch {
     throw new Error(`${PACKS_LOCK} is not valid JSON; restore it from version control`);
   }
-  const check = SCHEMAS().validate('urn:ai-agent-setup:contracts:v1:packs-lock', value);
+  const check = SCHEMAS().validate('urn:syntra:contracts:v1:packs-lock', value);
   if (!check.valid) throw new Error(`${PACKS_LOCK} is not valid: ${check.errors.join('; ')}`);
   return value as PacksLock;
 }
@@ -201,7 +201,7 @@ function git(args: string[], cwd?: string): string {
 /** Clones `url` at `ref` (a branch, tag or full commit) into a new directory; the history is moved out of the pack. */
 function cloneAt(url: string, ref: string | null): { dir: string; commit: string; cleanup: () => void } {
   if (!GIT_URL.test(url)) throw new Error(`Refusing git URL ${url}: use https://, ssh://, git@host: or file://`);
-  const work = mkdtempSync(join(tmpdir(), 'ai-agent-setup-pack-'));
+  const work = mkdtempSync(join(tmpdir(), 'syntra-pack-'));
   const cleanup = () => rmSync(work, { recursive: true, force: true });
   try {
     const dir = join(work, 'pack');
@@ -265,7 +265,7 @@ async function readIndex(root: string, location: string): Promise<IndexEntry[]> 
   } catch {
     throw new Error(`Registry index ${location} is not JSON`);
   }
-  const check = SCHEMAS().validate('urn:ai-agent-setup:contracts:v1:pack-index', value);
+  const check = SCHEMAS().validate('urn:syntra:contracts:v1:pack-index', value);
   if (!check.valid) throw new Error(`Registry index ${location} is not valid: ${check.errors.join('; ')}`);
   return (value as { packs: IndexEntry[] }).packs;
 }
@@ -279,7 +279,7 @@ export async function searchRegistry(root: string, name: string): Promise<IndexE
 function registryLocation(root: string, name: string): string {
   const location = readRegistries(root)[name];
   if (location) return location;
-  if (name === 'official') throw new Error('No official pack registry is published yet; install from a git URL, a local directory, or a registry configured in .ai-agent-setup/packs.json');
+  if (name === 'official') throw new Error('No official pack registry is published yet; install from a git URL, a local directory, or a registry configured in .syntra/packs.json');
   throw new Error(`Unknown registry "${name}": add it to ${PACKS_CONFIG}`);
 }
 
@@ -363,7 +363,7 @@ function readManifest(dir: string, problems: string[]): PackManifest | null {
     problems.push(...text);
     return null;
   }
-  const check = SCHEMAS().validate('urn:ai-agent-setup:contracts:v1:pack', value);
+  const check = SCHEMAS().validate('urn:syntra:contracts:v1:pack', value);
   if (!check.valid) {
     problems.push(...check.errors.map((message) => `pack.yaml ${message}`));
     return null;

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From ai-agent-setup foundation impl.frontend.ts.request-control 1.0.0
+// From Syntra foundation impl.frontend.ts.request-control 1.0.0
 import { dedupe, isSuperseded, latestOnly } from './request-control';
 
 export interface Api {

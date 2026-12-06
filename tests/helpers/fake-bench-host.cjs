@@ -17,7 +17,7 @@ if (process.argv.includes('--version')) {
 }
 const prompt = process.argv[process.argv.indexOf('-p') + 1] ?? '';
 const instructions = existsSync('.claude/CLAUDE.md') ? readFileSync('.claude/CLAUDE.md', 'utf8') : '';
-const arm = instructions.includes('ai-agent-setup:begin') ? 'C' : instructions ? 'B' : 'A';
+const arm = instructions.includes('syntra:begin') ? 'C' : instructions ? 'B' : 'A';
 const say = (value) => process.stdout.write(`${JSON.stringify(value)}\n`);
 const tokens = { A: 10, B: 30, C: 20 }[arm];
 say({ type: 'assistant', message: { id: 'm1', model: 'fake-model', usage: { input_tokens: tokens * 10, output_tokens: tokens } } });

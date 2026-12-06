@@ -1,4 +1,4 @@
-apiVersion: foundation.ai-agent-setup/v1
+apiVersion: foundation.syntra/v1
 kind: Template
 id: tpl.mobile.react-native-cli
 name: React Native CLI app (TypeScript)
@@ -23,8 +23,8 @@ appliesTo:
 license: MIT
 provenance:
   origin: first-party
-  source: ai-agent-setup templates/mobile-cli
-  author: ai-agent-setup maintainers
+  source: syntra templates/mobile-cli
+  author: Syntra maintainers
   confidence: 0.6
   notes: Shipped since V1. Dependency ranges were written by hand and have not been re-audited for this registry.
 dependencies:

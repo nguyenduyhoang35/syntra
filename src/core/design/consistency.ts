@@ -9,7 +9,7 @@ export interface OffTokenColor {
 /** Source files whose colours the design gate checks. */
 export const STYLED_FILE = /\.(css|scss|sass|less|tsx|jsx|ts|js|vue|svelte|html|astro)$/i;
 /** Generated or vendored paths, and the token sources themselves. */
-const SKIPPED = /(^|\/)(node_modules|dist|build|coverage|vendor|\.next|\.ai-agent-setup)\//;
+const SKIPPED = /(^|\/)(node_modules|dist|build|coverage|vendor|\.next|\.syntra)\//;
 const TOKEN_FILES = /^design\//;
 
 /** A hex colour in a value position (after `:`, `(`, `,`, `=`, a quote or a space), not a CSS id selector. */

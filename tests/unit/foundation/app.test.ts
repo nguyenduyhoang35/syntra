@@ -34,7 +34,7 @@ function registryWith(files: Record<string, string>): string {
   return root;
 }
 
-const standardYaml = (id: string, extra = '') => `apiVersion: foundation.ai-agent-setup/v1
+const standardYaml = (id: string, extra = '') => `apiVersion: foundation.syntra/v1
 kind: Standard
 id: ${id}
 name: Test standard
@@ -58,7 +58,7 @@ precedence: project-first
 checks: []
 ${extra}`;
 
-const implementationYaml = (id: string, command: string, toolchain = 'python') => `apiVersion: foundation.ai-agent-setup/v1
+const implementationYaml = (id: string, command: string, toolchain = 'python') => `apiVersion: foundation.syntra/v1
 kind: Implementation
 id: ${id}
 name: Test implementation
@@ -83,7 +83,7 @@ target: lib
 `;
 
 /** A template entry over a real template directory of the package, with a test command of the test's choosing. */
-const templateYaml = (id: string, command: string) => `apiVersion: foundation.ai-agent-setup/v1
+const templateYaml = (id: string, command: string) => `apiVersion: foundation.syntra/v1
 kind: Template
 id: ${id}
 name: Test template
@@ -129,7 +129,7 @@ describe('loadFoundations', () => {
       'standards/good.yaml': standardYaml('std.good'),
       'standards/body.md': '# Body\n',
       'standards/broken.yaml': 'kind: [unclosed\n',
-      'standards/invalid.yaml': 'apiVersion: foundation.ai-agent-setup/v1\nkind: Standard\nid: std.invalid\n',
+      'standards/invalid.yaml': 'apiVersion: foundation.syntra/v1\nkind: Standard\nid: std.invalid\n',
       'templates/misplaced.yaml': standardYaml('std.misplaced'),
       'templates/body.md': '',
       'standards/no-body.yaml': standardYaml('std.no-body').replace('body: body.md', 'body: missing.md'),
@@ -283,7 +283,7 @@ describe('apply, drift and rollback', () => {
 
   it('should advise upgrades and removals from the lock', () => {
     const root = tsProject();
-    mkdirSync(join(root, '.ai-agent-setup'), { recursive: true });
+    mkdirSync(join(root, '.syntra'), { recursive: true });
     const item = { license: 'MIT', origin: 'first-party', source: 's', digest: 'd', target: 't', appliedAt: '2026-01-01T00:00:00Z', files: [] };
     writeFileSync(join(root, FOUNDATIONS_LOCK), JSON.stringify({ schemaVersion: 'foundations-lock/v1', standards: [], implementations: [{ id: 'impl.backend.ts.rbac', version: '0.9.0', ...item }, { id: 'impl.gone', version: '1.0.0', ...item }] }));
     expect(projectUpgrades(root).map((advice) => [advice.id, advice.action])).toEqual([['impl.backend.ts.rbac', 'upgrade'], ['impl.gone', 'remove']]);

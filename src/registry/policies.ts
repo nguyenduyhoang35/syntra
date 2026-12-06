@@ -4,7 +4,7 @@ import { parse } from 'yaml';
 import type { SchemaValidator } from './schema-validator';
 import type { Diagnostic, PolicyDocument, PolicyLayer } from './types';
 
-const POLICY_SCHEMA_ID = 'urn:ai-agent-setup:contracts:v1:policy';
+const POLICY_SCHEMA_ID = 'urn:syntra:contracts:v1:policy';
 /** Organization and user policies come from outside the bundled catalog (docs/v2/05 §7.4). */
 const CATALOG_LAYERS: readonly PolicyLayer[] = ['mandatory', 'project'];
 

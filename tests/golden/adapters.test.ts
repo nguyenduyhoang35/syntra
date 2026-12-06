@@ -101,7 +101,7 @@ describe.each([
   });
 
   it('should install the self-contained policy hook with the catalog policies', () => {
-    const hookDir = id === 'claude-code' ? '.claude/hooks/ai-agent-setup' : '.codex/hooks/ai-agent-setup';
+    const hookDir = id === 'claude-code' ? '.claude/hooks/syntra' : '.codex/hooks/syntra';
 
     expect(files.has(`${hookDir}/policy-check.cjs`)).toBe(true);
     expect(files.has(`${hookDir}/policy/policy-engine.cjs`)).toBe(true);
@@ -236,7 +236,7 @@ describe('Claude Code adapter specifics', () => {
     expect(settings.permissions.ask.some((rule) => rule.startsWith('Bash(rm'))).toBe(false);
     expect(settings.hooks.PreToolUse[0]).toEqual({
       matcher: 'Bash|Write|Edit|MultiEdit|Read|Grep|Glob',
-      hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/ai-agent-setup/policy-check.cjs" --host claude-code' }],
+      hooks: [{ type: 'command', command: 'node "$CLAUDE_PROJECT_DIR/.claude/hooks/syntra/policy-check.cjs" --host claude-code' }],
     });
   });
 

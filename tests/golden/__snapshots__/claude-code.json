@@ -45,7 +45,7 @@
   },
   {
     "path": ".claude/CLAUDE.md",
-    "sha256": "7a4d5e0d7b9f609ab3455e78112801f062a5602a4bb0121cd8f05d8eb9276263"
+    "sha256": "e1d5f08ed4b99af658527518b21a8066aa6a59339557d7d730ba81909b3fca13"
   },
   {
     "path": ".claude/commands/build.md",
@@ -53,7 +53,7 @@
   },
   {
     "path": ".claude/commands/debug.md",
-    "sha256": "21f0255f1bc58d7e68e26ed07976d8a0141b97563315fc6908cff4028300e226"
+    "sha256": "e3dda57872270ca9e1e57ba144b0e87eb59e37cb3f1de896016d7cd634284fac"
   },
   {
     "path": ".claude/commands/deploy.md",
@@ -61,7 +61,7 @@
   },
   {
     "path": ".claude/commands/fix-issue.md",
-    "sha256": "cde2405454bf00bb92b3b7391b991fc66d2682f7ded26141337213021d86223b"
+    "sha256": "8a10086ec0f09369b8d517364cf7161bc5195ae4510a0698e40fc2005374146f"
   },
   {
     "path": ".claude/commands/plan.md",
@@ -84,31 +84,31 @@
     "sha256": "770fd020ba4a48d93a9db652d32ad0280ecbd4ab833351992e0a3b1a3023b189"
   },
   {
-    "path": ".claude/hooks/ai-agent-setup/policies.json",
-    "sha256": "a41fef4dbef6c6e231c5b3397c5643be287bdd5cfa4bcf09102bb0d1dddedafb"
+    "path": ".claude/hooks/syntra/policies.json",
+    "sha256": "f878c765f8e967b58362164c2a0d03dff348cbafdf55229f870aa7bbb42d98a9"
   },
   {
-    "path": ".claude/hooks/ai-agent-setup/policy-check.cjs",
-    "sha256": "30803642f5e760ac0d71385cb97871c80f064f0343bca36e0f9a8d26ddbd225b"
+    "path": ".claude/hooks/syntra/policy-check.cjs",
+    "sha256": "26b3713ab0571e6882be8022f4fe8891f4f387ac2b46044acbee6018d0b08019"
   },
   {
-    "path": ".claude/hooks/ai-agent-setup/policy/command-matcher.cjs",
-    "sha256": "f8c47bd859b35e61b7066552faf112433155f889e776e643e1df5ce7037bc93d"
+    "path": ".claude/hooks/syntra/policy/command-matcher.cjs",
+    "sha256": "ea38e154674416b7e67362528ebe3a5fbf8e28c30fc021c8c13a0f72993f98de"
   },
   {
-    "path": ".claude/hooks/ai-agent-setup/policy/glob.cjs",
+    "path": ".claude/hooks/syntra/policy/glob.cjs",
     "sha256": "1f32b32ec2190f339f1b4a1c356951bf785f79f2f5535dd5594bd8f48d0361cd"
   },
   {
-    "path": ".claude/hooks/ai-agent-setup/policy/index.cjs",
+    "path": ".claude/hooks/syntra/policy/index.cjs",
     "sha256": "7be2b47eb3b4360ff4184329ebb9faef5ed59afa100449577a240346ee08159e"
   },
   {
-    "path": ".claude/hooks/ai-agent-setup/policy/key-location.cjs",
-    "sha256": "14cb7e04c236dd2e25b5212e1336da6dba2a5a15408f96ff83777511a6dc56f7"
+    "path": ".claude/hooks/syntra/policy/key-location.cjs",
+    "sha256": "8d79c1947044dbd2592f38d8900dda7f878556962bac869eb0449276e5b12de3"
   },
   {
-    "path": ".claude/hooks/ai-agent-setup/policy/policy-engine.cjs",
+    "path": ".claude/hooks/syntra/policy/policy-engine.cjs",
     "sha256": "b430a3fea76a3f0028cf9204e03afc3486b241b66c7b2745f549a07f3554bd9d"
   },
   {
@@ -209,7 +209,7 @@
   },
   {
     "path": ".claude/settings.json",
-    "sha256": "b496f6d067307c840f66ff7e82c7a921d16924bf2b8de1f0f82e3e03da912fed"
+    "sha256": "aab88db698fa6e008491bedb04c84f12be1ca83138dc34f05585cfd5f11ecb14"
   },
   {
     "path": ".claude/skills/build-resolve-android/SKILL.md",

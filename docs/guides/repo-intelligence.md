@@ -6,18 +6,18 @@ find cycles between modules, and list the files around a change. Repository inte
 is not part of 2.1.2.
 
 ```bash
-npx create-ai-agent-setup repo index                      # read the sources and store the index
-npx create-ai-agent-setup repo status                     # is the index up to date? (exit 1 if not, 2 if none)
-npx create-ai-agent-setup repo map                        # modules, what each uses and is used by, cycles
-npx create-ai-agent-setup repo map --mermaid              # the same as a Mermaid flowchart
-npx create-ai-agent-setup repo related src/api/orders.ts --depth 2   # files the change reaches through imports
+npx create-syntra repo index                      # read the sources and store the index
+npx create-syntra repo status                     # is the index up to date? (exit 1 if not, 2 if none)
+npx create-syntra repo map                        # modules, what each uses and is used by, cycles
+npx create-syntra repo map --mermaid              # the same as a Mermaid flowchart
+npx create-syntra repo related src/api/orders.ts --depth 2   # files the change reaches through imports
 ```
 
 `--json` gives the same data for other tools, and `--project <dir>` points at another directory.
 
 ## The index
 
-`repo index` writes `.ai-agent-setup/index/repo-index.json`, which git ignores. For each source file, the
+`repo index` writes `.syntra/index/repo-index.json`, which git ignores. For each source file, the
 index records its size, modification time, sha256, and the imports as written.
 
 Later runs read again only what changed:

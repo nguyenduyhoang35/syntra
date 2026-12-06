@@ -15,7 +15,7 @@ export interface TeamRole {
   expertise: string[];
   inputs: string[];
   outputs: string[];
-  /** Toolkit commands the role uses (`ai-agent-setup <command> …`). */
+  /** Toolkit commands the role uses (`create-syntra <command> …`). */
   tools: string[];
   skills: string[];
   rules: string[];

@@ -37,7 +37,7 @@ describe('plan and explain', () => {
     expect(cli(root, ['setup', '--yes']).status).toBe(0);
 
     const planned = cli(root, ['plan', 'Fix the N+1 query in the GET /users endpoint', '--mode', 'automatic']);
-    const id = /Saved: \.ai-agent-setup\/runs\/(plan-[^/]+)\/plan\.json/.exec(planned.stdout)?.[1];
+    const id = /Saved: \.syntra\/runs\/(plan-[^/]+)\/plan\.json/.exec(planned.stdout)?.[1];
 
     expect(id).toBeDefined();
     const explained = cli(root, ['explain', id!, '--json']);

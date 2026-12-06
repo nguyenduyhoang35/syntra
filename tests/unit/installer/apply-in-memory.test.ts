@@ -17,23 +17,23 @@ describe('applyInMemory', () => {
     const files = applyInMemory([op], new Map([['AGENTS.md', '# Mine\n']]));
 
     expect(files.get('AGENTS.md')).toBe(
-      '# Mine\n\n<!-- ai-agent-setup:begin t0 -->\nmanaged\n<!-- ai-agent-setup:end t0 -->\n',
+      '# Mine\n\n<!-- syntra:begin t0 -->\nmanaged\n<!-- syntra:end t0 -->\n',
     );
   });
 
   it('should replace only the content between existing markers', () => {
-    const before = 'top\n<!-- ai-agent-setup:begin t0 -->\nold\n<!-- ai-agent-setup:end t0 -->\nbottom\n';
+    const before = 'top\n<!-- syntra:begin t0 -->\nold\n<!-- syntra:end t0 -->\nbottom\n';
     const op: FileOperation = { kind: 'section', path: 'x.md', marker: 't0', style: 'html', content: 'new', source: null };
 
     expect(applyInMemory([op], new Map([['x.md', before]])).get('x.md')).toBe(
-      'top\n<!-- ai-agent-setup:begin t0 -->\nnew\n<!-- ai-agent-setup:end t0 -->\nbottom\n',
+      'top\n<!-- syntra:begin t0 -->\nnew\n<!-- syntra:end t0 -->\nbottom\n',
     );
   });
 
   it('should use hash comments for TOML sections', () => {
     const op: FileOperation = { kind: 'section', path: 'c.toml', marker: 'm', style: 'hash', content: 'a = 1', source: null };
 
-    expect(applyInMemory([op]).get('c.toml')).toBe('# ai-agent-setup:begin m\na = 1\n# ai-agent-setup:end m\n');
+    expect(applyInMemory([op]).get('c.toml')).toBe('# syntra:begin m\na = 1\n# syntra:end m\n');
   });
 
   it('should deep-merge JSON, union arrays and keep existing keys', () => {

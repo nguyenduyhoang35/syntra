@@ -24,7 +24,7 @@ import { compareVersions } from '../../../src/registry';
 import { writeTree } from '../../helpers/fs-tree';
 
 const base = {
-  apiVersion: 'foundation.ai-agent-setup/v1' as const,
+  apiVersion: 'foundation.syntra/v1' as const,
   version: '1.0.0',
   lifecycle: 'experimental' as const,
   owner: 'maintainers',

@@ -45,7 +45,7 @@ describe.skipIf(process.platform === 'win32')('V1 configuration copied by hand (
     expect(outcome.hosts.find((host) => host.adapter === 'claude-code')?.v1Fingerprint).toBe(true);
     expect(changed(before, hashTree(root))).toEqual(['.claude/CLAUDE.md', '.claude/settings.json']);
     expect(readFileSync(join(root, '.claude', 'CLAUDE.md'), 'utf8')).toContain('# Claude AI Agent Configuration');
-    expect(Object.keys(hashTree(root)).some((path) => path.endsWith('.ai-agent-setup.new'))).toBe(true);
+    expect(Object.keys(hashTree(root)).some((path) => path.endsWith('.syntra.new'))).toBe(true);
     expect(outcome.diagnostics.map((diagnostic) => diagnostic.code)).toContain('W_V1_PERMISSIONS');
   });
 
@@ -81,13 +81,13 @@ describe('V2.x → V2.y update (Path D)', () => {
     expect(outcome.applied).not.toBeNull();
     expect(readFileSync(join(root, '.claude', 'rules', 'clean-code.md'), 'utf8')).toContain('New guidance shipped in V2.y.');
     expect(readFileSync(join(root, '.claude', 'rules', 'security.md'), 'utf8')).toContain('Local note added by the team.');
-    expect(existsSync(join(root, '.claude', 'rules', 'security.md.ai-agent-setup.new'))).toBe(true);
+    expect(existsSync(join(root, '.claude', 'rules', 'security.md.syntra.new'))).toBe(true);
     expect(readManifest(root)!.catalogDigest).not.toBe(installed.catalogDigest);
 
     rollback(root);
     const restored = hashTree(root);
-    const differs = Object.keys(beforeUpdate).filter((path) => !path.startsWith('.ai-agent-setup/') && restored[path] !== beforeUpdate[path]);
+    const differs = Object.keys(beforeUpdate).filter((path) => !path.startsWith('.syntra/') && restored[path] !== beforeUpdate[path]);
     expect(differs).toEqual([]);
-    expect(Object.keys(restored).filter((path) => !path.startsWith('.ai-agent-setup/') && !(path in beforeUpdate))).toEqual([]);
+    expect(Object.keys(restored).filter((path) => !path.startsWith('.syntra/') && !(path in beforeUpdate))).toEqual([]);
   }, 60000);
 });

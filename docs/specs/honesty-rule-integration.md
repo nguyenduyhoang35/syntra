@@ -2,7 +2,7 @@
 
 ## Objective
 
-Allow users to optionally add the honesty rule when running `npx create-ai-agent-setup`, reducing AI hallucinations in their projects.
+Allow users to optionally add the honesty rule when running `npx create-syntra`, reducing AI hallucinations in their projects.
 
 ## Target Users
 
@@ -65,7 +65,7 @@ Allow users to optionally add the honesty rule when running `npx create-ai-agent
 
 - **Unit tests**: Rule is correctly added to registry
 - **Integration tests**: CLI shows honesty option, copies file when selected
-- **Manual test**: Run `npx create-ai-agent-setup` and verify flow
+- **Manual test**: Run `npx create-syntra` and verify flow
 
 ## Boundaries
 

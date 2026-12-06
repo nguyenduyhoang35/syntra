@@ -68,7 +68,7 @@ function smokeProject(options: HostSmokeOptions): { root: string; planId: string
 }
 
 function recordedEvents(root: string, runId: string): Array<{ type: string; source?: string; stepId?: string; reason?: string }> {
-  const log = readFileSync(join(root, '.ai-agent-setup', 'runs', runId, 'events.jsonl'), 'utf8');
+  const log = readFileSync(join(root, '.syntra', 'runs', runId, 'events.jsonl'), 'utf8');
   return log.split('\n').filter(Boolean).map((line) => JSON.parse(line) as { type: string });
 }
 

@@ -48,7 +48,7 @@ export interface CreateOutcome {
 export function validateProjectName(cwd: string, name: string): string | null {
   if (!name) return 'Project name is required';
   if (!PROJECT_NAME.test(name)) return 'Project name can only contain letters, numbers, hyphens, and underscores';
-  if (existsSync(resolve(cwd, name))) return `Directory "${name}" already exists. To add AI configuration to an existing project, run: create-ai-agent-setup setup ${name}`;
+  if (existsSync(resolve(cwd, name))) return `Directory "${name}" already exists. To add AI configuration to an existing project, run: create-syntra setup ${name}`;
   return null;
 }
 

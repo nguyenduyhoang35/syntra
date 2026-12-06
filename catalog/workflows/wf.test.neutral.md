@@ -25,7 +25,7 @@ Write tests that prove the code works. Use RED-GREEN-REFACTOR for new behaviour 
 4. See it pass, then prove nothing else broke:
 
    ```bash
-   npx create-ai-agent-setup gates run --gate gate.regression-proof --gate gate.no-regression
+   npx create-syntra gates run --gate gate.regression-proof --gate gate.no-regression
    ```
 
 ## Test pyramid

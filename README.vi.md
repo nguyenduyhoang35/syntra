@@ -19,9 +19,6 @@ ghi cấu hình gốc của từng công cụ (`.claude/` cho Claude Code; `AGEN
 cho Codex) và quản lý nó như một phụ thuộc: mọi thay đổi đều xem trước được, cập nhật được và hoàn
 tác được.
 
-> **Tên gọi.** Syntra trước đây tên là AI Agent Setup. CLI và gói npm vẫn tên
-> `create-ai-agent-setup`, và bản cài vẫn ghi vào `.ai-agent-setup/`.
-
 ## Vì sao dùng Syntra
 
 - **Gốc cho cả hai công cụ.** Một catalog có phiên bản trở thành rule, skill, agent và slash command
@@ -61,8 +58,8 @@ node bin/cli.js setup ../my-project --adapter claude-code,codex --yes
 node bin/cli.js create my-api -t backend -f nestjs -y   # dự án mới từ template
 ```
 
-Gói npm `create-ai-agent-setup` hiện phát hành bản 1.x (bộ tạo dự án đời trước). Chạy
-`npx create-ai-agent-setup` sẽ ra bản 1.x, không có các lệnh dưới đây.
+Khi bản 2 được phát hành, chạy `npx create-syntra <lệnh>`. Đừng chạy `npx syntra`: tên đó trên npm
+là gói của người khác.
 
 Mở dự án bằng Claude Code hoặc Codex. Với Codex, hãy tin cậy (trust) dự án và duyệt hook bằng
 `/hooks`: Codex chỉ nạp cấu hình dự án trong dự án đã được tin cậy.
@@ -115,8 +112,8 @@ code) và các agent lập kế hoạch, triển khai, review và bảo mật.
 | An toàn | quyền `ask`/`deny` và policy hook trong `.claude/settings.json` | policy hook trong `.codex/hooks.json`; sandbox `workspace-write` với duyệt `on-request` |
 | MCP server | `.mcp.json`, chỉ những server bạn bật | `[mcp_servers]` trong `.codex/config.toml`, chỉ những server bạn bật |
 
-Mọi thứ được ghi đều nằm trong `.ai-agent-setup/manifest.json` (nên commit tệp này). Bản sao lưu và
-nhật ký giao dịch nằm cục bộ trong `.ai-agent-setup/`.
+Mọi thứ được ghi đều nằm trong `.syntra/manifest.json` (nên commit tệp này). Bản sao lưu và
+nhật ký giao dịch nằm cục bộ trong `.syntra/`.
 
 ## Catalog
 

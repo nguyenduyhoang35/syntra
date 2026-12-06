@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:execution-report",
+  "$id": "urn:syntra:contracts:v1:execution-report",
   "title": "Execution report across runs",
   "description": "Aggregated view of execution runs, quality gate history and host token usage in one project (V2.2, W2.2-05, W2.2-04). Counts and tokens are measured from local artifacts, and runs whose artifacts cannot be read are listed as UNREADABLE, never counted as success. Tokens count only when a signed usage file proves them; a cost in money is only the host's own figure, labelled estimated.",
   "type": "object",
@@ -8,14 +8,14 @@
   "additionalProperties": false,
   "properties": {
     "schemaVersion": { "const": "execution-report/v1" },
-    "generatedAt": { "$ref": "urn:ai-agent-setup:contracts:v1:gate-record#/$defs/timestamp" },
+    "generatedAt": { "$ref": "urn:syntra:contracts:v1:gate-record#/$defs/timestamp" },
     "project": {
       "type": "object",
       "required": ["name", "commit", "dirty"],
       "additionalProperties": false,
       "properties": { "name": { "type": "string", "minLength": 1 }, "commit": { "type": ["string", "null"] }, "dirty": { "type": "boolean" } }
     },
-    "since": { "oneOf": [{ "$ref": "urn:ai-agent-setup:contracts:v1:gate-record#/$defs/timestamp" }, { "type": "null" }] },
+    "since": { "oneOf": [{ "$ref": "urn:syntra:contracts:v1:gate-record#/$defs/timestamp" }, { "type": "null" }] },
     "runs": {
       "type": "object",
       "required": ["total", "byStatus", "byIntegrity", "items"],
@@ -62,7 +62,7 @@
             "required": ["gate", "total", "PASS", "FAIL", "NOT_VERIFIED", "passRateOfVerified", "last", "durationMs", "mixedResultsOnCommit"],
             "additionalProperties": false,
             "properties": {
-              "gate": { "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/gateId" },
+              "gate": { "$ref": "urn:syntra:catalog:v1:envelope#/$defs/gateId" },
               "total": { "$ref": "#/$defs/count" },
               "PASS": { "$ref": "#/$defs/count" },
               "FAIL": { "$ref": "#/$defs/count" },
@@ -121,7 +121,7 @@
         "UNREADABLE": { "$ref": "#/$defs/count" }
       }
     },
-    "tokens": { "$ref": "urn:ai-agent-setup:contracts:v1:host-usage#/$defs/tokens" },
+    "tokens": { "$ref": "urn:syntra:contracts:v1:host-usage#/$defs/tokens" },
     "usageStatus": {
       "description": "MEASURED: signed usage file with records. NOT_STARTED: the host printed nothing in a verified run (counted as zero). NOT_REPORTED: signed, but the stream carried no usage. UNSIGNED: no signature proves the file. NOT_RECORDED: delivered before W2.2-04. INVALID: unreadable or off-contract usage file.",
       "enum": ["MEASURED", "NOT_STARTED", "NOT_REPORTED", "UNSIGNED", "NOT_RECORDED", "INVALID"]

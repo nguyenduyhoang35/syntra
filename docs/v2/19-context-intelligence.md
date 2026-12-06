@@ -14,7 +14,7 @@ either (§9).
 
 | Part | What it did |
 |---|---|
-| `repo-index` | Incremental import graph keyed by file digest (`.ai-agent-setup/index/repo-index.json`) |
+| `repo-index` | Incremental import graph keyed by file digest (`.syntra/index/repo-index.json`) |
 | `core/project-intelligence` | Graph, modules, `relatedFiles`, `analyzeImpact` (tests matched by file name) |
 | `core/memory` + `app/memory` | Decisions, conventions and anti-patterns approved by a person, signed, with evidence |
 | `core/spec/context.ts` | Per-task context package for a locked spec, with a 12 KB budget and a staleness digest |
@@ -97,7 +97,7 @@ Rules kept from earlier decisions:
     and sign as before.
   - The built-in graph sees static imports only; calls and inheritance need an external provider.
 - **Reversibility:** the commands are additive. Removing the feature leaves ignored state files under
-  `.ai-agent-setup/context/` and `.ai-agent-setup/index/symbols.json`, which can be deleted.
+  `.syntra/context/` and `.syntra/index/symbols.json`, which can be deleted.
 
 ## 3. Interfaces
 
@@ -122,7 +122,7 @@ not read from code is `inferred`.
 | `context-impact/v1` | `context impact --json` |
 | `context-pack/v1` | `context pack --json` |
 | `context-output/v1` | the meta file of a stored output |
-| `symbol-index/v1` | `.ai-agent-setup/index/symbols.json` |
+| `symbol-index/v1` | `.syntra/index/symbols.json` |
 | `handoff/v1` + optional `session` | `handoff write` (`catalog/schemas/handoff.schema.json`) |
 | `memory-record/v1` + optional `alternatives`, `tradeoffs`, `supersedes` | project memory (`catalog/schemas/memory-record.schema.json`) |
 
@@ -187,7 +187,7 @@ See §11.
 - **Records.** Memory records and handoffs without the new fields read, verify and sign as before (test:
   `should sign an entry without the new fields exactly as before`).
 - **Generated files.** The hook files change because of the matcher, so `update` rewrites them.
-- **Removing the feature.** Delete `.ai-agent-setup/context/` and `.ai-agent-setup/index/symbols.json`.
+- **Removing the feature.** Delete `.syntra/context/` and `.syntra/index/symbols.json`.
 
 ## 9. License and provenance
 

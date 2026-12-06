@@ -17,7 +17,7 @@ import { REPO_ROOT } from '../../helpers/v1-cli';
  * an agent's file tools or ad-hoc scripts would; it does not hold the key.
  */
 const engine = new PolicyEngine(validateCatalog(join(REPO_ROOT, 'catalog')).policies);
-const runDir = (root: string, runId: string) => join(root, '.ai-agent-setup', 'runs', runId);
+const runDir = (root: string, runId: string) => join(root, '.syntra', 'runs', runId);
 const eventsFile = (root: string, runId: string) => join(runDir(root, runId), 'events.jsonl');
 
 async function verifiedRun() {
@@ -102,8 +102,8 @@ describe('ADR-016: signed runs', () => {
     writeFileSync(log, 'all good, trust me\n');
 
     const reasons = finishRun(root, plan.runId).anomalies.map((item) => item.reason);
-    expect(reasons).toContain(`evidence changed or missing since it was recorded: .ai-agent-setup/runs/${plan.runId}/gates/g1/gate.build.json`);
-    expect(reasons).toContain(`evidence changed or missing since it was recorded: .ai-agent-setup/runs/${plan.runId}/evidence/g2/gate.build.log`);
+    expect(reasons).toContain(`evidence changed or missing since it was recorded: .syntra/runs/${plan.runId}/gates/g1/gate.build.json`);
+    expect(reasons).toContain(`evidence changed or missing since it was recorded: .syntra/runs/${plan.runId}/evidence/g2/gate.build.log`);
   }, 30000);
 
   it('T6: should detect a log truncated together with its signatures', async () => {
@@ -236,7 +236,7 @@ describe('ADR-016: findings of the security review (2026-11-24)', () => {
 
   it('HIGH 2: should not let a reordered log turn a failed verification into SUCCEEDED', async () => {
     const root = projectWithPlan();
-    const gates = join(root, '.ai-agent-setup', 'gates.json');
+    const gates = join(root, '.syntra', 'gates.json');
     writeFileSync(gates, JSON.stringify({ gates: { 'gate.build': { command: 'node scripts/fail.js' }, 'gate.unit-tests': { command: 'node scripts/ok.js' } } }));
     const plan = approveRun(root, createRun(root, PLAN_ID).runId, 'user');
     const first = plan.steps[0]!.id;
@@ -271,13 +271,13 @@ describe('ADR-016: findings of the security review (2026-11-24)', () => {
 
   it('LOW 5: should refuse a key directory inside the project', () => {
     const root = writeTree({});
-    const previous = process.env.AI_AGENT_SETUP_KEY_DIR;
-    process.env.AI_AGENT_SETUP_KEY_DIR = join(root, 'keys');
+    const previous = process.env.SYNTRA_KEY_DIR;
+    process.env.SYNTRA_KEY_DIR = join(root, 'keys');
     try {
       expect(() => projectKey(root)).toThrow(/is inside the project/);
       expect(existsSync(join(root, 'keys'))).toBe(false);
     } finally {
-      process.env.AI_AGENT_SETUP_KEY_DIR = previous;
+      process.env.SYNTRA_KEY_DIR = previous;
     }
   });
 
@@ -289,24 +289,24 @@ describe('ADR-016: findings of the security review (2026-11-24)', () => {
 });
 
 describe('ADR-016: the key is off limits to agents', () => {
-  const keyPath = '../../Library/Application Support/ai-agent-setup/keys/0123456789abcdef.key';
+  const keyPath = '../../Library/Application Support/syntra/keys/0123456789abcdef.key';
 
   it('should deny reading the key with the host file tools', () => {
     const cwd = '/Users/dev/project';
-    const [action] = actionsFromHookInput({ cwd, tool_name: 'Read', tool_input: { file_path: '/Users/dev/.config/ai-agent-setup/keys/x.key' } });
+    const [action] = actionsFromHookInput({ cwd, tool_name: 'Read', tool_input: { file_path: '/Users/dev/.config/syntra/keys/x.key' } });
 
-    expect(action).toEqual({ type: 'read', path: '../.config/ai-agent-setup/keys/x.key' });
+    expect(action).toEqual({ type: 'read', path: '../.config/syntra/keys/x.key' });
     expect(engine.evaluate(action!).effect).toBe('deny');
     expect(engine.evaluate({ type: 'read', path: keyPath }).effect).toBe('deny');
   });
 
   it('should deny shell access and writes to the key, and still allow reading the plan', () => {
-    expect(engine.evaluate({ type: 'command', command: 'cat "$HOME/Library/Application Support/ai-agent-setup/keys/x.key"' }).effect).toBe('deny');
+    expect(engine.evaluate({ type: 'command', command: 'cat "$HOME/Library/Application Support/syntra/keys/x.key"' }).effect).toBe('deny');
     expect(engine.evaluate({ type: 'write', path: keyPath, content: 'x' }).effect).toBe('deny');
-    expect(engine.evaluate({ type: 'read', path: '.ai-agent-setup/runs/run-1/execution-plan.json' }).effect).toBe('allow');
+    expect(engine.evaluate({ type: 'read', path: '.syntra/runs/run-1/execution-plan.json' }).effect).toBe('allow');
   });
 });
 
 function readdirRun(root: string): string {
-  return readdirSync(join(root, '.ai-agent-setup', 'runs')).find((name) => name.startsWith('run-'))!;
+  return readdirSync(join(root, '.syntra', 'runs')).find((name) => name.startsWith('run-'))!;
 }

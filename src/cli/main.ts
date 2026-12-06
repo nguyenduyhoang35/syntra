@@ -27,7 +27,7 @@ import { renderImpact, renderPlan } from './plan-output';
 import { resolveCreateConfig, type Ask } from './create-config';
 
 const PACKAGE_ROOT = join(__dirname, '..', '..');
-const BIN = 'create-ai-agent-setup';
+const BIN = 'create-syntra';
 const STRATEGIES: readonly ConflictStrategy[] = ['write-new', 'skip', 'backup-overwrite'];
 
 export interface CliIO {
@@ -143,7 +143,7 @@ Plan options:
 Run options:
       --host <id>          deliver: claude-code or codex (needs the CLI on PATH; --dry-run prints it)
       --timeout <seconds>  deliver: stop the host after this long (default 3600); Ctrl-C cancels
-      --event-command <c>  deliver: how the agent reports events (default: npx create-ai-agent-setup run event <run-id>)
+      --event-command <c>  deliver: how the agent reports events (default: npx create-syntra run event <run-id>)
       --isolation <p>      deliver: none (default), restricted (OS sandbox), isolated (separate OS user); refused if not enforceable
       --network <m>        deliver: allow (default) or deny, with --isolation
       --pass-env <names>   deliver: extra environment variable names the isolated agent may see (comma-separated)
@@ -267,7 +267,7 @@ function commandPlan(args: ParsedArgs, io: CliIO): number {
   });
   io.write(args.switches.has('json') ? `${JSON.stringify(plan, null, 2)}\n` : renderPlan(plan));
   if (!args.switches.has('json')) {
-    io.write(savedTo ? `Saved: ${savedTo}. Show it again with: ${BIN} explain ${plan.id}\n` : 'Not saved: the project has no ai-agent-setup install (run setup first).\n');
+    io.write(savedTo ? `Saved: ${savedTo}. Show it again with: ${BIN} explain ${plan.id}\n` : 'Not saved: the project has no Syntra install (run setup first).\n');
   }
   return plan.status === 'invalid' ? 1 : 0;
 }

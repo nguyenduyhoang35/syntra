@@ -111,7 +111,7 @@ What is being tested / out of scope
 ## Coverage Rules
 
 Use the project's thresholds. Where none exist, aim for 80% of lines and 75% of branches, and never lower coverage:
-`npx create-ai-agent-setup gates run --gate gate.coverage-no-drop`.
+`npx create-syntra gates run --gate gate.coverage-no-drop`.
 
 ---
 

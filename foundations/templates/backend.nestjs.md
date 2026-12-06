@@ -2,7 +2,7 @@
 
 NestJS 10 REST API starter with Prisma, cache-manager on Redis, Passport JWT and Swagger.
 
-Create it with `npx create-ai-agent-setup create --type backend --framework nestjs`. The files come from `templates/backend-nestjs` in the package.
+Create it with `npx create-syntra create --type backend --framework nestjs`. The files come from `templates/backend-nestjs` in the package.
 
 Status: experimental. The registry does not build or test templates, and the dependency ranges have not been checked against security advisories. Run `npm audit` after creating a project.
 

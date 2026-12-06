@@ -147,7 +147,7 @@ describe('V1 → catalog migration (W2.0-05, docs/v2/07 §2)', () => {
   });
 
   it('keeps V2-only commands out of the V1 folder that 1.x downloads', () => {
-    const V2_ONLY = /create-ai-agent-setup\s+(gates|plan|explain|impact|run|report|isolation|setup|diff|update|doctor|rollback|catalog)\b/;
+    const V2_ONLY = /create-syntra\s+(gates|plan|explain|impact|run|report|isolation|setup|diff|update|doctor|rollback|catalog)\b/;
     const walk = (dir: string): string[] => readdirSync(dir, { withFileTypes: true }).flatMap((entry) => (entry.isDirectory() ? walk(join(dir, entry.name)) : [join(dir, entry.name)]));
     const offenders = walk(V1).filter((file) => file.endsWith('.md') && V2_ONLY.test(readFileSync(file, 'utf8')));
     expect(offenders).toEqual([]);

@@ -6,7 +6,7 @@ import type { DesignRecommendation } from './recommend';
 /** Design tokens in the DTCG format: groups of `{ $type, $value }`; dimensions as `{ value, unit }`. */
 export type TokenTree = Record<string, unknown>;
 
-const EXTENSION = 'ai-agent-setup';
+const EXTENSION = 'syntra';
 
 const color = (value: string) => ({ $type: 'color', $value: value });
 const px = (value: number) => ({ $type: 'dimension', $value: { value, unit: 'px' } });

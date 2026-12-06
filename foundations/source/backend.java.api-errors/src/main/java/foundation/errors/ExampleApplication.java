@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From ai-agent-setup foundation impl.backend.java.api-errors 1.0.0
+// From Syntra foundation impl.backend.java.api-errors 1.0.0
 package foundation.errors;
 
 import java.util.Map;

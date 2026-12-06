@@ -6,7 +6,7 @@ import { ENTITY_KINDS, type EntityKind } from './types';
 const SCHEMA_FILE = /\.schema\.json$/;
 
 export const KIND_SCHEMA_IDS: Record<EntityKind, string> = Object.fromEntries(
-  ENTITY_KINDS.map((kind) => [kind, `urn:ai-agent-setup:catalog:v1:${kind.toLowerCase()}`]),
+  ENTITY_KINDS.map((kind) => [kind, `urn:syntra:catalog:v1:${kind.toLowerCase()}`]),
 ) as Record<EntityKind, string>;
 
 export interface SchemaCheck {

@@ -15,7 +15,7 @@ administrator rights, no new OS user.
 | Profile | What you get | Where |
 |---|---|---|
 | `none` (default) | Today's behaviour; the agent runs as a normal process of your account. Nothing is claimed | Everywhere |
-| `restricted` | Kernel sandbox, same OS account: workspace read/write, home and temporary directories closed, key and credentials closed, `.ai-agent-setup/` read-only, no signals to your other processes, optional network deny-all | macOS only |
+| `restricted` | Kernel sandbox, same OS account: workspace read/write, home and temporary directories closed, key and credentials closed, `.syntra/` read-only, no signals to your other processes, optional network deny-all | macOS only |
 | `isolated` | Separate OS user | Not available: needs an administrator to create the user; refused with the reason |
 
 A profile that cannot be enforced is refused and nothing starts. The toolkit never falls back to a
@@ -24,9 +24,9 @@ weaker profile.
 ## Check what this machine supports
 
 ```bash
-npx create-ai-agent-setup isolation check                         # platform matrix + restricted
-npx create-ai-agent-setup isolation check --isolation isolated    # exit 2: not enforceable here
-npx create-ai-agent-setup isolation check --network deny --json
+npx create-syntra isolation check                         # platform matrix + restricted
+npx create-syntra isolation check --isolation isolated    # exit 2: not enforceable here
+npx create-syntra isolation check --network deny --json
 ```
 
 The output lists the requested profile, the provider and platform, each control with SUPPORTED /
@@ -35,9 +35,9 @@ PARTIAL / UNSUPPORTED / NOT_VERIFIED and its reason, and why a profile is refuse
 ## Run with a profile
 
 ```bash
-npx create-ai-agent-setup run deliver <run-id> --host claude-code --isolation restricted
-npx create-ai-agent-setup run deliver <run-id> --host codex --isolation restricted --network deny
-npx create-ai-agent-setup run deliver <run-id> --host codex --isolation restricted --pass-env MY_VAR,OTHER
+npx create-syntra run deliver <run-id> --host claude-code --isolation restricted
+npx create-syntra run deliver <run-id> --host codex --isolation restricted --network deny
+npx create-syntra run deliver <run-id> --host codex --isolation restricted --pass-env MY_VAR,OTHER
 ```
 
 `run deliver` prints the requested and applied profile, the provider, what is enforced and what is

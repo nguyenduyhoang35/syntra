@@ -81,7 +81,7 @@ interface CheckRoom {
 export const EVALUATOR_VERSION = 'oracle/2';
 
 /** Every trial's checks live under this parent, so a subject is kept out of all of them, not only its own. */
-export const CHECK_ROOMS = join(tmpdir(), 'ai-agent-setup-bench-checks');
+export const CHECK_ROOMS = join(tmpdir(), 'syntra-bench-checks');
 
 function openCheckRoom(task: BenchmarkTask, suiteDir: string): CheckRoom {
   mkdirSync(CHECK_ROOMS, { recursive: true });

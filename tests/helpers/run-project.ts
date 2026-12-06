@@ -33,9 +33,9 @@ export function projectWithPlan(): string {
   const root = writeTree({
     'scripts/ok.js': 'console.log("ok")',
     'scripts/fail.js': 'process.exit(1)',
-    '.ai-agent-setup/gates.json': JSON.stringify({ gates: { 'gate.build': { command: 'node scripts/ok.js' }, 'gate.unit-tests': { command: 'node scripts/ok.js' } } }),
+    '.syntra/gates.json': JSON.stringify({ gates: { 'gate.build': { command: 'node scripts/ok.js' }, 'gate.unit-tests': { command: 'node scripts/ok.js' } } }),
   });
-  mkdirSync(join(root, '.ai-agent-setup', 'runs', PLAN_ID), { recursive: true });
-  writeFileSync(join(root, '.ai-agent-setup', 'runs', PLAN_ID, 'plan.json'), JSON.stringify(plan));
+  mkdirSync(join(root, '.syntra', 'runs', PLAN_ID), { recursive: true });
+  writeFileSync(join(root, '.syntra', 'runs', PLAN_ID, 'plan.json'), JSON.stringify(plan));
   return root;
 }

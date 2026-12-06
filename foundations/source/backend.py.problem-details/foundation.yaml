@@ -1,4 +1,4 @@
-apiVersion: foundation.ai-agent-setup/v1
+apiVersion: foundation.syntra/v1
 kind: Implementation
 id: impl.backend.py.problem-details
 name: Application errors as RFC 9457 problem details (Python)
@@ -16,8 +16,8 @@ appliesTo:
 license: MIT
 provenance:
   origin: first-party
-  source: ai-agent-setup foundations/source/backend.py.problem-details
-  author: ai-agent-setup maintainers
+  source: syntra foundations/source/backend.py.problem-details
+  author: Syntra maintainers
   confidence: 0.9
   notes: Written and tested here. No code copied from other projects. RFC 9457 is the format, not a code source.
 dependencies:

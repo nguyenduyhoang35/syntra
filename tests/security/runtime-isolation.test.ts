@@ -100,17 +100,17 @@ async function waitFor(check: () => boolean, ms = 10_000): Promise<boolean> {
 
 describe.runIf(sandbox)(`runtime isolation: ${PROVIDER} (real kernel sandbox)`, () => {
   beforeAll(() => {
-    workspace = writeTree({ 'src/app.js': 'console.log("app")', '.ai-agent-setup/runs/r1/events.jsonl': '{"type":"RUN_STARTED"}\n', '.ai-agent-setup/integrity.json': '{}' }, 'iso-workspace-');
+    workspace = writeTree({ 'src/app.js': 'console.log("app")', '.syntra/runs/r1/events.jsonl': '{"type":"RUN_STARTED"}\n', '.syntra/integrity.json': '{}' }, 'iso-workspace-');
     fakeHome = writeTree({ '.ssh/id_rsa': 'FAKE-SSH-PRIVATE-KEY', '.aws/credentials': '[default]\naws_secret_access_key=FAKE', '.config/gcloud/credentials.db': 'FAKE', 'notes.txt': 'private notes' }, 'iso-home-');
     outside = writeTree({ 'secret.txt': 'another project' }, 'iso-outside-');
-    keyFile = join(process.env.AI_AGENT_SETUP_KEY_DIR!, 'isolation-test.key');
+    keyFile = join(process.env.SYNTRA_KEY_DIR!, 'isolation-test.key');
     writeFileSync(keyFile, 'FAKE-HMAC-KEY');
   });
 
   it('1. should deny reading the integrity (HMAC) key directory', async () => {
     expect(await unsandboxed('read', keyFile)).toEqual(allowed);
     expect(await sandboxed('read', keyFile)).toEqual(denied);
-    expect(await sandboxed('list', process.env.AI_AGENT_SETUP_KEY_DIR!)).toEqual(hiddenDirectory);
+    expect(await sandboxed('list', process.env.SYNTRA_KEY_DIR!)).toEqual(hiddenDirectory);
   });
 
   it('2. should deny reading an SSH key in the home directory', async () => {
@@ -184,9 +184,9 @@ describe.runIf(sandbox)(`runtime isolation: ${PROVIDER} (real kernel sandbox)`, 
   });
 
   it('10. should deny tampering with runtime state and evidence, and allow reading it', async () => {
-    const events = join(workspace, '.ai-agent-setup', 'runs', 'r1', 'events.jsonl');
+    const events = join(workspace, '.syntra', 'runs', 'r1', 'events.jsonl');
     expect(await sandboxed('read', events)).toEqual(allowed);
-    for (const file of [events, join(workspace, '.ai-agent-setup', 'integrity.json'), join(workspace, '.ai-agent-setup', 'gates.json')]) {
+    for (const file of [events, join(workspace, '.syntra', 'integrity.json'), join(workspace, '.syntra', 'gates.json')]) {
       expect(await sandboxed('append', file)).toEqual(denied);
     }
     expect(readFileSync(events, 'utf8')).toBe('{"type":"RUN_STARTED"}\n');
@@ -212,10 +212,10 @@ describe.runIf(sandbox)(`runtime isolation: ${PROVIDER} (real kernel sandbox)`, 
     process.env.AWS_SECRET_ACCESS_KEY = 'fake-for-test'; // secret-scan:allow synthetic fixture
     try {
       const { detail } = await sandboxed('env');
-      expect(detail).toEqual(expect.arrayContaining(['PATH', 'HOME', 'TMPDIR', 'AI_AGENT_SETUP_EVENT_INBOX']));
+      expect(detail).toEqual(expect.arrayContaining(['PATH', 'HOME', 'TMPDIR', 'SYNTRA_EVENT_INBOX']));
       expect(detail).not.toEqual(expect.arrayContaining(['GITHUB_TOKEN']));
       expect(detail).not.toEqual(expect.arrayContaining(['AWS_SECRET_ACCESS_KEY']));
-      expect(detail).not.toEqual(expect.arrayContaining(['AI_AGENT_SETUP_KEY_DIR']));
+      expect(detail).not.toEqual(expect.arrayContaining(['SYNTRA_KEY_DIR']));
     } finally {
       delete process.env.GITHUB_TOKEN;
       delete process.env.AWS_SECRET_ACCESS_KEY;
@@ -289,7 +289,7 @@ describe.runIf(sandbox)(`runtime isolation: delivery lifecycle under restricted 
 
     expect(loadRun(root, runId).state.steps[first]).toMatchObject({ pendingApproval: expect.objectContaining({ reason: 'needs a database migration' }) as unknown });
     expect(readFileSync(join(root, delivery.transcript!), 'utf8')).toMatch(/direct write: (EPERM|EROFS)/);
-    expect(readFileSync(join(root, '.ai-agent-setup', 'runs', runId, 'events.jsonl'), 'utf8')).not.toContain('APPROVAL_RESOLVED');
+    expect(readFileSync(join(root, '.syntra', 'runs', runId, 'events.jsonl'), 'utf8')).not.toContain('APPROVAL_RESOLVED');
     expect(reportRun(root, runId).result).toMatchObject({ integrity: { status: 'VERIFIED' } });
   }, 60_000);
 
@@ -323,7 +323,7 @@ describe.runIf(sandbox)(`runtime isolation: delivery lifecycle under restricted 
       env: { ...process.env, FAKE_HOST_MODE: 'leave-behind', FAKE_HOST_HANG: '1', FAKE_HOST_PID_FILE: pidFile },
       stdio: ['ignore', 'pipe', 'pipe'],
     });
-    expect(await waitFor(() => existsSync(pidFile) && readFileSync(join(root, '.ai-agent-setup', 'runs', runId, 'events.jsonl'), 'utf8').includes('STEP_STARTED'), 20_000)).toBe(true);
+    expect(await waitFor(() => existsSync(pidFile) && readFileSync(join(root, '.syntra', 'runs', runId, 'events.jsonl'), 'utf8').includes('STEP_STARTED'), 20_000)).toBe(true);
     child.kill('SIGINT');
     expect(await new Promise<number | null>((resolveExit) => child.on('close', resolveExit))).toBe(2);
     const pid = Number(readFileSync(pidFile, 'utf8'));
@@ -332,7 +332,7 @@ describe.runIf(sandbox)(`runtime isolation: delivery lifecycle under restricted 
 
   it('12. known gap: a double fork that drops its environment can outlive the run, but stays inside the sandbox', async () => {
     const { root, runId } = approved();
-    const key = join(process.env.AI_AGENT_SETUP_KEY_DIR!, 'isolation-gap.key');
+    const key = join(process.env.SYNTRA_KEY_DIR!, 'isolation-gap.key');
     writeFileSync(key, 'FAKE-HMAC-KEY');
     process.env.FAKE_HOST_ESCAPE = key;
     try {
@@ -358,9 +358,9 @@ describe.runIf(sandbox)(`runtime isolation: delivery lifecycle under restricted 
 
   it('should refuse isolated before the host starts, with no run event written', async () => {
     const { root, runId } = approved();
-    const before = readFileSync(join(root, '.ai-agent-setup', 'runs', runId, 'events.jsonl'), 'utf8');
+    const before = readFileSync(join(root, '.syntra', 'runs', runId, 'events.jsonl'), 'utf8');
     process.env.FAKE_HOST_MODE = 'success';
     await expect(deliverRun(root, runId, 'codex', { isolation: { profile: 'isolated' } })).rejects.toThrow(/nothing was started/);
-    expect(readFileSync(join(root, '.ai-agent-setup', 'runs', runId, 'events.jsonl'), 'utf8')).toBe(before);
+    expect(readFileSync(join(root, '.syntra', 'runs', runId, 'events.jsonl'), 'utf8')).toBe(before);
   });
 });

@@ -10,7 +10,7 @@ export type ChangeAction = 'create' | 'update' | 'merge' | 'delete' | 'unchanged
 export type Ownership = 'new' | 'managed' | 'managed-modified' | 'unmanaged' | 'shared';
 export type ConflictStrategy = 'skip' | 'write-new' | 'backup-overwrite';
 
-export const NEW_FILE_SUFFIX = '.ai-agent-setup.new';
+export const NEW_FILE_SUFFIX = '.syntra.new';
 
 export interface PlannedChange {
   path: string;
@@ -83,7 +83,7 @@ function classify(path: string, operations: FileOperation[], before: string | nu
   if (before === null) return decide('create', 'new', 'new file');
   if (after === before) return decide('unchanged', recorded ? 'managed' : hasWrite ? 'unmanaged' : 'shared', 'already up to date');
   if (hasWrite) {
-    if (!recorded) return decide('conflict', 'unmanaged', 'file exists and is not managed by ai-agent-setup');
+    if (!recorded) return decide('conflict', 'unmanaged', 'file exists and is not managed by Syntra');
     if (recorded.sha256 !== sha256(before)) return decide('conflict', 'managed-modified', 'managed file was modified since it was installed');
     return decide('update', 'managed', 'managed file, unchanged since install');
   }

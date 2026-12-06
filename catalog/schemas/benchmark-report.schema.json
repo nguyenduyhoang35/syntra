@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:benchmark-report",
+  "$id": "urn:syntra:contracts:v1:benchmark-report",
   "title": "Benchmark report",
   "description": "One benchmark run (docs/v2/09 §5, W2.2-02): controls, validity, per-arm results with 95% bootstrap intervals over tasks, paired comparisons, per-category acceptance, the acceptance hypothesis and the veto rule. A run with fewer than 30 tasks or n < 3 is not valid for claims.",
   "type": "object",
@@ -8,7 +8,7 @@
   "additionalProperties": false,
   "properties": {
     "schemaVersion": { "const": "benchmark-report/v1" },
-    "generatedAt": { "$ref": "urn:ai-agent-setup:contracts:v1:gate-record#/$defs/timestamp" },
+    "generatedAt": { "$ref": "urn:syntra:contracts:v1:gate-record#/$defs/timestamp" },
     "controls": {
       "type": "object",
       "required": ["host", "hostVersion", "model", "seed", "n", "packageCommit", "packageDirty", "toolkitVersion", "evaluatorVersion", "v1Commit", "arms", "fixtures", "timeLimits", "tasks", "invocation", "secrets", "modelsObserved"],

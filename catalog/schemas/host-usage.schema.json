@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:host-usage",
+  "$id": "urn:syntra:contracts:v1:host-usage",
   "title": "Token usage reported by a host during one delivery",
   "description": "Written next to the delivery transcript and signed with it (V2.2, W2.2-04). Tokens are measured: read from the host's own stream, never computed; token kinds keep each host's meaning, and figures from different hosts are never added up. A cost in money is only the host's own figure, labelled estimated.",
   "type": "object",

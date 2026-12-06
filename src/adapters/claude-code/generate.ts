@@ -5,7 +5,7 @@ import { instructionPreamble } from '../common/instructions';
 import { writePolicyHook } from '../common/policy-hook';
 
 const SKILLS_DIR = '.claude/skills';
-const HOOK_DIR = '.claude/hooks/ai-agent-setup';
+const HOOK_DIR = '.claude/hooks/syntra';
 const HOOK_COMMAND = `node "$CLAUDE_PROJECT_DIR/${HOOK_DIR}/policy-check.cjs" --host claude-code`;
 
 /** Canonical permission intents → Claude Code tool names (docs/v2/05 §9.3, §10.3). */

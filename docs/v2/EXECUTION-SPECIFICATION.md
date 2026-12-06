@@ -6,8 +6,8 @@
 
 # Universal AI Engineering OS — V2 Documentation Update
 
-**Repository:** `nguyenduyhoang35/ai-agent-setup`\
-**Product:** `create-ai-agent-setup`\
+**Repository:** `nguyenduyhoang35/syntra`\
+**Product:** `create-syntra`\
 **Target:** V2\
 **Execution mode:** Documentation Only\
 **Implementation:** NOT AUTHORIZED
@@ -1027,7 +1027,7 @@ Update cross-references and document status.
 The architecture document should propose a logical structure similar to:
 
 ```
-ai-agent-setup/
+syntra/
 ├── bin/
 ├── src/
 │   ├── cli/

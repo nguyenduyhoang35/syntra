@@ -3,7 +3,7 @@
 | Field | Value |
 |---|---|
 | Status | Draft for review |
-| Audited revision | `main` @ `51bfc3a` (npm `create-ai-agent-setup` 1.6.1) |
+| Audited revision | `main` @ `51bfc3a` (V1 npm package 1.6.1) |
 | Audit date | 2026-11-23 |
 | Related | [02 Feature Inventory](02-feature-inventory.md) · [03 Technical Debt](03-technical-debt.md) · [07 Migration Strategy](07-migration-strategy.md) |
 
@@ -54,7 +54,7 @@ host agent (Claude Code) reads.
 
 ```mermaid
 flowchart LR
-  U[User] -->|npx create-ai-agent-setup| CLI[bin/cli.js]
+  U[User] -->|npx create-syntra| CLI[bin/cli.js]
   CLI -->|prompts / flags| CFG[config object]
   CLI -->|copyDirRecursive| T[templates/&lt;name&gt;]
   CLI -->|npx degit .../.claude --force| GH[(GitHub main HEAD)]
@@ -72,13 +72,13 @@ flowchart LR
 
 | ID | Finding | Status | Evidence |
 |---|---|---|---|
-| F-01 | The package is `create-ai-agent-setup` 1.6.1, with `bin` → `bin/cli.js` and published `files` = `bin`, `templates`, `README.md`, `LICENSE`. It has no runtime dependencies and requires `engines.node >=18`. It is CommonJS JavaScript, not TypeScript. | EXISTING | R `package.json` |
+| F-01 | The V1 npm package is version 1.6.1, with `bin` → `bin/cli.js` and published `files` = `bin`, `templates`, `README.md`, `LICENSE`. It has no runtime dependencies and requires `engines.node >=18`. It is CommonJS JavaScript, not TypeScript. | EXISTING | R `package.json` |
 | F-02 | **Version drift.** `VERSION = '1.5.1'` (`bin/cli.js:8`), but the package is 1.6.1. The newest CHANGELOG entry is 1.6.0, and tag `v1.6.1` exists. `--version` prints `create-ai-agent v1.5.1`. | PARTIAL | R `bin/cli.js:8`, `CHANGELOG.md`; X |
-| F-03 | **Name drift.** The help text and banner say `create-ai-agent`, but the published binary is `create-ai-agent-setup`. | PARTIAL | R `bin/cli.js:48-83, 178` |
+| F-03 | **Name drift.** The help text and banner say `create-ai-agent`, but the published binary is `create-syntra`. | PARTIAL | R `bin/cli.js:48-83, 178` |
 | F-04 | **`-f/--framework` is ignored.** `parseArgs` reads `framework`, but the `config` object built in `main()` never copies it (`bin/cli.js:183-193`). `-t backend -f nestjs -y` produced the Express template, and the commit was labelled `backend/express`. README examples that use `-f` do not behave as documented. | PARTIAL | R `bin/cli.js:124-126, 183-193, 227-239`; X |
 | F-05 | **The tier is not written to CLAUDE.md.** The replacement regex `/Tier: Standard/` (`bin/cli.js:407`) does not match the template text `**Tier:** Standard`. With `-T strict`, the generated `CLAUDE.md` still said `Standard`, while the commit message said `strict`. | PARTIAL | R `bin/cli.js:407`, `.claude/CLAUDE.md:4`; X |
 | F-06 | **`--db` has no effect on the template path.** All template Prisma schemas hard-code `provider = "postgresql"`, and no template contains `{{DATABASE}}`. `--db sqlite` produced a PostgreSQL schema and `DATABASE_URL`. Only the unused fallback `createBackendProject()` honours `--db`. | PARTIAL | R `templates/*/prisma/schema.prisma:6`, `bin/cli.js:576, 684-690`; X |
-| F-07 | **The AI configuration is fetched at run time from GitHub HEAD.** `npx degit hoangNguyenAngelhack/ai-agent-setup/.claude .claude --force` (`bin/cli.js:393`) is not pinned to the package version and needs network access. If it fails, the CLI writes a 3-line `CLAUDE.md` and only prints a warning. The packaged `templates/.claude/` is never read by `bin/cli.js`. | PARTIAL | R `bin/cli.js:390-400`; grep shows no `templates/.claude` reference |
+| F-07 | **The AI configuration is fetched at run time from GitHub HEAD.** `npx degit <V1 GitHub repository>/.claude .claude --force` (`bin/cli.js:393`) is not pinned to the package version and needs network access. If it fails, the CLI writes a 3-line `CLAUDE.md` and only prints a warning. The packaged `templates/.claude/` is never read by `bin/cli.js`. | PARTIAL | R `bin/cli.js:390-400`; grep shows no `templates/.claude` reference |
 | F-08 | **Maintainer-specific settings ship to users.** The root `.claude/settings.json` (the file degit downloads) contains absolute paths under `/Users/<maintainer>/…` in `permissions.allow` and in a top-level `additionalDirectories`. In the generated project, 8 lines contained such paths. | EXISTING (defect) | R `.claude/settings.json:41-61`; X |
 | F-09 | `.agents/skills/` (the Agent Skills format) is **not installed by the CLI**. Users can only get it through the manual `npx degit …/.agents` command in the README. | MISSING (in CLI) | R `bin/cli.js`; X (no `.agents/` in output) |
 | F-10 | **There is no setup flow for existing projects.** `validateProjectName` rejects any existing directory (X: `Directory "demo-sqlite" already exists`). The alternatives are README "Method 2" (`degit`) and `make copy TARGET=…` (`cp -r .claude $(TARGET)/`). Neither provides detection, diff, backup, rollback or a manifest. | MISSING | R `bin/cli.js:152-157`, `Makefile:28-41`; X |

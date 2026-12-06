@@ -14,7 +14,7 @@ export interface Stage {
   roles: string[];
   /** Catalog workflow that guides the stage, when one fits. */
   workflow: string | null;
-  /** Toolkit commands the stage runs (`ai-agent-setup <command> …`). */
+  /** Toolkit commands the stage runs (`create-syntra <command> …`). */
   commands: string[];
   /** Gates whose result closes the stage; NOT_VERIFIED keeps it open. */
   gates: string[];

@@ -11,7 +11,7 @@ export type AgentId = 'claude-code' | 'codex' | 'cursor' | 'windsurf';
 export const AGENT_IDS: readonly AgentId[] = ['claude-code', 'codex', 'cursor', 'windsurf'];
 
 /** Marks a file as written by this toolkit, so it is updated but a user's own file is never replaced. */
-export const MANAGED_MARK = 'managed-by: create-ai-agent-setup design export';
+export const MANAGED_MARK = 'managed-by: create-syntra design export';
 
 /** The instructions every agent receives. */
 export function designInstructions(): string {
@@ -20,7 +20,7 @@ export function designInstructions(): string {
   const lines = [
     '# Design engineering',
     '',
-    'The design system lives in `design/`: `tokens.json` (source of truth, DTCG), `system.md` (direction, principles, components, rules, sources) and generated themes. Read `design/system.md` before UI work. If `design/` does not exist, run `npx create-ai-agent-setup design recommend "<brief>"` and ask a person to confirm before `design init`; in a project that already has styles, run `design extract` first.',
+    'The design system lives in `design/`: `tokens.json` (source of truth, DTCG), `system.md` (direction, principles, components, rules, sources) and generated themes. Read `design/system.md` before UI work. If `design/` does not exist, run `npx create-syntra design recommend "<brief>"` and ask a person to confirm before `design init`; in a project that already has styles, run `design extract` first.',
     '',
     '## Workflow',
     '',
@@ -40,8 +40,8 @@ export function designInstructions(): string {
     '',
     '## Done means',
     '',
-    '- `npx create-ai-agent-setup design check` passes and `design critique` has no P0–P2 finding. A successful build is not enough.',
-    '- Do not mark design work done from your own judgement, do not edit the gates, the baseline (`.ai-agent-setup/design-baseline/`) or the tokens to make a check pass, and do not add `design-slop:allow` to hide a finding. If a rule is wrong for this product, say so and let a person decide.',
+    '- `npx create-syntra design check` passes and `design critique` has no P0–P2 finding. A successful build is not enough.',
+    '- Do not mark design work done from your own judgement, do not edit the gates, the baseline (`.syntra/design-baseline/`) or the tokens to make a check pass, and do not add `design-slop:allow` to hide a finding. If a rule is wrong for this product, say so and let a person decide.',
     '- Rules marked "review" in `design/system.md` are checked by someone other than the author.',
   ];
   return `${lines.join('\n')}\n`;

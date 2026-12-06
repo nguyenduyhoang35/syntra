@@ -71,7 +71,7 @@ without frontmatter.
 
 | V1 invocation | V2.0 behaviour | Change |
 |---|---|---|
-| `npx create-ai-agent-setup` | Interactive create (same prompts plus an adapter prompt) | Adds an adapter choice (default: detected, else `claude-code`) |
+| `npx create-syntra` | Interactive create (same prompts plus an adapter prompt) | Adds an adapter choice (default: detected, else `claude-code`) |
 | `… my-app -t backend` | Same | — |
 | `… -f nestjs` | **Honoured** (V1 ignored it) | Behaviour fix (F-04) |
 | `… --db sqlite` | **Honoured in templates** | Behaviour fix (F-06) |
@@ -184,5 +184,5 @@ manifest.
   files, keeps files the user changed with the new version written next to them, and rolls back byte
   for byte). **Gap against §4.1:** adoption is not recorded in the manifest (`unmanaged-v1` and
   `pristine-v1` exist only as types), so unmodified V1 files are not offered for safe replacement:
-  today every differing V1 file is kept and the V2 version is written as `<file>.ai-agent-setup.new`,
+  today every differing V1 file is kept and the V2 version is written as `<file>.syntra.new`,
   and only `.claude/CLAUDE.md` (managed section) and `.claude/settings.json` (structured merge) change.

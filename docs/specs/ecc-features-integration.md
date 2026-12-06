@@ -2,11 +2,11 @@
 
 ## Objective
 
-Bổ sung các tính năng hay từ ECC (Enhanced Claude Configuration) vào `ai-agent-setup`, bao gồm: Hooks system nâng cao, MCP server configs, Build error resolvers, và Language-specific reviewers.
+Bổ sung các tính năng hay từ ECC (Enhanced Claude Configuration) vào Syntra, bao gồm: Hooks system nâng cao, MCP server configs, Build error resolvers, và Language-specific reviewers.
 
 ## Target Users
 
-- Developers sử dụng Claude Code với `ai-agent-setup`
+- Developers sử dụng Claude Code với Syntra
 - Teams muốn tự động hóa quality checks và workflow
 - Projects cần tích hợp nhiều external services (Supabase, Vercel, etc.)
 
@@ -289,7 +289,7 @@ Add to Features section:
 
 ### Templates Updates
 
-Ensure `templates/` folder mirrors all changes for `npx create-ai-agent-setup` to work correctly:
+Ensure `templates/` folder mirrors all changes for `npx create-syntra` to work correctly:
 
 ```
 templates/

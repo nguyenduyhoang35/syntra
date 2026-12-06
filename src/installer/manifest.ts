@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import { isRefusal, readProjectFile } from '../shared/project-fs';
 
 /** Installer state lives in one directory per project (docs/v2/05 §11.3). */
-export const STATE_DIR = '.ai-agent-setup';
+export const STATE_DIR = '.syntra';
 export const MANIFEST_PATH = `${STATE_DIR}/manifest.json`;
 export const STATE_GITIGNORE_PATH = `${STATE_DIR}/.gitignore`;
 /** Backups and journals are machine-local; the manifest is committed for the team. */
@@ -35,7 +35,7 @@ export interface ManifestTransaction {
   backup: string | null;
 }
 
-/** Contract: `urn:ai-agent-setup:contracts:v1:manifest`. */
+/** Contract: `urn:syntra:contracts:v1:manifest`. */
 export interface Manifest extends ManifestMeta {
   schema: 'manifest/v1';
   files: ManifestFile[];

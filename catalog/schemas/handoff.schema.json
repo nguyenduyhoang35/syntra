@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:handoff",
+  "$id": "urn:syntra:contracts:v1:handoff",
   "title": "Session handoff",
-  "description": "Where work stands for the next person or agent (.ai-agent-setup/handoff/<time>.json): spec checkpoints (claims, never a PASS), recent runs, changed files, approved project memory for those files and the next steps derived from them.",
+  "description": "Where work stands for the next person or agent (.syntra/handoff/<time>.json): spec checkpoints (claims, never a PASS), recent runs, changed files, approved project memory for those files and the next steps derived from them.",
   "type": "object",
   "required": ["schemaVersion", "generatedAt", "message", "project", "specs", "runs", "memory", "next"],
   "additionalProperties": false,
   "properties": {
     "schemaVersion": { "const": "handoff/v1" },
-    "generatedAt": { "$ref": "urn:ai-agent-setup:contracts:v1:gate-record#/$defs/timestamp" },
+    "generatedAt": { "$ref": "urn:syntra:contracts:v1:gate-record#/$defs/timestamp" },
     "message": { "type": ["string", "null"] },
     "project": {
       "type": "object",

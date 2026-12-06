@@ -15,7 +15,7 @@ import { runDeliveries, usageByHost, type HostUsageSummary, type ReportDelivery 
  */
 const PACKAGE_ROOT = join(__dirname, '..', '..');
 
-export const EXECUTION_REPORT_SCHEMA = 'urn:ai-agent-setup:contracts:v1:execution-report';
+export const EXECUTION_REPORT_SCHEMA = 'urn:syntra:contracts:v1:execution-report';
 
 const RUN_STATUSES = ['SUCCEEDED', 'OUTCOME_VERIFIED', 'FAILED', 'CANCELLED', 'NOT_VERIFIED', 'UNREADABLE'] as const;
 type ReportRunStatus = (typeof RUN_STATUSES)[number];

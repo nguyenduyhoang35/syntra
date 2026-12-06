@@ -1,7 +1,7 @@
 import { redactText } from '../shared/redact';
 import type { BrowserSession } from './browser-session';
 
-/** Contract `urn:ai-agent-setup:contracts:v1:journey` (catalog/schemas/journey.schema.json). */
+/** Contract `urn:syntra:contracts:v1:journey` (catalog/schemas/journey.schema.json). */
 export type JourneyValue = string | { env: string };
 export type JourneyStep =
   | { goto: string; timeoutMs?: number }

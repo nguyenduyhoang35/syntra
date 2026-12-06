@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:benchmark-task",
+  "$id": "urn:syntra:contracts:v1:benchmark-task",
   "title": "Benchmark task",
   "description": "One benchmark task (docs/v2/09 §5.3, W2.2-02). The fixture is copied for every trial; the agent sees only the prompt and the fixture. Hidden tests are copied in after the agent stops. Files outside `scope` must be unchanged (no data loss). A rubric needs a blinded human reviewer, so it is NOT_VERIFIED in automated runs.",
   "type": "object",

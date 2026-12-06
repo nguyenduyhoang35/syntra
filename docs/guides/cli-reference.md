@@ -1,9 +1,9 @@
 # CLI reference
 
-Every command of Syntra. The CLI is still named `create-ai-agent-setup`: this guide writes
-`npx create-ai-agent-setup <command>`. Version 2 is not on npm yet (npm serves 1.x), so until it is,
-run `node bin/cli.js <command>` from a source checkout, as the [README](../../README.md#install)
-shows. Do not run `npx ai-agent-setup`: that is an unrelated npm package. The
+Every command of Syntra's CLI, `create-syntra`, written as `npx create-syntra <command>`. Syntra is
+not on npm yet, so until it is, run `node bin/cli.js <command>` from a source checkout, as the
+[README](../../README.md#install) shows. Do not run `npx syntra`: that npm name belongs to an
+unrelated package. The
 everyday commands are in the [README](../../README.md#commands) and in `--help`; the
 advanced ones (planning, runs, reports, isolation, catalog) in `--help --all` or `<command> --help`. Commands marked *preview*
 work and are tested, but their output and options may still change.
@@ -16,7 +16,7 @@ work and are tested, but their output and options may still change.
 | `setup [dir]` | Add the configuration to an existing project; asks before writing (`--yes` to skip, `--dry-run` to only plan) |
 | `diff [dir]` | Show the plan and a unified diff of every change; writes nothing |
 | `update [dir]` | Update an installation to this version's catalog, keeping its adapters and profile; files you changed are kept and the new version is written next to them |
-| `doctor [dir]` | Check managed files and sections against `.ai-agent-setup/manifest.json` |
+| `doctor [dir]` | Check managed files and sections against `.syntra/manifest.json` |
 | `rollback [dir] [--force]` | Restore the state before the latest install, byte for byte |
 | `catalog validate [dir]` | Validate a catalog (schemas, references, policies, context budget) |
 
@@ -39,7 +39,7 @@ work and are tested, but their output and options may still change.
 |---|---|
 | `-a, --adapter claude-code,codex` | hosts to generate for (default: the hosts already configured, otherwise Claude Code) |
 | `--profile <id>` | `profile.starter`, `profile.standard` (default), `profile.strict` |
-| `--strategy <s>` | conflicts: `write-new` (default: writes `<file>.ai-agent-setup.new` next to yours), `skip`, `backup-overwrite` |
+| `--strategy <s>` | conflicts: `write-new` (default: writes `<file>.syntra.new` next to yours), `skip`, `backup-overwrite` |
 | `--enable-tool <id>` | opt in to an MCP server, for example `tool.mcp-github` |
 
 ## Planning and analysis (preview)
@@ -54,7 +54,7 @@ work and are tested, but their output and options may still change.
 
 `gates list|run|history [dir]`: `list` shows every gate, whether it is supported for this project and
 the command it would run; `run` executes the required gates (profile plus
-`.ai-agent-setup/gates.json`) and writes redacted, checksummed evidence; exit code 0 PASS, 1 FAIL,
+`.syntra/gates.json`) and writes redacted, checksummed evidence; exit code 0 PASS, 1 FAIL,
 2 NOT_VERIFIED. Options: `--gate`, `--skip`, `--run`, `--profile`, `--json`.
 
 Gate commands come from your configuration first, then your `package.json` scripts, then the default

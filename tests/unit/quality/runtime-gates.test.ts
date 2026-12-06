@@ -43,7 +43,7 @@ function context(root: string, config: GateConfig, evidence: Map<string, string>
         return { path: `evidence/${gate}/${name}`, checksum: `sha256:${'0'.repeat(64)}` };
       },
     },
-    validate: (record) => validator.validate('urn:ai-agent-setup:contracts:v1:gate-record', record),
+    validate: (record) => validator.validate('urn:syntra:contracts:v1:gate-record', record),
   };
 }
 
@@ -177,7 +177,7 @@ describe.skipIf(process.platform === 'win32')('a browser that cannot start (P2)'
 
   it('should make the journey gate NOT_VERIFIED with that reason, never run Chrome without its sandbox', async () => {
     const { root, write } = repository({ 'app.html': FORM });
-    write('.ai-agent-setup/journeys/sign-in.json', journey('sign-in', [{ goto: 'app.html' }]));
+    write('.syntra/journeys/sign-in.json', journey('sign-in', [{ goto: 'app.html' }]));
     const ctx = context(root, {}, new Map());
     const exec = () => Promise.resolve({ exitCode: 0, output: '', interrupted: null, error: null, truncated: false });
     const outcome = await new RuntimeGates({ root, config: {}, evidence: ctx.evidence, exec, browser: brokenBrowser(NO_SANDBOX) }).run(gateById('gate.runtime-journey')!);
@@ -195,14 +195,14 @@ describe.skipIf(process.platform === 'win32')('a browser that cannot start (P2)'
 describe.skipIf(!browser)('gate.runtime-journey (P2, real headless Chrome)', () => {
   it('should be NOT_VERIFIED without a journey, and list journeys that are not valid', async () => {
     const { root, write } = repository({ 'app.html': FORM });
-    expectGate((await gate(root, 'gate.runtime-journey')).record, 'NOT_VERIFIED', 'no journey in .ai-agent-setup/journeys/');
-    write('.ai-agent-setup/journeys/bad.json', JSON.stringify({ schemaVersion: 'journey/v1', id: 'bad', title: 'bad', steps: [{ hover: '#x' }] }));
-    expectGate((await gate(root, 'gate.runtime-journey')).record, 'NOT_VERIFIED', 'no valid journey: .ai-agent-setup/journeys/bad.json');
+    expectGate((await gate(root, 'gate.runtime-journey')).record, 'NOT_VERIFIED', 'no journey in .syntra/journeys/');
+    write('.syntra/journeys/bad.json', JSON.stringify({ schemaVersion: 'journey/v1', id: 'bad', title: 'bad', steps: [{ hover: '#x' }] }));
+    expectGate((await gate(root, 'gate.runtime-journey')).record, 'NOT_VERIFIED', 'no valid journey: .syntra/journeys/bad.json');
   });
 
   it('should PASS a journey through a project page, with screenshots, and FAIL the step that does not hold', async () => {
     const { root, write } = repository({ 'app.html': FORM });
-    write('.ai-agent-setup/journeys/sign-in.json', journey('sign-in', [{ goto: 'app.html' }, { fill: '#name', value: 'Lan' }, { fill: '#secret', value: 'open-sesame' }, { click: 'text=Sign in' }, { expectText: 'Welcome Lan' }, { expectVisible: '#out' }, { screenshot: 'signed-in' }]));
+    write('.syntra/journeys/sign-in.json', journey('sign-in', [{ goto: 'app.html' }, { fill: '#name', value: 'Lan' }, { fill: '#secret', value: 'open-sesame' }, { click: 'text=Sign in' }, { expectText: 'Welcome Lan' }, { expectVisible: '#out' }, { screenshot: 'signed-in' }]));
     const { record, evidence } = await gate(root, 'gate.runtime-journey');
     expectGate(record, 'PASS', '1 journey(s), 7 step(s) passed');
     const summary = JSON.parse(evidence.get('gate.runtime-journey/sign-in.json')!) as Stored;
@@ -210,7 +210,7 @@ describe.skipIf(!browser)('gate.runtime-journey (P2, real headless Chrome)', () 
     expect(JSON.stringify(summary)).not.toContain('open-sesame');
     for (const shot of summary.screenshots) expect(readFileSync(join(root, shot.artifact)).subarray(1, 4).toString()).toBe('PNG');
 
-    write('.ai-agent-setup/journeys/sign-in.json', journey('sign-in', [{ goto: 'app.html' }, { fill: '#secret', value: 'wrong' }, { click: 'button' }, { expectText: 'Welcome', timeoutMs: 500 }, { expectVisible: '#out' }]));
+    write('.syntra/journeys/sign-in.json', journey('sign-in', [{ goto: 'app.html' }, { fill: '#secret', value: 'wrong' }, { click: 'button' }, { expectText: 'Welcome', timeoutMs: 500 }, { expectVisible: '#out' }]));
     const failed = await gate(root, 'gate.runtime-journey');
     expectGate(failed.record, 'FAIL', 'sign-in: step "expect text "Welcome"" failed: the text did not appear within 500 ms');
     expect((JSON.parse(failed.evidence.get('gate.runtime-journey/sign-in.json')!) as Stored).steps.map((step) => step.status)).toEqual(['PASS', 'PASS', 'PASS', 'FAIL', 'NOT_RUN']);
@@ -219,9 +219,9 @@ describe.skipIf(!browser)('gate.runtime-journey (P2, real headless Chrome)', () 
   it('should FAIL on a console error even when every step passes, unless the journey accepts it', async () => {
     const { root, write } = repository({ 'app.html': FORM });
     const steps = [{ goto: 'app.html' }, { fill: '#name', value: 'boom' }, { click: 'button' }, { expectText: 'Wrong secret' }];
-    write('.ai-agent-setup/journeys/noisy.json', journey('noisy', steps));
+    write('.syntra/journeys/noisy.json', journey('noisy', steps));
     expectGate((await gate(root, 'gate.runtime-journey')).record, 'FAIL', 'noisy: console: console.error: render failed for boom');
-    write('.ai-agent-setup/journeys/noisy.json', journey('noisy', steps, { allowConsole: ['^console\\.error: render failed'] }));
+    write('.syntra/journeys/noisy.json', journey('noisy', steps, { allowConsole: ['^console\\.error: render failed'] }));
     expectGate((await gate(root, 'gate.runtime-journey')).record, 'PASS', '(1 accepted by allow patterns)');
   });
 
@@ -229,7 +229,7 @@ describe.skipIf(!browser)('gate.runtime-journey (P2, real headless Chrome)', () 
     const port = await freePort();
     const url = `http://127.0.0.1:${port}`;
     const { root, write } = repository({ 'server.js': SERVER });
-    write('.ai-agent-setup/journeys/browse.json', journey('browse', [{ goto: '/' }, { expectText: 'Cases' }, { click: 'text=Open list' }, { expectUrl: '/list' }, { expectText: 'List' }]));
+    write('.syntra/journeys/browse.json', journey('browse', [{ goto: '/' }, { expectText: 'Cases' }, { click: 'text=Open list' }, { expectUrl: '/list' }, { expectText: 'List' }]));
     const ok = { gates: { 'gate.runtime-journey': { command: `node server.js ${port}`, url } } };
     const passed = await gate(root, 'gate.runtime-journey', ok);
     expectGate(passed.record, 'PASS', '1 journey(s), 5 step(s) passed');
@@ -245,7 +245,7 @@ describe.skipIf(!browser)('gate.runtime-journey (P2, real headless Chrome)', () 
     const port = await freePort();
     const url = `http://127.0.0.1:${port}`;
     const { root, write } = repository({ 'server.js': SERVER });
-    write('.ai-agent-setup/journeys/browse.json', journey('browse', [{ goto: '/' }]));
+    write('.syntra/journeys/browse.json', journey('browse', [{ goto: '/' }]));
     const crash = { gates: { 'gate.runtime-journey': { command: `node server.js ${port} crash`, url } } };
     expectGate((await gate(root, 'gate.runtime-journey', crash)).record, 'FAIL', 'the server stopped before it answered');
     const squatter = spawn(process.execPath, [join(root, 'server.js'), String(port)], { stdio: 'ignore' });
@@ -262,7 +262,7 @@ describe.skipIf(!browser)('gate.runtime-journey (P2, real headless Chrome)', () 
 
   it('should take secrets from the environment, and be NOT_VERIFIED when one is not set', async () => {
     const { root, write } = repository({ 'app.html': FORM });
-    write('.ai-agent-setup/journeys/sign-in.json', journey('sign-in', [{ goto: 'app.html' }, { fill: '#name', value: 'Lan' }, { fill: '#secret', value: { env: 'JOURNEY_SECRET' } }, { click: 'button' }, { expectText: 'Welcome Lan' }]));
+    write('.syntra/journeys/sign-in.json', journey('sign-in', [{ goto: 'app.html' }, { fill: '#name', value: 'Lan' }, { fill: '#secret', value: { env: 'JOURNEY_SECRET' } }, { click: 'button' }, { expectText: 'Welcome Lan' }]));
     const definition = gateById('gate.runtime-journey')!;
     const run = async (env: Record<string, string>) => {
       const evidence = new Map<string, string>();
@@ -287,9 +287,9 @@ describe.skipIf(!browser)('gate.runtime-journey (P2, real headless Chrome)', () 
 
   it('should refuse addresses that are neither http(s) nor project files', async () => {
     const { root, write } = repository({ 'app.html': FORM });
-    write('.ai-agent-setup/journeys/odd.json', journey('odd', [{ goto: 'javascript:alert(1)' }]));
+    write('.syntra/journeys/odd.json', journey('odd', [{ goto: 'javascript:alert(1)' }]));
     expectGate((await gate(root, 'gate.runtime-journey')).record, 'FAIL', 'javascript: addresses are not opened');
-    write('.ai-agent-setup/journeys/odd.json', journey('odd', [{ goto: '../outside.html' }]));
+    write('.syntra/journeys/odd.json', journey('odd', [{ goto: '../outside.html' }]));
     expectGate((await gate(root, 'gate.runtime-journey')).record, 'FAIL', 'step "goto ../outside.html" failed');
   });
 });

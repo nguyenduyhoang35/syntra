@@ -1,14 +1,9 @@
 # V2 Documentation: Universal AI Engineering OS
 
-> **Name.** V2 is now called Syntra, and the repository moved to `nguyenduyhoang35/syntra`. These
-> documents were written under the earlier name, AI Agent Setup, and keep it where they record what
-> was true at the time (audits, reviews, release notes, the execution specification). The CLI and
-> npm package are still `create-ai-agent-setup`, and installs still write `.ai-agent-setup/`.
-
 | Field | Value |
 |---|---|
 | Status | Implementation in progress (V2.0 merged; V2.1 and V2.2 partly implemented). Progress: [08 §9](08-implementation-roadmap.md#9-implementation-status) |
-| Baseline | `main` @ `51bfc3a` (`create-ai-agent-setup` 1.6.1) |
+| Baseline | `main` @ `51bfc3a` (V1 1.6.1) |
 | Date | 2026-11-23 (status updated 2026-11-24) |
 | Governing instruction | [EXECUTION-SPECIFICATION.md](EXECUTION-SPECIFICATION.md) |
 

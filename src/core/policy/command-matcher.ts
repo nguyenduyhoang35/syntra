@@ -41,7 +41,7 @@ function stripWrappers(tokens: string[]): string[] {
   return tokens.slice(start);
 }
 
-const TOOLKIT_BIN = /(^|[\\/])create-ai-agent-setup(\.js)?$/;
+const TOOLKIT_BIN = /(^|[\\/])create-syntra(\.js)?$/;
 const NPX_FLAGS = new Set(['-y', '--yes', '-q', '--quiet']);
 
 /**
@@ -71,7 +71,7 @@ function tokenSegments(raw: string[]): string[][] {
 
 /**
  * Token lists of every simple command inside a command line, including scripts passed to
- * `sh|bash|zsh|dash -c "..."` (or `-lc`) and commands run by `create-ai-agent-setup context run --`,
+ * `sh|bash|zsh|dash -c "..."` (or `-lc`) and commands run by `create-syntra context run --`,
  * with `sudo`/`env`/`VAR=value` prefixes removed.
  */
 export function commandSegments(command: string): string[][] {

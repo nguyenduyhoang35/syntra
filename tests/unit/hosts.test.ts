@@ -52,7 +52,7 @@ describe('host capability matrix (P3)', () => {
   });
 
   it('should be a valid host-matrix document', () => {
-    const check = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas')).validate('urn:ai-agent-setup:contracts:v1:host-matrix', JSON.parse(JSON.stringify(hostMatrix())));
+    const check = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas')).validate('urn:syntra:contracts:v1:host-matrix', JSON.parse(JSON.stringify(hostMatrix())));
     expect(check).toEqual({ valid: true, errors: [] });
   });
 

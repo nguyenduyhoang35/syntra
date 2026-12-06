@@ -19,9 +19,9 @@ export type SpecGateId = (typeof SPEC_GATE_IDS)[number];
 export const isSpecGate = (id: string): id is SpecGateId => (SPEC_GATE_IDS as readonly string[]).includes(id);
 
 /** Change locks written by `spec change apply`, where a sandboxed agent cannot write. */
-export const CHANGE_LOCK_COPIES_DIR = '.ai-agent-setup/spec-change-locks';
+export const CHANGE_LOCK_COPIES_DIR = '.syntra/spec-change-locks';
 /** Task checkpoints (`spec checkpoint`): claims of progress, never a PASS by themselves. */
-export const SPEC_STATE_DIR = '.ai-agent-setup/spec-state';
+export const SPEC_STATE_DIR = '.syntra/spec-state';
 export const DEFAULT_SPEC_QUALITY = 80;
 
 export interface SpecGatesContext {

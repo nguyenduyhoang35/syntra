@@ -1,6 +1,6 @@
 # Third-party notices
 
-create-ai-agent-setup includes or draws on the following work.
+create-syntra includes or draws on the following work.
 
 ## ui-ux-pro-max-skill (data included)
 

@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:run-result",
+  "$id": "urn:syntra:contracts:v1:run-result",
   "title": "Execution run result",
   "description": "Final, reconciled report of an execution run (ADR-009, W2.1-09). Two axes: the outcome (orchestrator gate results per step) and execution evidence (step events the host reported). SUCCEEDED requires both for every step; OUTCOME_VERIFIED means every outcome passed its gates but at least one step has no execution evidence. A SUCCEEDED step requires at least one orchestrator gate result with every gate PASS. CANCELLED is never success. Cross-field consistency (counts, verification totals) is checked by the toolkit when it writes the result. See docs/v2/05 §12.4.",
   "type": "object",
@@ -589,7 +589,7 @@
       "additionalProperties": false,
       "properties": {
         "gate": {
-          "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/gateId"
+          "$ref": "urn:syntra:catalog:v1:envelope#/$defs/gateId"
         },
         "status": {
           "enum": [

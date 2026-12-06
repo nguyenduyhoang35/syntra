@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From ai-agent-setup foundation impl.backend.ts.idempotency 1.0.0
+// From Syntra foundation impl.backend.ts.idempotency 1.0.0
 import { fingerprint, memoryStore, runIdempotent } from './idempotency';
 
 const store = memoryStore<{ paymentId: string }>();

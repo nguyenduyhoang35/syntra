@@ -128,7 +128,7 @@ reasons and cautions.
 
 ## 5. Applying and adopting
 
-- **`foundation adopt <std…>`** records standards in `.ai-agent-setup/foundations.lock.json`.
+- **`foundation adopt <std…>`** records standards in `.syntra/foundations.lock.json`.
   `foundation check` and `gate.foundation-standards` then run their checks.
 - **`foundation apply <impl>`** copies an implementation's files into the project:
   - it adopts the standards the implementation depends on;

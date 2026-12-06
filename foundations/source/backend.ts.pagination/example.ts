@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From ai-agent-setup foundation impl.backend.ts.pagination 1.0.0
+// From Syntra foundation impl.backend.ts.pagination 1.0.0
 import { pageResult, parsePage } from './pagination';
 
 const orders = Array.from({ length: 45 }, (_, index) => ({ id: index + 1 }));

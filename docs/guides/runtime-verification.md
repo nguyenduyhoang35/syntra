@@ -2,7 +2,7 @@
 
 Two built-in gates check the running behaviour of a change, not only its source. Like every gate, they
 run outside the agent's sandbox and their evidence is stored with the gate record. Both are opt-in: run
-them with `gates run --gate <id>`, or add them to `required` in `.ai-agent-setup/gates.json`. No
+them with `gates run --gate <id>`, or add them to `required` in `.syntra/gates.json`. No
 profile requires them yet. They are a preview and not part of 2.1.2.
 
 ## gate.contract-compat
@@ -36,7 +36,7 @@ the gate prints it (`*` is a wildcard):
 ```
 
 The pattern is matched against the path as written in the contract, for example `GET /cases/{id}`.
-A sandboxed agent cannot write `.ai-agent-setup/`, so it cannot accept its own breaking change.
+A sandboxed agent cannot write `.syntra/`, so it cannot accept its own breaking change.
 
 ## gate.runtime-journey
 
@@ -48,7 +48,7 @@ Runs user journeys in headless Chrome or Chromium (found as for `gate.design-ren
 
 The journey's allow patterns can accept specific messages or requests.
 
-Journeys are files a person writes in `.ai-agent-setup/journeys/<id>.json` (contract
+Journeys are files a person writes in `.syntra/journeys/<id>.json` (contract
 `catalog/schemas/journey.schema.json`). An agent in the sandbox can read them but cannot change the
 check it is held to.
 
@@ -96,7 +96,7 @@ its output is kept as `server.log`.
 Evidence per journey:
 - each step with its status and duration (values typed into fields are not recorded);
 - the console errors and failed requests, redacted, with requests shown without their query string;
-- the screenshots, written to `.ai-agent-setup/reports/journeys/`.
+- the screenshots, written to `.syntra/reports/journeys/`.
 
 Each journey runs in its own browser context with a throwaway profile. Secrets come from the
 environment (`{ "env": "NAME" }`); a journey whose variable is not set is NOT_VERIFIED, not run.

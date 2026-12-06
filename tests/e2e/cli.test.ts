@@ -33,21 +33,21 @@ function cli(cwd: string, args: string[], input = '') {
 }
 
 const read = (path: string) => readFileSync(path, 'utf8');
-const manifestOf = (project: string) => JSON.parse(read(join(project, '.ai-agent-setup', 'manifest.json'))) as { profile: string };
+const manifestOf = (project: string) => JSON.parse(read(join(project, '.syntra', 'manifest.json'))) as { profile: string };
 const lastCommit = (project: string) => spawnSync('git', ['-C', project, 'log', '-1', '--format=%s'], { encoding: 'utf8' }).stdout.trim();
 
 describe('V2 CLI — basics', () => {
   it('should report the package version (fixes F-02) under the published name (fixes F-03)', () => {
     const { version } = JSON.parse(read(join(REPO_ROOT, 'package.json'))) as { version: string };
 
-    expect(cli(workdir(), ['--version']).stdout.trim()).toBe(`create-ai-agent-setup ${version}`);
+    expect(cli(workdir(), ['--version']).stdout.trim()).toBe(`create-syntra ${version}`);
   });
 
   it.each([
     [['help'], /Usage:/],
     [['help', '-y'], /Usage:/],
     [['help', 'run'], /Advanced commands:\n/],
-    [['version'], /^create-ai-agent-setup \d/],
+    [['version'], /^create-syntra \d/],
   ])('should answer %j without creating anything', (args, output) => {
     const cwd = workdir();
     const before = hashTree(cwd);
@@ -130,7 +130,7 @@ describe('V2 CLI — create (V1 flags)', () => {
     const second = cli(cwd, ['dup', '-t', 'backend', '-y']);
 
     expect(second.status).toBe(1);
-    expect(second.stderr).toContain('create-ai-agent-setup setup dup');
+    expect(second.stderr).toContain('create-syntra setup dup');
   });
 
   it('should run the interactive prompts in V1 order from piped answers', () => {

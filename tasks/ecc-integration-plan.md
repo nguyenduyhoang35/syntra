@@ -4,7 +4,7 @@
 
 ## Overview
 
-Tích hợp 4 tính năng chính từ ECC vào `ai-agent-setup`:
+Tích hợp 4 tính năng chính từ ECC vào Syntra:
 1. Advanced Hooks System
 2. MCP Server Configs
 3. Build Error Resolver Agents
@@ -330,7 +330,7 @@ Tích hợp 4 tính năng chính từ ECC vào `ai-agent-setup`:
 
 ### Task 5.4: Mirror changes to templates/
 
-**Objective**: Ensure npx ai-agent-setup works
+**Objective**: Ensure npx create-syntra works
 
 **Files to create/modify**:
 - `templates/.claude/hooks/` — Copy all hooks
@@ -368,7 +368,7 @@ Tích hợp 4 tính năng chính từ ECC vào `ai-agent-setup`:
 - [ ] CHANGELOG.md updated
 - [ ] templates/ mirrored
 - [ ] `npm run build` passes (if applicable)
-- [ ] Manual test: `npx ai-agent-setup` in fresh folder
+- [ ] Manual test: `npx create-syntra` in fresh folder
 
 ---
 

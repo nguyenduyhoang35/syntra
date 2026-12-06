@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: MIT
-// From ai-agent-setup foundation impl.frontend.ts.request-control 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
+// From Syntra foundation impl.frontend.ts.request-control 1.0.0 (https://github.com/nguyenduyhoang35/syntra)
 
 /** Thrown (as an AbortError) to a caller whose request a newer one replaced. */
 export class SupersededError extends Error {

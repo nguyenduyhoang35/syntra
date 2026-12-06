@@ -98,8 +98,8 @@ export function hookResponse(host: HookHost, decision: PolicyDecision): HookResp
   }
   const prefix =
     decision.effect === 'ask'
-      ? 'Blocked by ai-agent-setup policy: this action requires explicit human approval. Ask the user to run it or to approve it.'
-      : 'Blocked by ai-agent-setup policy.';
+      ? 'Blocked by Syntra policy: this action requires explicit human approval. Ask the user to run it or to approve it.'
+      : 'Blocked by Syntra policy.';
   return { exitCode: 2, stdout: '', stderr: `${prefix} ${reason}` };
 }
 
@@ -142,7 +142,7 @@ function main(): void {
     response = hookResponse(host, strictestDecision(new PolicyEngine(policies), actionsFromHookInput(input, cwd), cwd));
   } catch (error) {
     // Fail open but visibly: a broken hook must not block every tool; host permissions still apply.
-    response = { exitCode: 1, stdout: '', stderr: `ai-agent-setup policy hook error: ${(error as Error).message}` };
+    response = { exitCode: 1, stdout: '', stderr: `Syntra policy hook error: ${(error as Error).message}` };
   }
   if (response.stdout) process.stdout.write(response.stdout);
   if (response.stderr) process.stderr.write(response.stderr);

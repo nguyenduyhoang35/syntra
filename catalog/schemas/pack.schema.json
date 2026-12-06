@@ -1,16 +1,16 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "urn:ai-agent-setup:contracts:v1:pack",
+  "$id": "urn:syntra:contracts:v1:pack",
   "title": "Pack manifest (pack.yaml)",
   "description": "A pack adds catalog entries (agents, skills, rules, workflows, capabilities, domains) from outside the toolkit. Provenance is what the author claims; the source recorded at install is authoritative.",
   "type": "object",
   "required": ["apiVersion", "id", "name", "version", "description", "license", "compatibility"],
   "additionalProperties": false,
   "properties": {
-    "apiVersion": { "const": "pack.ai-agent-setup/v1" },
+    "apiVersion": { "const": "pack.syntra/v1" },
     "id": { "$ref": "#/$defs/packId" },
     "name": { "type": "string", "minLength": 1, "maxLength": 120 },
-    "version": { "$ref": "urn:ai-agent-setup:catalog:v1:envelope#/$defs/semver" },
+    "version": { "$ref": "urn:syntra:catalog:v1:envelope#/$defs/semver" },
     "description": { "type": "string", "minLength": 10, "maxLength": 1000 },
     "license": { "type": "string", "pattern": "^[A-Za-z0-9.+-]+( (AND|OR|WITH) [A-Za-z0-9.+-]+)*$" },
     "provenance": {

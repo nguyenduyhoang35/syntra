@@ -39,10 +39,10 @@ describe('benchmark arms (W2.2-02)', () => {
     const arms = prepareArms(REPO_ROOT, host);
     const files = Object.fromEntries(Object.entries(arms).map(([arm, dir]) => [arm, listFiles(dir)]));
     if (host === 'claude-code') {
-      expect(files.A!.every((path) => path === '.claude/settings.json' || path.startsWith('.claude/hooks/ai-agent-setup/'))).toBe(true);
+      expect(files.A!.every((path) => path === '.claude/settings.json' || path.startsWith('.claude/hooks/syntra/'))).toBe(true);
       expect(files.A).toContain('.claude/settings.json');
       expect(readFileSync(join(arms.B, '.claude', 'CLAUDE.md'), 'utf8')).toContain('# Claude AI Agent Configuration');
-      expect(readFileSync(join(arms.C, '.claude', 'CLAUDE.md'), 'utf8')).toContain('ai-agent-setup:begin');
+      expect(readFileSync(join(arms.C, '.claude', 'CLAUDE.md'), 'utf8')).toContain('syntra:begin');
     } else {
       expect(files.A!.sort()[0]).toBe('.codex/config.toml');
       expect(files.A!.some((path) => path === 'AGENTS.md' || path.startsWith('.agents/'))).toBe(false);

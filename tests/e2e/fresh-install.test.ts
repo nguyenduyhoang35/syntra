@@ -68,7 +68,7 @@ describe('fresh install', () => {
     rollback(root);
 
     // Only the machine-local history of the transaction stays.
-    const left = Object.keys(snapshotTree(root)).filter((path) => !/^\.ai-agent-setup(\/(transactions|backups)(\/.*)?)?$/.test(path));
+    const left = Object.keys(snapshotTree(root)).filter((path) => !/^\.syntra(\/(transactions|backups)(\/.*)?)?$/.test(path));
     expect(left).toEqual([]);
   });
 

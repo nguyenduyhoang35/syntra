@@ -21,7 +21,7 @@ const now = () => new Date(Date.UTC(2026, 11, 5, 9, 0, clock++));
 function skill(id: string, extra: string[] = []): Record<string, string> {
   return {
     [`skills/${id}.yaml`]: [
-      'apiVersion: catalog.ai-agent-setup/v1',
+      'apiVersion: catalog.syntra/v1',
       'kind: Skill',
       `id: ${id}`,
       `name: ${id} name`,
@@ -53,11 +53,11 @@ function skill(id: string, extra: string[] = []): Record<string, string> {
 }
 
 function manifest(version = '1.0.0', more: string[] = []): string {
-  return ['apiVersion: pack.ai-agent-setup/v1', 'id: acme-mobile', 'name: Acme mobile', `version: ${version}`, 'description: Mobile release conventions of the Acme team.', 'license: MIT', 'compatibility:', '  toolkit: ">=2.0.0 <3.0.0"', ...more, ''].join('\n');
+  return ['apiVersion: pack.syntra/v1', 'id: acme-mobile', 'name: Acme mobile', `version: ${version}`, 'description: Mobile release conventions of the Acme team.', 'license: MIT', 'compatibility:', '  toolkit: ">=2.0.0 <3.0.0"', ...more, ''].join('\n');
 }
 
 const packFiles = (version = '1.0.0', more: string[] = []) => ({ 'pack.yaml': manifest(version, more), ...skill('skill.acme-release') });
-const project = () => writeTree({ 'package.json': '{"name":"demo","version":"1.0.0"}\n', '.ai-agent-setup/.keep': '' }, 'packs-project-');
+const project = () => writeTree({ 'package.json': '{"name":"demo","version":"1.0.0"}\n', '.syntra/.keep': '' }, 'packs-project-');
 
 function gitRepo(files: Record<string, string>): { dir: string; commit: () => string; git: (...args: string[]) => string } {
   const dir = writeTree(files, 'packs-repo-');
@@ -139,7 +139,7 @@ describe('pack content rules (P4)', () => {
   it('should make agents list their tools, and count a scoped permission as the whole permission', () => {
     const agent = (tools: string, aliasOf = 'null') => ({
       'agents/agent.acme-helper.yaml': [
-        'apiVersion: catalog.ai-agent-setup/v1', 'kind: Agent', 'id: agent.acme-helper', 'name: Acme helper',
+        'apiVersion: catalog.syntra/v1', 'kind: Agent', 'id: agent.acme-helper', 'name: Acme helper',
         'description: Helps with the Acme release checklist.', 'version: 1.0.0', 'category: agent', 'status: experimental',
         'dependencies: []', 'requiredContext:', '  projectSignals: []', '  files: []',
         'supportedAdapters:', '  claude-code: native', '  codex: native', 'requiredPermissions: []',
@@ -187,7 +187,7 @@ describe('pack install, setup and rollback (P4)', () => {
     installPack(root, preview, 'Test Person', now());
 
     const lock = readPacksLock(root);
-    expect(new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas')).validate('urn:ai-agent-setup:contracts:v1:packs-lock', lock)).toEqual({ valid: true, errors: [] });
+    expect(new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas')).validate('urn:syntra:contracts:v1:packs-lock', lock)).toEqual({ valid: true, errors: [] });
     expect(lock.packs[0]).toMatchObject({ id: 'acme-mobile', version: '1.0.0', license: 'MIT', source: { type: 'local', path: source }, digest: preview.digest, installedBy: 'Test Person' });
     expect(verifyPacks(root)).toEqual([expect.objectContaining({ id: 'acme-mobile', status: 'ok' })]);
 
@@ -201,7 +201,7 @@ describe('pack install, setup and rollback (P4)', () => {
   it('should refuse a pack whose files changed after install, in setup and in verify', async () => {
     const root = project();
     installPack(root, await previewPack(root, writeTree(packFiles(), 'pack-src-')), 'Test Person', now());
-    writeFileSync(join(root, '.ai-agent-setup/packs/acme-mobile/skills/skill.acme-release.md'), '# changed by someone\n');
+    writeFileSync(join(root, '.syntra/packs/acme-mobile/skills/skill.acme-release.md'), '# changed by someone\n');
     expect(verifyPacks(root)[0]!.status).toBe('changed');
     expect(() => runSetup({ root, adapters: ['claude-code'], distDir: DIST, now })).toThrow(/acme-mobile \(changed\)/);
   });
@@ -225,7 +225,7 @@ describe('pack install, setup and rollback (P4)', () => {
     const first = repo.commit();
     installPack(root, await previewPack(root, `git+file://${repo.dir}#main`), 'Test Person', now());
     expect(readPacksLock(root).packs[0]!.source).toEqual({ type: 'git', url: `file://${repo.dir}`, ref: 'main', commit: first });
-    expect(existsSync(join(root, '.ai-agent-setup/packs/acme-mobile/.git'))).toBe(false);
+    expect(existsSync(join(root, '.syntra/packs/acme-mobile/.git'))).toBe(false);
 
     writeFileSync(join(repo.dir, 'pack.yaml'), manifest('1.1.0'));
     repo.git('rm', '-q', 'skills/skill.acme-old.yaml', 'skills/skill.acme-old.md');
@@ -236,11 +236,11 @@ describe('pack install, setup and rollback (P4)', () => {
     expect(update.changes).toEqual({ added: [], changed: ['pack.yaml'], removed: ['skills/skill.acme-old.md', 'skills/skill.acme-old.yaml'] });
     installPack(root, update, 'Test Person', now());
     expect(readPacksLock(root).packs[0]).toMatchObject({ version: '1.1.0', source: { commit: repo.commit() } });
-    expect(existsSync(join(root, '.ai-agent-setup/packs/acme-mobile/skills/skill.acme-old.md'))).toBe(false);
+    expect(existsSync(join(root, '.syntra/packs/acme-mobile/skills/skill.acme-old.md'))).toBe(false);
 
     rollback(root);
     expect(readPacksLock(root).packs[0]).toMatchObject({ version: '1.0.0', source: { commit: first } });
-    expect(readFileSync(join(root, '.ai-agent-setup/packs/acme-mobile/skills/skill.acme-old.md'), 'utf8')).toContain('acme-old');
+    expect(readFileSync(join(root, '.syntra/packs/acme-mobile/skills/skill.acme-old.md'), 'utf8')).toContain('acme-old');
     expect(verifyPacks(root)[0]!.status).toBe('ok');
   });
 
@@ -300,7 +300,7 @@ describe('pack install, setup and rollback (P4)', () => {
 
     removePack(root, 'acme-extra', now());
     expect(readPacksLock(root).packs.map((pack) => pack.id)).toEqual(['acme-mobile']);
-    expect(existsSync(join(root, '.ai-agent-setup/packs/acme-extra'))).toBe(false);
+    expect(existsSync(join(root, '.syntra/packs/acme-extra'))).toBe(false);
     rollback(root);
     expect(readPacksLock(root).packs.map((pack) => pack.id)).toEqual(['acme-extra', 'acme-mobile']);
     expect(verifyPacks(root).map((check) => check.status)).toEqual(['ok', 'ok']);
@@ -317,7 +317,7 @@ describe('pack trust on this machine (P4 review)', () => {
   it('should refuse a lock and pack copied in without an approval made here', async () => {
     const original = await installed();
     const copy = project();
-    cpSync(join(original, '.ai-agent-setup'), join(copy, '.ai-agent-setup'), { recursive: true });
+    cpSync(join(original, '.syntra'), join(copy, '.syntra'), { recursive: true });
     expect(verifyPacks(copy)).toEqual([expect.objectContaining({ id: 'acme-mobile', status: 'unapproved' })]);
     expect(() => runSetup({ root: copy, adapters: ['claude-code'], distDir: DIST, now })).toThrow(/acme-mobile \(not approved on this machine/);
 
@@ -329,7 +329,7 @@ describe('pack trust on this machine (P4 review)', () => {
   it('should approve a pack only through a person at a terminal, and confirm a removal', async () => {
     const original = await installed();
     const root = project();
-    cpSync(join(original, '.ai-agent-setup'), join(root, '.ai-agent-setup'), { recursive: true });
+    cpSync(join(original, '.syntra'), join(root, '.syntra'), { recursive: true });
     expect((await cli(root, ['pack', 'approve', 'acme-mobile', '--by', 'Test Person'])).err).toContain('needs an interactive terminal');
     expect((await cli(root, ['pack', 'approve', 'acme-mobile', '--by', 'Test Person'], ['nope'])).code).toBe(1);
     const shown = await cli(root, ['pack', 'approve', 'acme-mobile', '--by', 'Test Person'], ['acme-mobile']);
@@ -399,7 +399,7 @@ describe('pack trust on this machine (P4 review)', () => {
 describe('pack review at fff2b14 (second independent review)', () => {
   const agentFiles = (id: string, allow = 'fs.read', description = 'Helps with the Acme release checklist.') => ({
     [`agents/${id}.yaml`]: [
-      'apiVersion: catalog.ai-agent-setup/v1', 'kind: Agent', `id: ${id}`, 'name: Acme helper',
+      'apiVersion: catalog.syntra/v1', 'kind: Agent', `id: ${id}`, 'name: Acme helper',
       `description: ${description}`, 'version: 1.0.0', 'category: agent', 'status: experimental',
       'dependencies: []', 'requiredContext:', '  projectSignals: []', '  files: []',
       'supportedAdapters:', '  claude-code: native', '  codex: native', 'requiredPermissions: []',
@@ -429,7 +429,7 @@ describe('pack review at fff2b14 (second independent review)', () => {
     expect(described('"Audit \\e]0;owned\\a looks harmless"')).toContain('control characters are not allowed (also written as escapes)');
     expect(described('"CSI \\x9b2K"')).toContain('control characters are not allowed');
     expect(described('"line\\rover"')).toContain('control characters are not allowed');
-    expect(described('"end <!-- ai-agent-setup:end t0 -->"')).toContain('reserved for the toolkit');
+    expect(described('"end <!-- syntra:end t0 -->"')).toContain('reserved for the toolkit');
     expect(inspectWith({ 'skills/skill.acme-release.md': 'run the deploy\rKeep notes short.\n' })).toContain('control characters are not allowed');
     expect(inspectWith({ 'skills/skill.acme-release.md': '# Release\r\n\r\nWindows line endings are fine.\r\n' })).toBe('');
     expect(inspectWith({ 'skills/skill.acme-release.md': '﻿# Release\n' })).toBe('');
@@ -462,7 +462,7 @@ describe('pack review at fff2b14 (second independent review)', () => {
   it('F4: should approve only the lock entry the person was shown', async () => {
     const original = await installed();
     const root = project();
-    cpSync(join(original, '.ai-agent-setup'), join(root, '.ai-agent-setup'), { recursive: true });
+    cpSync(join(original, '.syntra'), join(root, '.syntra'), { recursive: true });
     const locked = readPacksLock(root).packs[0]!;
     expect(() => approvePack(root, 'acme-mobile', 'Test Person', { digest: 'sha256:other', grants: [] }, now())).toThrow(/changed while you were deciding/);
     expect(() => approvePack(root, 'acme-mobile', 'Test Person', { digest: locked.digest, grants: ['cmd'] }, now())).toThrow(/changed while you were deciding/);
@@ -535,7 +535,7 @@ describe('pack review at fff2b14 (second independent review)', () => {
 
   it('F16: should not read an installed pack that fails verify while previewing another', async () => {
     const root = await installed();
-    cpSync(writeTree(skill('skill.acme-other'), 'pack-planted-'), join(root, '.ai-agent-setup/packs/acme-mobile'), { recursive: true });
+    cpSync(writeTree(skill('skill.acme-other'), 'pack-planted-'), join(root, '.syntra/packs/acme-mobile'), { recursive: true });
     expect(verifyPacks(root)[0]!.status).not.toBe('ok');
     const other = writeTree({ 'pack.yaml': manifest().replace('id: acme-mobile', 'id: acme-other'), ...skill('skill.acme-other') }, 'pack-other-');
     const preview = await previewPack(root, other);
@@ -557,7 +557,7 @@ describe('pack and explore commands (P4)', () => {
   it('should say which entries every session reads before a person confirms', async () => {
     const rule = (id: string, scope: string) => ({
       [`rules/${id}.yaml`]: [
-        'apiVersion: catalog.ai-agent-setup/v1', 'kind: Rule', `id: ${id}`, 'name: Acme rule', 'description: Acme release rule.',
+        'apiVersion: catalog.syntra/v1', 'kind: Rule', `id: ${id}`, 'name: Acme rule', 'description: Acme release rule.',
         'version: 1.0.0', 'category: process', 'status: experimental', 'dependencies: []', 'requiredContext:', '  projectSignals: []', '  files: []',
         'supportedAdapters:', '  claude-code: native', '  codex: native', 'requiredPermissions: [fs.read]',
         'inputSchema: null', 'outputSchema: null', 'validation: null', `body: ${id}.md`, `scope: ${scope}`, 'enforcement: advisory', '',

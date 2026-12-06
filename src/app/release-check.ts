@@ -14,7 +14,7 @@ import { projectIdentity } from './run-files';
  */
 const PACKAGE_ROOT = join(__dirname, '..', '..');
 
-export const RELEASE_CHECK_SCHEMA = 'urn:ai-agent-setup:contracts:v1:release-check';
+export const RELEASE_CHECK_SCHEMA = 'urn:syntra:contracts:v1:release-check';
 export const CHECKLIST_FILE = join('docs', 'v2', '13-release-checklist.md');
 
 export type GateStatus = 'PASS' | 'FAIL' | 'NOT_VERIFIED';
@@ -92,7 +92,7 @@ const FORBIDDEN: Array<[RegExp, string]> = [
   [/(^|\/)\.env(\.(?!example$)[^/]*)?$/, 'environment file'],
   [/\.(pem|key|p12|pfx)$/, 'key material'],
   [/(^|\/)(tests?|coverage|node_modules)\//, 'development files'],
-  [/(^|\/)\.ai-agent-setup\//, 'toolkit run state'],
+  [/(^|\/)\.syntra\//, 'toolkit run state'],
   [/(^|\/)settings\.local\.json$/, 'local settings'],
   // docs/v2/07 §5: removed in 2.0, generated from catalog/ instead.
   [/^templates\/\.(claude|agents)\//, 'V1 template configuration removed in 2.0 (07 §5)'],

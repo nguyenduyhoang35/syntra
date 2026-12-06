@@ -20,7 +20,7 @@ function policy(overrides: Partial<IsolationPolicy> = {}): IsolationPolicy {
     profile: 'restricted',
     network: { mode: 'allow-all' },
     workspace: '/zz/work/project',
-    workspaceReadOnly: ['/zz/work/project/.ai-agent-setup'],
+    workspaceReadOnly: ['/zz/work/project/.syntra'],
     readable: ['/zz/runtime'],
     writable: ['/zz/home/u/.codex'],
     protected: ['/zz/home/u/.ssh', '/zz/keys'],
@@ -123,7 +123,7 @@ describe('bwrapArguments', () => {
     const home = writeTree({ '.ssh/id_rsa': 'FAKE', 'work/app.js': 'x', 'tmp/x': 'x' }, 'bwrap-args-');
     const keys = writeTree({ 'key.bin': 'FAKE' }, 'bwrap-keys-');
     const args = bwrapArguments(
-      policy({ workspace: join(home, 'work'), confinedRoots: [home, join(home, 'tmp')], protected: [join(home, '.ssh'), keys, join(home, 'missing')], readable: [], writable: [], workspaceReadOnly: [join(home, 'work', '.ai-agent-setup')], network: { mode: 'deny-all' } }),
+      policy({ workspace: join(home, 'work'), confinedRoots: [home, join(home, 'tmp')], protected: [join(home, '.ssh'), keys, join(home, 'missing')], readable: [], writable: [], workspaceReadOnly: [join(home, 'work', '.syntra')], network: { mode: 'deny-all' } }),
       join(home, 'scratch-missing'),
     );
     const real = (path: string) => realpathSync(path);
@@ -131,7 +131,7 @@ describe('bwrapArguments', () => {
     expect(args.slice(0, 3)).toEqual(['--ro-bind', '/', '/']);
     expect(at('--tmpfs', real(home))).toBeGreaterThan(0);
     expect(at('--bind', real(join(home, 'work')))).toBeGreaterThan(at('--tmpfs', real(home)));
-    expect(at('--ro-bind', join(real(join(home, 'work')), '.ai-agent-setup'))).toBeGreaterThan(at('--bind', real(join(home, 'work'))));
+    expect(at('--ro-bind', join(real(join(home, 'work')), '.syntra'))).toBeGreaterThan(at('--bind', real(join(home, 'work'))));
     // Outside every confined root: hidden after the mounts; inside one and not re-opened: no mount point naming it.
     expect(at('--tmpfs', real(keys))).toBeGreaterThan(at('--bind', real(join(home, 'work'))));
     expect(args).not.toContain(real(join(home, '.ssh')));
@@ -153,7 +153,7 @@ describe.skipIf(process.platform === 'win32')('seatbeltProfile', () => {
     expect(reopen).toBeGreaterThan(0);
     expect(protect).toBeGreaterThan(reopen);
     expect(lines[protect]).toContain('"/zz/home/u/.ssh"');
-    expect(profile).toContain('(deny file-write* (subpath "/zz/work/project/.ai-agent-setup"))');
+    expect(profile).toContain('(deny file-write* (subpath "/zz/work/project/.syntra"))');
     expect(profile).toContain('(deny process-exec* (subpath "/zz/scratch"))');
     expect(profile).toContain('(allow signal (target same-sandbox))');
     expect(profile).toContain('(deny appleevent-send)');
