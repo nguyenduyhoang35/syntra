@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { copyFileSync, cpSync, mkdirSync, mkdtempSync, readdirSync } from 'node:fs';
+import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import type { AdapterId } from '../../registry';
@@ -15,8 +15,10 @@ export type Arm = 'A' | 'B' | 'C';
 export const ARMS: readonly Arm[] = ['A', 'B', 'C'];
 export type BenchmarkHost = Extract<AdapterId, 'claude-code' | 'codex'>;
 
-/** The audited V1 1.6.1 baseline (F-07): its configuration is read from git history, never downloaded. */
+/** The audited V1 1.6.1 baseline (F-07): kept in the repository, never downloaded. */
 export const V1_BASELINE_COMMIT = '51bfc3a';
+/** The files of the baseline commit, with its five template configs restored to their 1.6.1 versions. */
+export const V1_BASELINE_DIR = join('benchmarks', 'v1-baseline');
 
 export const ARM_DESCRIPTION: Record<Arm, string> = {
   A: 'baseline: V2 permissions and policy hook only, no instructions, skills or agents',
@@ -40,13 +42,9 @@ export function listFiles(root: string, dir = ''): string[] {
 }
 
 function v1Configuration(packageRoot: string, host: BenchmarkHost, target: string): void {
-  const archive = join(target, '..', `v1-${host}.tar`);
-  try {
-    execFileSync('git', ['-C', packageRoot, 'archive', `--output=${archive}`, V1_BASELINE_COMMIT, ...V1_PATHS[host]], { stdio: 'pipe' });
-  } catch (error) {
-    throw new Error(`V1 baseline ${V1_BASELINE_COMMIT} is not available (arm B needs the git history): ${(error as Error).message.split('\n')[0]}`);
-  }
-  execFileSync('tar', ['-x', '-f', archive, '-C', target], { stdio: 'pipe' });
+  const baseline = join(packageRoot, V1_BASELINE_DIR);
+  if (!existsSync(baseline)) throw new Error(`V1 baseline ${V1_BASELINE_COMMIT} is not available (arm B needs ${V1_BASELINE_DIR})`);
+  for (const path of V1_PATHS[host]) cpSync(join(baseline, path), join(target, path), { recursive: true });
 }
 
 /** Directories holding each arm's configuration for `host`. */

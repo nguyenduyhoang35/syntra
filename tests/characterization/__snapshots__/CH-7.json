@@ -367,7 +367,7 @@
     },
     {
       "path": "tailwind.config.js",
-      "sha256": "59dc1626d238ec4411deeed58c11db939e354572a0dee17243ba2acf75d5cdf5"
+      "sha256": "acf007c3ac85880c69352cba564ca80a8231e15d9b8cb72caa5f4494b26b9321"
     },
     {
       "path": "tsconfig.json",

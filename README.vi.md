@@ -1,73 +1,95 @@
 <div align="center">
 
-# AI Agent Setup
+# Syntra
 
-### Một catalog rule, skill và agent kỹ thuật, cài dạng gốc cho Claude Code và Codex
+### Rule, skill và agent kỹ thuật cho Claude Code và Codex, cài dạng gốc và gỡ lại được
 
-[![npm version](https://img.shields.io/npm/v/create-ai-agent-setup?style=for-the-badge&logo=npm&logoColor=white&color=cb3837)](https://www.npmjs.com/package/create-ai-agent-setup)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg?style=for-the-badge)](LICENSE)
-[![Node](https://img.shields.io/badge/Node-20%20%7C%2022%20%7C%2024-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org)
+[![CI](https://github.com/nguyenduyhoang35/syntra/actions/workflows/ci.yml/badge.svg)](https://github.com/nguyenduyhoang35/syntra/actions/workflows/ci.yml)
+[![Templates](https://github.com/nguyenduyhoang35/syntra/actions/workflows/templates.yml/badge.svg)](https://github.com/nguyenduyhoang35/syntra/actions/workflows/templates.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Node](https://img.shields.io/badge/Node-20%20%7C%2022%20%7C%2024-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 
 **[English](README.md)** | **Tiếng Việt**
 
-```bash
-npx create-ai-agent-setup setup
-```
-
 </div>
 
-AI Agent Setup trang bị cho agent viết code của bạn bộ rule, skill, agent và workflow của một đội
-kỹ thuật giàu kinh nghiệm, đúng với các ngôn ngữ dự án đang dùng, đồng thời đặt rào chắn cho những gì
-agent được phép làm. Công cụ ghi cấu hình gốc của từng host (`.claude/` cho Claude Code; `AGENTS.md`,
-`.agents/` và `.codex/` cho Codex) và quản lý nó như một dependency: xem trước được, cập nhật được và
-hoàn tác được.
+Syntra trang bị cho agent viết code của bạn bộ rule, skill, agent và workflow của một đội kỹ sư giàu
+kinh nghiệm, đúng với ngôn ngữ dự án đang dùng, và đặt rào chắn quanh những gì agent được làm. Syntra
+ghi cấu hình gốc của từng công cụ (`.claude/` cho Claude Code; `AGENTS.md`, `.agents/` và `.codex/`
+cho Codex) và quản lý nó như một phụ thuộc: mọi thay đổi đều xem trước được, cập nhật được và hoàn
+tác được.
 
-## Vì sao nên dùng
+> **Tên gọi.** Syntra trước đây tên là AI Agent Setup. CLI và gói npm vẫn tên
+> `create-ai-agent-setup`, và bản cài vẫn ghi vào `.ai-agent-setup/`.
 
-- **Gốc cho cả hai host.** Một catalog có phiên bản được sinh thành rule, skill, agent và lệnh slash
+## Vì sao dùng Syntra
+
+- **Gốc cho cả hai công cụ.** Một catalog có phiên bản trở thành rule, skill, agent và slash command
   của Claude Code, và `AGENTS.md`, skill, agent, cấu hình của Codex.
-- **Chỉ cài thứ dự án cần.** Công cụ nhận diện stack và cài đúng gói ngôn ngữ bạn dùng: service Go
-  nhận hướng dẫn Go, không nhận của React. Rule ngôn ngữ chỉ được nạp khi agent đụng tới file của
-  ngôn ngữ đó, nên phần ngữ cảnh luôn nạp vẫn nhỏ.
-- **Cài an toàn.** Mọi thay đổi được hiện thành diff trước, được backup, và hoàn tác bằng `rollback`.
-  File bạn đã sửa không bao giờ bị ghi đè: bản mới được ghi cạnh file của bạn.
-- **Rào chắn.** Một policy hook kiểm mọi lệnh shell và mọi lần ghi file. Lệnh phá huỷ (`rm -rf`,
-  `git push --force`, `DROP TABLE`) và lệnh publish ở mọi hệ (`npm publish`, `cargo publish`,
-  `docker push`, …) cần bạn duyệt; ghi credential ở định dạng đã biết thì bị chặn.
-- **Kiểm chứng, không hứa suông.** Quality gate chạy chính lệnh build, test, linter, coverage và audit
-  thư viện của dự án, rồi lưu bằng chứng. Thứ gì không kiểm được thì báo NOT_VERIFIED, không bao giờ
-  báo đạt.
-- **Sửa xong không hỏng lại.** Các gate chống hồi quy so bản đang làm với nhánh nó bắt đầu: test nào
-  đã đạt ở đó thì không được hỏng, bị bỏ qua hay biến mất; bản sửa lỗi phải kèm test hỏng khi chưa
-  sửa; coverage không được tụt.
+- **Chỉ cài thứ dự án cần.** Syntra nhận diện stack và cài đúng language pack tương ứng. Rule theo
+  ngôn ngữ chỉ nạp khi agent đụng tới tệp đó, nên phần ngữ cảnh luôn nạp vẫn nhỏ.
+- **Cài an toàn.** Mọi thay đổi hiện dưới dạng diff trước và được sao lưu; `rollback` khôi phục đúng
+  từng byte trạng thái trước đó. Tệp bạn đã sửa không bao giờ bị ghi đè: bản mới được ghi cạnh bản
+  của bạn.
+- **Rào chắn.** Một policy hook kiểm mọi lệnh shell và mọi lần ghi tệp. Lệnh phá huỷ (`rm -rf`,
+  `git push --force`, `DROP TABLE`) và lệnh phát hành (`npm publish`, `cargo publish`,
+  `docker push`, …) cần bạn duyệt; ghi một định dạng credential đã biết thì bị chặn.
+- **Bằng chứng, không phải lời hứa.** Quality gate chạy chính build, test, linter, coverage và kiểm
+  tra phụ thuộc của dự án, rồi ghi lại kết quả. Thứ gì không kiểm được thì báo `NOT_VERIFIED`, không
+  bao giờ báo đạt.
+- **Sửa rồi thì không hỏng lại.** Regression gate so phần việc của bạn với nhánh xuất phát: không test
+  nào đang đạt được phép trượt, bị bỏ qua hay biến mất, bản sửa lỗi phải kèm test trượt khi chưa
+  sửa, và coverage không được giảm.
 
-## Bắt đầu nhanh
+## Cài đặt
 
-Cần Node.js 20 trở lên.
+Bản 2 mô tả ở đây chưa phát hành lên npm. Chạy từ mã nguồn (Node.js 20 trở lên):
 
 ```bash
-# Trong dự án sẵn có: xem trước, rồi áp dụng
-npx create-ai-agent-setup diff
-npx create-ai-agent-setup setup --yes
-
-# Thêm cả Codex (hoặc chỉ Codex)
-npx create-ai-agent-setup setup --adapter claude-code,codex --yes
-
-# Tạo dự án mới từ template
-npx create-ai-agent-setup my-api -t backend -f nestjs -y
+git clone https://github.com/nguyenduyhoang35/syntra.git
+cd syntra
+npm ci
+npm run build
 ```
 
-Sau đó mở dự án bằng Claude Code hoặc Codex. Với Codex, hãy tin cậy (trust) dự án và duyệt hook bằng
-`/hooks`: Codex chỉ nạp cấu hình dự án khi dự án được tin cậy.
+Rồi trỏ CLI vào dự án của bạn:
+
+```bash
+node bin/cli.js diff ../my-project                # xem mọi thay đổi; không ghi gì
+node bin/cli.js setup ../my-project --yes         # áp dụng (mặc định cho Claude Code)
+node bin/cli.js setup ../my-project --adapter claude-code,codex --yes
+node bin/cli.js create my-api -t backend -f nestjs -y   # dự án mới từ template
+```
+
+Gói npm `create-ai-agent-setup` hiện phát hành bản 1.x (bộ tạo dự án đời trước). Chạy
+`npx create-ai-agent-setup` sẽ ra bản 1.x, không có các lệnh dưới đây.
+
+Mở dự án bằng Claude Code hoặc Codex. Với Codex, hãy tin cậy (trust) dự án và duyệt hook bằng
+`/hooks`: Codex chỉ nạp cấu hình dự án trong dự án đã được tin cậy.
+
+## Lệnh
+
+| Lệnh | Tác dụng |
+|---|---|
+| `setup [dir]` | Cài cấu hình (hỏi trước; `--yes` để áp dụng, `--dry-run` chỉ lập kế hoạch) |
+| `diff [dir]` | Hiện mọi thay đổi dạng diff; không ghi gì |
+| `update [dir]` | Chuyển sang catalog của phiên bản này; giữ nguyên phần bạn đã sửa |
+| `doctor [dir]` | Kiểm bản cài theo manifest |
+| `rollback [dir]` | Khôi phục trạng thái trước lần cài gần nhất |
+| `gates run [dir]` | Chạy các quality gate bắt buộc và ghi bằng chứng |
+| `create <name>` | Tạo dự án từ template: Express, NestJS, Next.js, Vite, Next.js + tRPC, Expo, React Native CLI |
+
+Lập kế hoạch, phân tích ảnh hưởng, lượt chạy, báo cáo và cách ly khi chạy là các lệnh nâng cao:
+`--help --all` liệt kê chúng, và [tài liệu CLI](docs/guides/cli-reference.md) có đủ mọi tuỳ chọn.
 
 ## Ngôn ngữ được hỗ trợ
 
-| Stack | Hướng dẫn được cài | Gate chạy được |
+| Stack | Hướng dẫn được cài | Gate có thể chạy |
 |---|---|---|
-| TypeScript / JavaScript | Rule TypeScript; skill Node, React, React Native, Prisma | script trong `package.json`, coverage (Istanbul), `npm audit` |
+| TypeScript / JavaScript | Rule TypeScript; skill Node, React, React Native và Prisma | script trong `package.json`, coverage (Istanbul), `npm audit` |
 | Python | Rule Python, skill build | pytest, Ruff, mypy, coverage (pytest-cov), pip-audit |
 | Go | Rule Go, skill build | `go build`, `go test`, `go vet`, coverage, govulncheck |
-| Java, Kotlin | Rule Java và Kotlin, skill build JVM | build và test bằng Maven hoặc Gradle, ktlint hoặc detekt, JaCoCo |
+| Java, Kotlin | Rule Java và Kotlin, skill build JVM | build và test Maven hoặc Gradle, ktlint hoặc detekt, JaCoCo |
 | Android | Rule Android, skill build | Gradle, Android Lint |
 | C# / .NET | Rule C#, skill build .NET | `dotnet build`/`test`/`format`, coverlet, gói có lỗ hổng |
 | Rust | Rule Rust, skill build | `cargo build`/`test`/`clippy`/`check`, cargo-llvm-cov, cargo-audit |
@@ -77,43 +99,28 @@ Sau đó mở dự án bằng Claude Code hoặc Codex. Với Codex, hãy tin c�
 | Dart / Flutter | Rule Dart và Flutter, skill build | `flutter test`/`analyze` (hoặc `dart`), coverage |
 | C / C++ | Rule C và C++, skill build | CMake và CTest |
 
-Gate chỉ chạy công cụ dự án có khai báo: dự án không dùng RuboCop thì không có gate RuboCop. Mọi dự
-án cũng nhận phần hướng dẫn chung: kiến trúc, thiết kế API, test, bảo mật, Git workflow, review code,
-cùng các agent lập kế hoạch, triển khai, review và bảo mật.
-
-## Lệnh dùng hằng ngày
-
-| Lệnh | Tác dụng |
-|---|---|
-| `setup [thư mục]` | Cài cấu hình (hỏi trước; `--yes` để áp dụng, `--dry-run` chỉ lập kế hoạch) |
-| `diff [thư mục]` | Hiện mọi thay đổi dưới dạng diff; không ghi gì |
-| `update [thư mục]` | Chuyển sang catalog của phiên bản đang cài; giữ các chỗ bạn đã sửa |
-| `doctor [thư mục]` | Kiểm bản cài so với manifest |
-| `rollback [thư mục]` | Trả lại đúng từng byte trạng thái trước lần cài gần nhất |
-| `gates run [thư mục]` | Chạy các quality gate bắt buộc và lưu bằng chứng |
-| `create <tên>` | Tạo dự án từ template (Express, NestJS, Next.js, Vite, fullstack, Expo, React Native) |
-
-Lập kế hoạch, phân tích ảnh hưởng, chạy run, báo cáo và cô lập khi chạy agent là lệnh nâng cao:
-`--help --all` liệt kê chúng, [tham chiếu CLI](docs/guides/cli-reference.md) (tiếng Anh) có mọi tuỳ chọn.
+Gate chỉ chạy công cụ mà dự án khai báo: dự án không dùng RuboCop thì không có gate RuboCop. Mọi dự
+án đều có phần hướng dẫn chung (kiến trúc, thiết kế API, kiểm thử, bảo mật, quy trình Git, review
+code) và các agent lập kế hoạch, triển khai, review và bảo mật.
 
 ## Những gì được cài
 
 | | Claude Code | Codex |
 |---|---|---|
-| Hướng dẫn | section được quản lý trong `.claude/CLAUDE.md` | section được quản lý trong `AGENTS.md` (giữ dưới 24 KiB) |
-| Rule | `.claude/rules/` (rule ngôn ngữ giới hạn theo đường dẫn) | trong `AGENTS.md`; rule có phạm vi thành skill |
+| Chỉ dẫn | phần được quản lý trong `.claude/CLAUDE.md` | phần được quản lý trong `AGENTS.md` (giữ dưới 24 KiB) |
+| Rule | `.claude/rules/` (rule theo ngôn ngữ gắn theo đường dẫn) | trong `AGENTS.md`; rule có phạm vi thành skill |
 | Skill | `.claude/skills/` | `.agents/skills/` |
 | Agent | `.claude/agents/` | `.codex/agents/*.toml` |
 | Workflow | `/spec`, `/plan`, `/build`, `/test`, `/review`, … | skill gọi bằng `$spec`, `$plan`, … |
-| An toàn | quyền `ask`/`deny` và policy hook trong `.claude/settings.json` | policy hook trong `.codex/hooks.json`; sandbox `workspace-write`, duyệt `on-request` |
+| An toàn | quyền `ask`/`deny` và policy hook trong `.claude/settings.json` | policy hook trong `.codex/hooks.json`; sandbox `workspace-write` với duyệt `on-request` |
 | MCP server | `.mcp.json`, chỉ những server bạn bật | `[mcp_servers]` trong `.codex/config.toml`, chỉ những server bạn bật |
 
-Mọi thứ được ghi đều nằm trong `.ai-agent-setup/manifest.json` (hãy commit file này). Backup và nhật
-ký giao dịch nằm cục bộ trong `.ai-agent-setup/`.
+Mọi thứ được ghi đều nằm trong `.ai-agent-setup/manifest.json` (nên commit tệp này). Bản sao lưu và
+nhật ký giao dịch nằm cục bộ trong `.ai-agent-setup/`.
 
 ## Catalog
 
-Toàn bộ cấu hình đến từ `catalog/`: các entry YAML được kiểm bằng JSON Schema, chia thành 12 domain
+Toàn bộ cấu hình lấy từ `catalog/`: các mục YAML được kiểm theo JSON Schema và chia thành các miền
 năng lực, từ sản phẩm, thiết kế tới bảo mật, DevOps và dữ liệu.
 
 <!-- catalog-summary:begin (generated by `npm run docs:summary`; do not edit) -->
@@ -133,38 +140,38 @@ năng lực, từ sản phẩm, thiết kế tới bảo mật, DevOps và dữ 
 
 ## Trạng thái và giới hạn đã biết
 
-Phiên bản hiện tại có trên [npm](https://www.npmjs.com/package/create-ai-agent-setup) và trong
-[changelog](CHANGELOG.md). Những gì đã kiểm chứng và chưa:
+Những gì đã kiểm chứng, và những gì chưa:
 
-- **Claude Code:** giao kế hoạch, luồng sự kiện, lượng token và quyền đã được kiểm trên CLI thật
-  (2.1.332). **Codex** (0.172.0) mới kiểm một phần: khởi động, thất bại, timeout và huỷ, chưa có
-  lượt chạy với tài khoản đã đăng nhập. Codex chỉ chạy trong repo Git hoặc thư mục được tin cậy.
-- **Chưa khẳng định về hiệu quả.** Benchmark so sánh agent có và không có cấu hình này đã được xây và
-  review, nhưng chưa chạy trên host thật.
-- **Lệnh mặc định của gate** theo tài liệu của từng công cụ và được test bằng fixture, chưa chạy với
-  mọi toolchain thật. Câu báo kết quả của các công cụ audit thư viện chưa được kiểm; nếu lệch, gate
-  báo NOT_VERIFIED, không bao giờ báo đạt sai.
-- **Cô lập khi chạy agent** (`run deliver --isolation restricted`) là bản xem trước, chỉ có trên
-  macOS; Linux và Windows chưa hỗ trợ ([hướng dẫn](docs/guides/runtime-isolation.md)).
-- **Rào chắn không phải sandbox.** Policy hook và run được ký giúp chặn nhầm lẫn, không chặn được
-  chương trình agent chạy dưới tài khoản của bạn ([mô hình đe doạ](docs/v2/11-runtime-threat-model.md)).
-- **Dự án V1** giữ nguyên các rule allow trong `.claude/settings.json` (kể cả rule rộng như
+- **Template** được kiểm trên CI: mỗi template được tạo theo đúng cách `create --yes` làm, cài phụ
+  thuộc, typecheck và build (nếu có bước build), trên Linux, mỗi khi template thay đổi và hằng tuần.
+- **Claude Code:** giao kế hoạch, luồng sự kiện, số token và quyền đã được kiểm với CLI đã cài
+  (2.1.332). **Codex** (0.172.0) mới kiểm một phần: khởi chạy, lỗi, hết thời gian và huỷ, chưa kiểm
+  lượt chạy đã đăng nhập. Codex chỉ chạy trong repo Git hoặc thư mục đã được tin cậy.
+- **Chưa có tuyên bố về hiệu quả.** Bộ benchmark so agent có và không có cấu hình này đã dựng và
+  review, nhưng chưa chạy trên công cụ thật.
+- **Mặc định của gate** theo tài liệu của từng công cụ và được kiểm bằng fixture, không phải trên mọi
+  toolchain thật. Kết quả nào gate không đọc được thì ra `NOT_VERIFIED`, không bao giờ báo đạt sai.
+- **Cách ly khi chạy** (`run deliver --isolation restricted`) là bản xem trước chỉ cho macOS; chưa hỗ
+  trợ Linux và Windows ([hướng dẫn](docs/guides/runtime-isolation.md)).
+- **Rào chắn không phải sandbox.** Policy hook chống sai sót, không chống được chương trình mà agent
+  chạy dưới tài khoản của bạn ([mô hình đe doạ](docs/v2/11-runtime-threat-model.md)).
+- **Dự án V1** giữ nguyên các quyền allow sẵn có trong `.claude/settings.json` (kể cả quyền rộng như
   `Bash(rm *)`); `setup` cảnh báo nhưng không xoá cấu hình của bạn.
-- `--db mysql` hoặc `sqlite` đổi provider của Prisma; schema của từng template trên các database đó
-  chưa được kiểm.
+- `--db mysql` hoặc `sqlite` đổi provider của Prisma; schema của các template chưa được kiểm trên
+  các cơ sở dữ liệu đó.
 
 ## Nâng cấp từ 1.x
 
-Đọc [Chuyển từ V1](docs/guides/migrating-from-v1.md), rồi chạy `diff` trước `setup`. Bản 1.x vẫn dùng
-được bằng `npx create-ai-agent-setup@1` và được vá bảo mật đến 2027-05-25.
+Đọc [Chuyển từ V1](docs/guides/migrating-from-v1.md), rồi chạy `diff` trước `setup`.
 
 ## Tài liệu
 
-- [Tham chiếu CLI](docs/guides/cli-reference.md)
+- [Tài liệu CLI](docs/guides/cli-reference.md)
 - [Chuyển từ V1](docs/guides/migrating-from-v1.md)
-- [Cô lập khi chạy agent](docs/guides/runtime-isolation.md)
-- [Gói ngôn ngữ và gate](docs/v2/16-language-packs.md)
-- [Gate chống hồi quy](docs/v2/17-regression-gates.md)
+- [Engineering foundation](docs/guides/engineering-foundation.md): chuẩn, bản cài đặt mẫu và template kèm bằng chứng
+- [Language pack và gate](docs/v2/16-language-packs.md)
+- [Regression gate](docs/v2/17-regression-gates.md)
+- [Cách ly khi chạy](docs/guides/runtime-isolation.md)
 - [Tài liệu thiết kế](docs/v2/README.md): kiến trúc, quyết định, lộ trình và trạng thái
 - [Changelog](CHANGELOG.md)
 
@@ -173,17 +180,17 @@ Phiên bản hiện tại có trên [npm](https://www.npmjs.com/package/create-a
 ```bash
 npm ci
 npm run typecheck
-npm run lint              # ESLint có kiểm kiểu, không cho phép cảnh báo
+npm run lint              # ESLint có kiểu, không cho cảnh báo nào
 npm test                  # test unit, contract, golden, installer, bảo mật và end-to-end
-npm run test:coverage     # fail khi chỉ số nào dưới 80%
-npm run catalog:validate  # in thêm kích thước ngữ cảnh luôn nạp theo từng profile
-npm run docs:summary      # cập nhật bảng catalog trong cả hai README
+npm run test:coverage     # trượt nếu bất kỳ chỉ số nào dưới 80%
+npm run catalog:validate  # in kèm ngữ cảnh luôn nạp của từng profile
+npm run docs:summary      # làm mới bảng catalog ở cả hai README
 ```
 
-CI chạy trên Linux và Windows với Node 20, 22 và 24, và trên macOS với Node 20 và 24. Muốn đóng góp: làm trên nhánh `feature/*`
-hoặc `fix/*` với conventional commit, thêm test, và giữ `npm test` cùng `npm run catalog:validate`
-xanh.
+CI chạy trên Linux và Windows với Node 20, 22, 24, và trên macOS với Node 20, 24. Muốn đóng góp, xem
+[CONTRIBUTING.md](CONTRIBUTING.md): làm trên nhánh `feature/*` hoặc `fix/*` với conventional commit,
+thêm test, và giữ `npm test` cùng `npm run catalog:validate` xanh.
 
 ## Giấy phép
 
-MIT
+[MIT](LICENSE)
