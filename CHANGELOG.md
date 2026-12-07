@@ -83,6 +83,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   successful `push` run of the candidate with every job green. The CHANGELOG section must have notes,
   and the working tree must be clean. The report (`release-check/v2`) keeps gates, approvals and the
   historical sign-off apart. See docs/v2/13-release-checklist.md §2.
+- Release gate, closed bypasses: the approval record is read from the release commit, so a record that
+  is only on disk (even with untracked files hidden from `git status`) does not count. An approval
+  under another item's role, by a role name instead of a person (`Maintainer`, `me`) or at a time that
+  is not a real date (`2026-02-30`) is refused. A file renamed to the record path counts as deleted.
+  The CI run must come from `.github/workflows/ci.yml` of this repository; another workflow named `CI`
+  does not count. New gates: every published file outside `dist/` must be tracked in git, and
+  `package-lock.json` must name the package version. One person may approve for several roles only
+  when the record says so in `singleApproverNote`; the report then shows separation of duties as
+  `NOT_MET`. See docs/v2/13-release-checklist.md §2 and §3.
+- Publish workflow `.github/workflows/release.yml` (manual, from `main`, environment `npm-release`):
+  installs without scripts, runs `release:check`, then `npm publish --provenance`. It is the path npm
+  trusted publishing can be bound to; it publishes nothing until the owner configures npm
+  (docs/v2/13 §3). A test keeps every workflow's actions pinned to a commit, the token read-only by
+  default, no stored secrets, and the OIDC token in the release workflow only.
+- Runtime isolation: an isolated agent receives only its own host's model settings (`ANTHROPIC_*`,
+  `CLAUDE_*` for Claude Code; `OPENAI_*`, `CODEX_*` for Codex). Before, both hosts received both.
 - License policy: SPDX expressions are now parsed by `spdx-expression-parse` instead of a regular
   expression that dropped parentheses. `(MIT OR AGPL-3.0-only) AND Elastic-2.0` was classified
   permissive and allowed; it is now source-available and denied. OR takes the least restrictive

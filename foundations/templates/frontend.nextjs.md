@@ -4,7 +4,7 @@ Next.js 14 App Router starter with React 18 and Tailwind for public, SEO-facing 
 
 Create it with `npx create-syntra create --type frontend --framework nextjs`. The files come from `templates/frontend-nextjs` in the package.
 
-Status: experimental. The registry does not build or test templates, and the dependency ranges have not been checked against security advisories. Run `npm audit` after creating a project.
+Status: experimental. CI installs the template without install scripts, typechecks it and builds it where it has a build step (the `Templates` workflow); its unit tests, lint, dependency audit and native builds are not run, and the dependency ranges have not been checked against security advisories. Run `npm audit` after creating a project.
 
 ## Runtime dependencies
 
