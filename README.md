@@ -159,10 +159,9 @@ What is verified, and what is not yet. The full list is in
 [Known issues](docs/releases/KNOWN-ISSUES.md); the evidence in the
 [readiness report](docs/audits/SYNTRA-TWO-CHANNEL-READINESS.md).
 
-- **Install, update, rollback, uninstall** are checked from the packed tarball
-  (`scripts/verify-package.cjs`: run on macOS for this release; a new CI job runs it on Linux, macOS
-  and Windows), including an upgrade from 2.1.1
-  and an uninstall that leaves the project byte-identical.
+- **Install and first run** are checked from the packed tarball on Linux, macOS and Windows in CI
+  (`scripts/verify-package.cjs`). **Upgrade, rollback and uninstall** from the tarballs (2.1.1 →
+  2.2.0-preview.1 → back to 2.1.1 → project byte-identical) were checked on macOS.
 - **Claude Code** 2.1.337: the policy hook denied writes to `.syntra/` through Write and Bash, and a
   planned run was delivered end to end (2026-12-07). **Codex** has no signed-in run recorded in this
   release ([KI-06](docs/releases/KNOWN-ISSUES.md)).

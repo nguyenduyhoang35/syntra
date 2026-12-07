@@ -49,8 +49,8 @@ The full list with workarounds: [Known issues](KNOWN-ISSUES.md).
 | | Status | Evidence |
 |---|---|---|
 | macOS (arm64), Node 24 | Verified | Full suite, package verification, Claude Code 2.1.337 on this machine |
-| Linux, Windows, macOS; Node 20, 22, 24 | Passed on `main` before this release's changes; this release: pending | CI `test` matrix; runs once this branch is pushed |
-| Package install and first run on Linux and Windows | Pending | CI `package` job, runs once this branch is pushed |
+| Linux, Windows, macOS; Node 20, 22, 24 | Tests pass | CI `test` matrix on this release ([run](https://github.com/nguyenduyhoang35/syntra/actions/runs/47770227921)) |
+| Package install and first run on Linux, macOS and Windows | Verified | CI `package` job, same run. Upgrade from the previous release: macOS only |
 | Claude Code | Verified (2.1.337): delivery, events, policy hook | `smoke:host` PASS; hook probe |
 | Codex CLI | Not verified this round | Earlier partial run (delivery, events) |
 | Node 18 or older | Not supported | `diagnose` fails it |
