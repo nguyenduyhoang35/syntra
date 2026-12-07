@@ -12,7 +12,7 @@ export interface DeliveryFiles {
   projectRoot: string;
   /** Project-relative path of execution-plan.json. */
   planPath: string;
-  /** Command prefix the agent uses to report step events, e.g. `npx create-syntra run event <run-id>`. */
+  /** Command prefix the agent uses to report step events, e.g. `node /path/to/bin/cli.js run event <run-id>`. */
   eventCommand: string;
 }
 

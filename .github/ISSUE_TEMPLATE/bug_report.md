@@ -1,33 +1,32 @@
 ---
-name: Bug Report
-about: Report a bug or issue
+name: Bug report
+about: Something in Syntra did not work as documented
 title: '[BUG] '
 labels: bug
 assignees: ''
 ---
 
-## Describe the Bug
-<!-- A clear description of what the bug is -->
+<!-- Security problem? Do not use this form: see SECURITY.md. -->
 
-## To Reproduce
-Steps to reproduce the behavior:
-1. 
-2. 
-3. 
+## What happened
 
-## Expected Behavior
-<!-- What you expected to happen -->
+<!-- The command you ran, what you expected, what happened instead. -->
 
-## Actual Behavior
-<!-- What actually happened -->
+## Steps to reproduce
 
-## Environment
-- OS: [e.g., macOS 14.0]
-- Node.js version: [e.g., 20.10.0]
-- Claude Code version: [e.g., 1.0.0]
+1.
+2.
+3.
 
-## Additional Context
-<!-- Any other context, screenshots, or logs -->
+## Diagnose report
 
-## Possible Solution (optional)
-<!-- If you have ideas on how to fix this -->
+<!--
+Run in the project where it happened:
+  syntra diagnose --bug-report > report.md
+Read it first (secrets are redacted and your home directory is shown as ~, but project names and
+paths are kept), then paste it here.
+-->
+
+## Channel
+
+<!-- Technical Preview or Private Beta (shown by `syntra --version`). -->

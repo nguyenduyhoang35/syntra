@@ -140,4 +140,4 @@ invariants:
     enforcedBy: installer (W2.0-11, W2.0-12) and its test matrix (docs/v2/09 §3.2)
   - id: safety.no-telemetry
     description: No outbound transmission of source code or usage data by the toolkit.
-    enforcedBy: CI runs with networking disabled after install (docs/v2/09 §3.3)
+    enforcedBy: no telemetry code; network calls only where docs/security/PRIVACY.md lists them (tests/security/network-boundary.test.ts)

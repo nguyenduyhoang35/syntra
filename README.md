@@ -42,44 +42,60 @@ reversible.
 
 ## Install
 
-Syntra is not published to npm yet. Run it from source (Node.js 20 or later):
+Syntra ships in two channels from one codebase: the **Technical Preview** (`preview`, every command,
+experimental ones marked) and the **Private Beta** (`beta`, a smaller supported scope). Neither is on
+npm yet; use the tarball you were given, or run from source. Node.js 20 or later.
 
 ```bash
-git clone https://github.com/nguyenduyhoang35/syntra.git
-cd syntra
-npm ci
-npm run build
+npm install -g ./create-syntra-2.2.0-preview.1.tgz --ignore-scripts   # once published: create-syntra@preview
+syntra --version                                                      # create-syntra 2.2.0-preview.1 (preview channel)
 ```
 
-Then point the CLI at your project:
+From source:
 
 ```bash
-node bin/cli.js diff ../my-project                # see every change; writes nothing
-node bin/cli.js setup ../my-project --yes         # apply (Claude Code by default)
-node bin/cli.js setup ../my-project --adapter claude-code,codex --yes
-node bin/cli.js create my-api -t backend -f nestjs -y   # new project from a template
+git clone https://github.com/nguyenduyhoang35/syntra.git && cd syntra
+npm ci --ignore-scripts && npm run build
+alias syntra="node $PWD/bin/cli.js"
 ```
 
-Once it is published, `npx create-syntra <command>` will run it. Do not run `npx syntra`:
-that npm name belongs to an unrelated package.
+Then, in your project:
+
+```bash
+syntra diagnose          # Node.js, git, Claude Code / Codex, existing configuration; each problem with a fix
+syntra init              # proposes hosts, shows every change, asks, installs
+```
+
+The package installs two names for the same program, `syntra` and `create-syntra`. Do not run
+`npx syntra`: that npm name belongs to an unrelated package.
 
 Open the project in Claude Code or Codex. For Codex, trust the project and approve its hooks with
 `/hooks`: Codex loads project configuration only in trusted projects.
 
+**Start here:** [Quick Start](docs/getting-started/QUICK-START.md) ·
+[Your first project](docs/getting-started/FIRST-PROJECT.md) (a sample with a real bug to fix).
+
 ## Commands
+
+Supported (Private Beta scope, with acceptance tests):
 
 | Command | What it does |
 |---|---|
+| `init [dir]` | First run: checks, proposes hosts, shows every change, installs after you confirm |
+| `diagnose [dir]` | Checks the machine and the project, with a fix for each problem (`--bug-report`: redacted text for an issue) |
 | `setup [dir]` | Install the configuration (asks first; `--yes` applies, `--dry-run` only plans) |
 | `diff [dir]` | Show every change as a diff; writes nothing |
 | `update [dir]` | Move to this version's catalog; your edits are kept |
 | `doctor [dir]` | Check an installation against its manifest |
-| `rollback [dir]` | Restore the state before the last install |
-| `gates run [dir]` | Run the required quality gates and record evidence |
-| `create <name>` | Create a project from a template: Express, NestJS, Next.js, Vite, Next.js + tRPC, Expo, React Native CLI |
+| `rollback [dir]` | Undo the last install or update |
+| `uninstall [dir]` | Undo every install: the project as it was before the first setup |
+| `gates list\|run\|history [dir]` | Run the project's own build, tests, lint, coverage and audits as gates, with evidence |
+| `report`, `hosts`, `isolation check`, `catalog`, `explore` | Read-only reports |
 
-Planning, impact analysis, execution runs, reports and runtime isolation are advanced commands:
-`--help --all` lists them, and the [CLI reference](docs/guides/cli-reference.md) has every option.
+Everything else (`create`, `plan`, `run`, `spec`, `repo`, `impact`, `context`, `foundation`,
+`pack`, …) is **experimental**: it runs in the Technical Preview with a notice, and needs
+`--experimental` in the Private Beta. `--help --all` lists them, and the
+[CLI reference](docs/guides/cli-reference.md) has every option.
 
 ## Supported languages
 
@@ -139,38 +155,55 @@ capability domains, from product and design to security, DevOps and data.
 
 ## Status and known limitations
 
-What is verified, and what is not yet:
+What is verified, and what is not yet. The full list is in
+[Known issues](docs/releases/KNOWN-ISSUES.md); the evidence in the
+[readiness report](docs/audits/SYNTRA-TWO-CHANNEL-READINESS.md).
 
-- **Templates** are checked in CI: each one is created the way `create --yes` does, its dependencies
-  are installed and it is typechecked and built where it has a build, on Linux, whenever a template
-  changes and weekly.
-- **Claude Code:** plan delivery, stream events, token usage and permissions were checked with the
-  installed CLI (2.1.332). **Codex** (0.172.0) is partly verified: start, failure, timeout and
-  cancellation, but not a signed-in run. Codex runs only in a Git repository or trusted directory.
+- **Install, update, rollback, uninstall** are checked from the packed tarball
+  (`scripts/verify-package.cjs`: run on macOS for this release; a new CI job runs it on Linux, macOS
+  and Windows), including an upgrade from 2.1.1
+  and an uninstall that leaves the project byte-identical.
+- **Claude Code** 2.1.337: the policy hook denied writes to `.syntra/` through Write and Bash, and a
+  planned run was delivered end to end (2026-12-07). **Codex** has no signed-in run recorded in this
+  release ([KI-06](docs/releases/KNOWN-ISSUES.md)).
+- **Guard rails are not a sandbox.** The policy hook checks the agent's tool calls; a program the
+  agent starts runs with your rights ([threat model](docs/security/THREAT-MODEL.md)).
+- **Runtime isolation** (`run deliver --isolation restricted`) is experimental and PARTIAL: same OS
+  account; macOS and Linux with bubblewrap; not Windows. Claude Code with a subscription login cannot
+  sign in inside the macOS sandbox ([KI-02](docs/releases/KNOWN-ISSUES.md)).
+- **No telemetry.** Network use is limited to the cases in [Privacy](docs/security/PRIVACY.md).
 - **No effectiveness claims yet.** The benchmark that compares agents with and without this
-  configuration is built and reviewed, but has not been run on real hosts.
-- **Gate defaults** follow each tool's documentation and are tested with fixtures, not against every
-  real toolchain. A result the gate cannot read gives `NOT_VERIFIED`, never a false pass.
-- **Runtime isolation** (`run deliver --isolation restricted`) is a preview and PARTIAL: same OS
-  account, no separate user. macOS (Seatbelt) is tested on one macOS version; Linux (bubblewrap) on
-  two aarch64 kernels (Ubuntu 24.04, Debian 12) and an x86_64 CI runner (Ubuntu 22.04); Windows is not supported ([guide](docs/guides/runtime-isolation.md)).
-- **Guard rails are not a sandbox.** The policy hook reads command text and tool input; it protects
-  against mistakes, not against programs the agent runs under your account, and it does nothing when
-  the host does not run it ([threat model](docs/v2/11-runtime-threat-model.md)).
+  configuration has not been run on real hosts.
+- **Templates** are created, installed without scripts, typechecked and built in CI; their own tests,
+  lint and audit are not run.
+- **Gate defaults** follow each tool's documentation and are tested with fixtures. A result the gate
+  cannot read gives `NOT_VERIFIED`, never a false pass.
 - **Existing projects** keep their `.claude/settings.json` allow rules (including broad ones such as
   `Bash(rm *)`); `setup` warns about them but does not delete your configuration.
-- `--db mysql` or `sqlite` switches the Prisma provider; the templates' schemas are not verified on
-  those databases.
 
 ## Documentation
 
-- [CLI reference](docs/guides/cli-reference.md)
-- [Engineering foundation](docs/guides/engineering-foundation.md): standards, implementations and templates with recorded evidence
-- [Language packs and gates](docs/v2/16-language-packs.md)
-- [Regression gates](docs/v2/17-regression-gates.md)
-- [Runtime isolation](docs/guides/runtime-isolation.md)
-- [Design documents](docs/v2/README.md): architecture, decisions, roadmap and status
-- [Changelog](CHANGELOG.md)
+Getting started: [Quick Start](docs/getting-started/QUICK-START.md) ·
+[Installation](docs/getting-started/INSTALLATION.md) ·
+[Your first project](docs/getting-started/FIRST-PROJECT.md) ·
+[Troubleshooting](docs/getting-started/TROUBLESHOOTING.md) · [FAQ](docs/getting-started/FAQ.md) ·
+[Feedback](docs/getting-started/FEEDBACK.md)
+
+Using it: [Workflows](docs/guides/workflows.md) · [Claude Code and Codex](docs/guides/hosts.md) ·
+[CLI reference](docs/guides/cli-reference.md) ·
+[Engineering foundation](docs/guides/engineering-foundation.md) ·
+[Runtime isolation](docs/guides/runtime-isolation.md) ·
+[Language packs and gates](docs/v2/16-language-packs.md) · [Regression gates](docs/v2/17-regression-gates.md)
+
+Releases: [Technical Preview](docs/releases/TECHNICAL-PREVIEW.md) ·
+[Private Beta](docs/releases/PRIVATE-BETA.md) · [Release acceptance](docs/releases/RELEASE-ACCEPTANCE.md) ·
+[Upgrade, rollback, uninstall](docs/releases/UPGRADE-ROLLBACK.md) ·
+[Known issues](docs/releases/KNOWN-ISSUES.md) · [Changelog](CHANGELOG.md)
+
+Security: [Threat model](docs/security/THREAT-MODEL.md) · [Privacy](docs/security/PRIVACY.md) ·
+[SECURITY.md](SECURITY.md)
+
+Design: [design documents](docs/v2/README.md): architecture, decisions, roadmap and status
 
 ## Development
 

@@ -1,3 +1,4 @@
+import { channelOf, CHANNELS } from './channel';
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
@@ -238,6 +239,25 @@ export function untrackedPublished(files: string[], tracked: Set<string>): strin
 }
 
 /** package.json, package-lock.json and the CLI agree on the version (the CLI is a separate gate). */
+/**
+ * The npm dist-tag follows the version: `-preview.N` publishes to preview, `-beta.N` to beta, a version
+ * without prerelease to latest. A requested channel that disagrees with the version fails, so a
+ * preview build cannot be published as beta or become latest by a wrong click.
+ */
+export function channelGate(version: string, requested: string | undefined): ReleaseGate {
+  const title = 'Release channel matches the version';
+  const prerelease = /^\d+\.\d+\.\d+-([0-9A-Za-z-]+)\.\d+$/.exec(version)?.[1];
+  if (/-/.test(version) && (prerelease === undefined || !['preview', 'beta'].includes(prerelease))) {
+    return gate('channel', title, 'FAIL', `${version}: a prerelease must be X.Y.Z-preview.N or X.Y.Z-beta.N`);
+  }
+  const channel = channelOf(version);
+  if (requested === undefined) return gate('channel', title, 'PASS', `${version} publishes to the ${channel} dist-tag`);
+  if (!(CHANNELS as readonly string[]).includes(requested)) return gate('channel', title, 'FAIL', `unknown channel "${requested}" (${CHANNELS.join(', ')})`);
+  return requested === channel
+    ? gate('channel', title, 'PASS', `${version} publishes to the ${channel} dist-tag, as requested`)
+    : gate('channel', title, 'FAIL', `${version} belongs to the ${channel} channel, not ${requested}`);
+}
+
 export function versionGate(version: string, lockfile: string): ReleaseGate {
   const title = 'package.json and package-lock.json name the same version';
   let lock: { version?: string; packages?: Record<string, { version?: string }> };
@@ -330,7 +350,7 @@ function blockersOf(gates: ReleaseGate[], approval: ApprovalReport, dirty: boole
   ];
 }
 
-export function checkRelease(options: { root?: string; run?: Runner; now?: Date } = {}): ReleaseReport {
+export function checkRelease(options: { root?: string; run?: Runner; now?: Date; channel?: string } = {}): ReleaseReport {
   const root = options.root ?? PACKAGE_ROOT;
   const run = options.run ?? runCommand;
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as PackageInfo & { engines?: { node?: string } };
@@ -343,6 +363,7 @@ export function checkRelease(options: { root?: string; run?: Runner; now?: Date 
     enginesGate(pkg.engines?.node, readText(join(root, '.github', 'workflows', 'ci.yml'))),
     changelogGate(readText(join(root, 'CHANGELOG.md')), pkg.version),
     versionGate(pkg.version, readText(join(root, 'package-lock.json'))),
+    channelGate(pkg.version, options.channel),
     ciRunGate(run, pkg, record),
   ];
   const { commit, dirty } = projectIdentity(root);
@@ -397,7 +418,8 @@ if (require.main === module && process.argv.includes('--approval-template')) {
   const commit = projectIdentity(PACKAGE_ROOT).commit ?? '';
   process.stdout.write(`${JSON.stringify(approvalTemplate(pkg, commit), null, 2)}\n`);
 } else if (require.main === module) {
-  const report = checkRelease();
+  const at = process.argv.indexOf('--channel');
+  const report = checkRelease(at > 0 ? { channel: process.argv[at + 1] ?? '' } : {});
   process.stdout.write(process.argv.includes('--json') ? `${JSON.stringify(report, null, 2)}\n` : renderReleaseReport(report));
   process.exitCode = report.status === 'READY' ? 0 : 1;
 }

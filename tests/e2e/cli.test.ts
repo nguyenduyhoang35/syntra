@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSy
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { channelOf } from '../../src/app/channel';
 import { hashTree } from '../helpers/fs-tree';
 import { REPO_ROOT } from '../helpers/repo-root';
 
@@ -40,7 +41,7 @@ describe('V2 CLI — basics', () => {
   it('should report the package version under the published name', () => {
     const { version } = JSON.parse(read(join(REPO_ROOT, 'package.json'))) as { version: string };
 
-    expect(cli(workdir(), ['--version']).stdout.trim()).toBe(`create-syntra ${version}`);
+    expect(cli(workdir(), ['--version']).stdout.trim()).toBe(`create-syntra ${version} (${channelOf(version)} channel)`);
   });
 
   it.each([

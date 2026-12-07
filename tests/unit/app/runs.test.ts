@@ -3,7 +3,7 @@ import { delimiter, join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { claudeCodeDelivery } from '../../../src/adapters/claude-code';
 import { codexDelivery } from '../../../src/adapters/codex';
-import { approveRun, checkedRunResult, createRun, deliverRun, finishRun, loadRun, recordEvent, reportRun, verifyStep } from '../../../src/app/runs';
+import { approveRun, checkedRunResult, createRun, defaultEventCommand, deliverRun, finishRun, loadRun, recordEvent, reportRun, verifyStep } from '../../../src/app/runs';
 import { approveExecutionPlan, type ExecutionPlan, type ExecutionStep, type RunResult } from '../../../src/core/execution';
 import { SchemaValidator } from '../../../src/registry';
 import { writeTree } from '../../helpers/fs-tree';
@@ -218,7 +218,10 @@ describe('plan delivery (W2.1-10)', () => {
     const claude = await deliverRun(root, plan.runId, 'claude-code', { dryRun: true });
     const codex = await deliverRun(root, plan.runId, 'codex', { dryRun: true });
 
-    expect(claude.invocation.args.slice(-2)).toEqual(['--allowedTools', `Bash(npx create-syntra run event ${plan.runId} *)`]);
+    expect(claude.invocation.args.slice(-2)).toEqual(['--allowedTools', `Bash(${defaultEventCommand(plan.runId)} *)`]);
+    // The agent reports through this package's own CLI, never a copy npx might download.
+    expect(defaultEventCommand(plan.runId)).toContain(join('bin', 'cli.js'));
+    expect(defaultEventCommand(plan.runId)).not.toMatch(/^npx /);
     expect(codex.invocation.args).not.toContain('--allowedTools');
   });
 

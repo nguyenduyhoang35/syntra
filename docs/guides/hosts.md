@@ -1,9 +1,9 @@
-# Coding agent hosts (preview)
+# Coding agent hosts
 
 This toolkit writes instructions, rules and hooks for several coding agents ("hosts") and can hand an
 approved run to some of them. What it does for each host, and how each claim is known, is kept in one
 place: the capability matrix in `src/adapters/common/host-matrix.ts`. Commands read it; there is no per-host
-logic elsewhere. This is a preview and not part of 2.1.2.
+logic elsewhere.
 
 ```bash
 npx create-syntra hosts list            # the table below
@@ -20,7 +20,7 @@ Each cell is the toolkit's support, not the host's feature list, with how it is 
 
 | Host | instructions | scoped-rules | skills | policy-hook | mcp | headless-delivery | structured-events | token-usage |
 |---|---|---|---|---|---|---|---|---|
-| Claude Code | native (generated) | emulated (generated) | native (generated) | native (generated) | native (generated) | native (verified) | native (verified) | native (verified) |
+| Claude Code | native (generated) | emulated (generated) | native (generated) | native (verified) | native (generated) | native (verified) | native (verified) | native (verified) |
 | Codex CLI | native (generated) | emulated (generated) | native (generated) | native (generated) | native (generated) | native (partial) | native (partial) | native (fixture) |
 | Cursor | native (docs) | native (generated) | emulated (generated) | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED |
 | Windsurf | native (docs) | native (generated) | emulated (generated) | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED | UNSUPPORTED |
@@ -43,9 +43,36 @@ Each cell is the toolkit's support, not the host's feature list, with how it is 
 | fixture | Parsing tested on sample output, not on the host |
 | docs | The host's documentation only |
 
-Only Claude Code (2.1.332) has delivery, events and token usage observed end to end. Codex (0.172.0)
+Only Claude Code has delivery, events and token usage observed end to end (2.1.332; delivery and
+events again on 2.1.337, 2026-12-07, together with the policy hook denying writes to `.syntra/`). Codex (0.172.0)
 was observed without an account: start, failure, timeout and cancellation, but no completed run.
 Every other host is unverified on a real installation.
+
+## Claude Code
+
+1. `syntra init --adapter claude-code` (or `init` when `claude` is on PATH).
+2. Commit the new files with `.syntra/manifest.json`.
+3. Run `claude` in the project (the VS Code extension reads the same files). The instructions in
+   `.claude/CLAUDE.md` and the rules load at start; skills and agents load when they apply.
+4. Workflows are slash commands: `/spec`, `/plan`, `/build`, `/test`, `/fix-issue`, `/debug`,
+   `/review`, `/simplify`; `deploy` is a skill.
+5. The policy hook runs before each tool call. It asks you before destructive and publishing commands
+   and denies writing credentials and Syntra's state. Your existing `allow` rules are kept, and
+   `setup` warns about broad ones.
+
+Check: `syntra hosts check`, then in Claude Code `/hooks` lists the `PreToolUse` hook.
+
+## Codex
+
+1. `syntra init --adapter codex`.
+2. Run `codex` in the project, **trust the project**, then approve the hooks with `/hooks`. Codex
+   loads project configuration (`.codex/config.toml`, `.codex/hooks.json`) only in trusted projects.
+3. Instructions are in `AGENTS.md`; workflows are skills: `$spec`, `$plan`, `$build`, `$test`,
+   `$fix-issue`, `$debug`, `$review`, `$simplify`, `$deploy-workflow`.
+4. The project runs with the `workspace-write` sandbox and `on-request` approvals.
+
+Status: generated and covered by tests; no signed-in Codex session was recorded in this release
+([KI-06](../releases/KNOWN-ISSUES.md)). Please report what you see ([Feedback](../getting-started/FEEDBACK.md)).
 
 ## Rules for several hosts
 

@@ -565,7 +565,8 @@ describe('pack and explore commands (P4)', () => {
     });
     const source = writeTree({ ...packFiles(), ...rule('rule.acme-always', '{ always: true }'), ...rule('rule.acme-kotlin', '{ paths: ["**/*.kt"] }') }, 'pack-src-');
     const dry = await cli(project(), ['pack', 'add', source, '--dry-run']);
-    expect(dry.err).toBe('');
+    // Only the notice that pack is experimental; no warning or error.
+    expect(dry.err).toMatch(/^note: "pack" is experimental[^\n]*\n$/);
     expect(dry.out).toContain('  every session reads the whole text of: rule.acme-always\n');
     expect(dry.out).toContain('  every session reads the description of: rule.acme-kotlin, skill.acme-release\n');
   });

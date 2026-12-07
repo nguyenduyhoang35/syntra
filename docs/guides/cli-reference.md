@@ -1,23 +1,38 @@
 # CLI reference
 
-Every command of Syntra's CLI, `create-syntra`, written as `npx create-syntra <command>`. Syntra is
-not on npm yet, so until it is, run `node bin/cli.js <command>` from a source checkout, as the
-[README](../../README.md#install) shows. Do not run `npx syntra`: that npm name belongs to an
-unrelated package. The
-everyday commands are in the [README](../../README.md#commands) and in `--help`; the
-advanced ones (planning, runs, reports, isolation, catalog) in `--help --all` or `<command> --help`. Commands marked *preview*
-work and are tested, but their output and options may still change.
+Every command of Syntra's CLI. The package installs it as `syntra` and `create-syntra` (the same
+program); with npx, `npx create-syntra@preview <command>`. From a source checkout, `node bin/cli.js
+<command>`. Do not run `npx syntra`: that npm name belongs to an unrelated package. The everyday
+commands are in `--help`; the rest in `--help --all` or `<command> --help`.
+
+## Channels and experimental commands
+
+`syntra --version` prints the version and its channel: `2.2.0-preview.N` is the Technical Preview,
+`2.2.0-beta.N` the Private Beta, a version without a suffix is stable.
+
+| | Technical Preview | Private Beta and stable |
+|---|---|---|
+| Supported commands | run | run |
+| Experimental commands | run, with a notice on stderr | refused unless `--experimental` or `SYNTRA_EXPERIMENTAL=1`; then run with the notice |
+
+Supported: `help`, `version`, `init`, `setup`, `diff`, `update`, `doctor`, `diagnose`, `rollback`,
+`uninstall`, `gates`, `report`, `hosts`, `isolation`, `catalog`, `explore`. Every other command is
+experimental. `run event`, which an agent calls during a `run deliver` a person started, is always
+let through. The notice is not printed with `--json`.
 
 ## Project setup
 
 | Command | What it does |
 |---|---|
-| `[name] [options]` or `create <name>` | Create a project from a template and install the AI configuration |
+| `init [dir]` | First run: the checks of `diagnose`, the hosts found on PATH (or Claude Code), every change, then installs after you confirm; stops without writing when a check fails. Takes the setup options |
+| `diagnose [dir] [--json] [--bug-report]` | Node.js, OS, project, git, existing host configuration, the install, Claude Code and Codex on PATH, OS sandbox; each problem with its fix; exit 1 on a FAIL. `--bug-report` prints redacted Markdown with the home directory as `~` |
+| `[name] [options]` or `create <name>` | *Experimental.* Create a project from a template and install the AI configuration |
 | `setup [dir]` | Add the configuration to an existing project; asks before writing (`--yes` to skip, `--dry-run` to only plan) |
 | `diff [dir]` | Show the plan and a unified diff of every change; writes nothing |
 | `update [dir]` | Update an installation to this version's catalog, keeping its adapters and profile; files you changed are kept and the new version is written next to them |
 | `doctor [dir]` | Check managed files and sections against `.syntra/manifest.json` |
 | `rollback [dir] [--force]` | Restore the state before the latest install, byte for byte |
+| `uninstall [dir] [--force]` | Roll back every install transaction, newest first: the project as before the first setup. `.syntra/` is kept (backups, journals, your gate runs and specs) |
 | `catalog validate [dir]` | Validate a catalog (schemas, references, policies, context budget) |
 
 ### Create options
@@ -42,7 +57,7 @@ work and are tested, but their output and options may still change.
 | `--strategy <s>` | conflicts: `write-new` (default: writes `<file>.syntra.new` next to yours), `skip`, `backup-overwrite` |
 | `--enable-tool <id>` | opt in to an MCP server, for example `tool.mcp-github` |
 
-## Planning and analysis (preview)
+## Planning and analysis (experimental)
 
 | Command | What it does |
 |---|---|
@@ -50,7 +65,7 @@ work and are tested, but their output and options may still change.
 | `explain <plan-id>` | Show a saved plan with its explanation |
 | `impact [files...]` | What changed files touch: modules, areas, risk, related tests, CODEOWNERS owners; without files it reads uncommitted git changes, `--since <ref>` diffs against a ref |
 
-## Quality gates (preview)
+## Quality gates
 
 `gates list|run|history [dir]`: `list` shows every gate, whether it is supported for this project and
 the command it would run; `run` executes the required gates (profile plus
@@ -71,7 +86,7 @@ passed there fails, is skipped or disappears), `gate.regression-proof` (a test f
 change and passes after it) and `gate.coverage-no-drop`. `profile.strict` requires them; with the other
 profiles run them with `--gate`, or add them to `required` in `gates.json`. See [docs/v2/17](../v2/17-regression-gates.md).
 
-## Execution runs (preview)
+## Execution runs (experimental)
 
 `run <action>` delivers an approved plan to a host CLI and verifies each step with the gates:
 
@@ -85,14 +100,14 @@ profiles run them with `--gate`, or add them to `required` in `gates.json`. See 
 A run succeeds only when every step was reported as executed and passed its gates. Runs are signed
 with a key kept in your configuration directory.
 
-## Reports and isolation (preview)
+## Reports and isolation
 
 | Command | What it does |
 |---|---|
 | `report [dir]` | Runs by status and integrity, gate pass rate (verified runs only), durations, tokens per host and per accepted outcome; `--since <date>`, `--json`, `--kpi` for every KPI of [docs/v2/09 §6](../v2/09-testing-and-benchmark-strategy.md), measured or NOT_VERIFIED with the reason |
 | `isolation check` | What each isolation profile (`none`, `restricted`, `isolated`) enforces on this machine; exit code 2 when a profile cannot be enforced |
 
-## Project memory and handoff (preview)
+## Project memory and handoff (experimental)
 
 | Command | What it does |
 |---|---|
@@ -104,7 +119,7 @@ with a key kept in your configuration directory.
 Memory is advice only: approved, trusted entries go into `spec context` packages. See the
 [project memory guide](project-memory.md).
 
-## Coding agent hosts (preview)
+## Coding agent hosts
 
 | Command | What it does |
 |---|---|
@@ -118,7 +133,7 @@ first four. A host without a rule format is reported as UNSUPPORTED with its fal
 `run deliver` refuses a host without a delivery adapter with UNSUPPORTED and its fallback. See the
 [hosts guide](hosts.md).
 
-## Catalog packs and explorer (preview)
+## Catalog packs (experimental) and explorer
 
 | Command | What it does |
 |---|---|
@@ -131,7 +146,7 @@ first four. A host without a rule format is reported as UNSUPPORTED with its fal
 
 See the [packs guide](packs.md).
 
-## Context intelligence (preview)
+## Context intelligence (experimental)
 
 | Command | What it does |
 |---|---|
@@ -146,7 +161,7 @@ See the [packs guide](packs.md).
 
 See the [context intelligence guide](context-intelligence.md).
 
-## Engineering foundation (preview)
+## Engineering foundation (experimental)
 
 | Command | What it does |
 |---|---|

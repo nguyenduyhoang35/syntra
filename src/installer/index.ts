@@ -22,3 +22,4 @@ export {
   type PlannedChange,
 } from './plan';
 export { rollback, type RollbackResult } from './rollback';
+export { uninstall, type UninstallResult } from './uninstall';

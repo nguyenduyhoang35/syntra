@@ -36,6 +36,7 @@ describe('host capability matrix (P3)', () => {
   it('should claim a real host only where a run on that host was recorded', () => {
     const observed = HOSTS.flatMap((host) => CAPABILITIES.filter((capability) => ['real-host', 'partial-real-host'].includes(host.claims[capability].evidence)).map((capability) => `${host.id}.${capability}=${host.claims[capability].evidence}`));
     expect(observed).toEqual([
+      'claude-code.policy-hook=real-host',
       'claude-code.headless-delivery=real-host',
       'claude-code.structured-events=real-host',
       'claude-code.token-usage=real-host',

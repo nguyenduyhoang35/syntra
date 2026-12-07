@@ -165,3 +165,18 @@ export interface FoundationDiagnostic {
   id: string | null;
   message: string;
 }
+
+/**
+ * One review status per entry, derived from its record so it cannot drift from it:
+ * Deprecated: lifecycle deprecated. Verified: tests recorded as verified and a named person reviewed
+ * its security. Reviewed: a named person reviewed it, tests not verified. Unreviewed: everything else,
+ * including entries whose tests pass but nobody reviewed: a passing build is not a review.
+ */
+export type ReviewStatus = 'Unreviewed' | 'Reviewed' | 'Verified' | 'Deprecated';
+
+export function reviewStatus(entry: Pick<FoundationBase, 'lifecycle' | 'security' | 'quality'>): ReviewStatus {
+  if (entry.lifecycle === 'deprecated') return 'Deprecated';
+  const reviewed = entry.security.status === 'reviewed' && Boolean(entry.security.reviewedBy);
+  if (!reviewed) return 'Unreviewed';
+  return entry.quality.status === 'verified' ? 'Verified' : 'Reviewed';
+}

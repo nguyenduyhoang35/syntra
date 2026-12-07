@@ -1,4 +1,4 @@
-# Runtime Isolation (preview)
+# Runtime Isolation (experimental)
 
 `run deliver` can start the agent's host CLI inside an operating-system sandbox, so code the agent
 runs cannot read your keys and credentials, change the toolkit's run state, or approve its own work.
@@ -84,8 +84,13 @@ isolated run (NOT_VERIFIED with the real hosts).
 Same OS account; system folders (`/etc`, `/usr`, `/Applications`, …) stay readable; the workspace is
 writable; no domain allowlist; a deliberately escaping process (fast double fork with a cleared
 environment) can outlive the run but stays sandboxed; Apple marks `sandbox-exec` as deprecated (the
-toolkit probes it before every run); real Claude Code and Codex under the sandbox are not verified
-yet, and Codex's own sandbox cannot start inside another sandbox.
+toolkit probes it before every run); Codex's own sandbox cannot start inside another sandbox.
+
+Real hosts under the sandbox (macOS, 2026-12-07): Claude Code 2.1.337 starts once it has a private
+temporary directory (the toolkit sets `CLAUDE_CODE_TMPDIR` inside the scratch area), but when it is
+signed in with a claude.ai subscription it reports "Not logged in", because the sandbox closes the
+stored login ([KI-02](../releases/KNOWN-ISSUES.md)). With an API key passed by `--pass-env
+ANTHROPIC_API_KEY` it is expected to work; NOT_VERIFIED. Codex under the sandbox: NOT_VERIFIED.
 
 On Linux: install bubblewrap (`apt install bubblewrap`). Ubuntu 24.04 and later restrict
 unprivileged user namespaces with AppArmor; there `isolation check` reports `restricted` UNSUPPORTED

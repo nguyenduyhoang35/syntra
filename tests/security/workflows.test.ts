@@ -31,8 +31,14 @@ describe('workflows: supply chain', () => {
 });
 
 describe('workflows: the release workflow publishes only what the release check approved', () => {
+  it('should take the channel from a fixed choice and pass it to commands only through the environment', () => {
+    expect(release).toMatch(/type: choice\n\s+options: \[preview, beta, latest\]/);
+    // An expression inside a run line is expanded into the script; an environment variable is not.
+    expect(steps.filter((step) => /^- run:.*\$\{\{/.test(step))).toEqual([]);
+  });
+
   it('should run only when started by hand, from main, in the protected environment', () => {
-    expect(release).toMatch(/^on:\n {2}workflow_dispatch:\n\n/m);
+    expect(release).toMatch(/^on:\n {2}workflow_dispatch:\n {4}inputs:\n/m);
     expect(release).not.toMatch(/^\s+(push|pull_request|pull_request_target|release|schedule|workflow_run):/m);
     expect(release).toContain("if: github.ref == 'refs/heads/main'");
     expect(release).toContain('environment: npm-release');
@@ -41,8 +47,8 @@ describe('workflows: the release workflow publishes only what the release check 
   it('should install without scripts, pass the release check, then publish with provenance', () => {
     const at = (prefix: string) => steps.findIndex((step) => step.startsWith(prefix));
     expect(at('- run: npm ci --ignore-scripts')).toBeGreaterThan(-1);
-    expect(at('- run: npm run release:check')).toBeGreaterThan(at('- run: npm ci --ignore-scripts'));
-    expect(at('- run: npm publish --provenance --ignore-scripts')).toBeGreaterThan(at('- run: npm run release:check'));
+    expect(at('- run: npm run release:check -- --channel "$CHANNEL"')).toBeGreaterThan(at('- run: npm ci --ignore-scripts'));
+    expect(at('- run: npm publish --provenance --ignore-scripts --tag "$CHANNEL"')).toBeGreaterThan(at('- run: npm run release:check -- --channel "$CHANNEL"'));
     expect(steps.filter((step) => step.includes('npm publish'))).toHaveLength(1);
     expect(release).toContain('fetch-depth: 0');
   });

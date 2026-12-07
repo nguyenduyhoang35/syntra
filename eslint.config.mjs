@@ -15,7 +15,7 @@ export default tseslint.config(
   {
     // benchmarks/suite holds the benchmark's fixture projects, with deliberate bugs for agents to fix;
     // tests/benchmark/suite.test.ts checks every task against the oracle instead.
-    ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'templates/**', 'catalog/**', 'benchmarks/suite/**', '.claude/**', '.agents/**', '.codex/**', '.syntra/**'],
+    ignores: ['dist/**', 'node_modules/**', 'coverage/**', 'templates/**', 'examples/**', 'catalog/**', 'benchmarks/suite/**', '.claude/**', '.agents/**', '.codex/**', '.syntra/**'],
   },
   js.configs.recommended,
   ...tseslint.configs.recommendedTypeChecked,
