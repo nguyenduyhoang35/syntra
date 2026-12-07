@@ -181,7 +181,11 @@ section records what happened next. The follow-up round is in
     without scripts, typecheck, lint, coverage on Ubuntu with Node 22, tests on the other jobs, catalog
     and `npm audit --audit-level=high`.
   - Workflow `Templates`, run 47681810612: success, 7/7 jobs.
-- **Findings changed by the follow-up round (on a local branch, not merged):**
+- **Follow-up round.** Opened as PR #4; CI run 47733776941 on it: success, 9/9 jobs, including the
+  new Linux isolation job (x86_64, Ubuntu 22.04).
+- **Merged.** The owner merged PR #4 into `main` as `1187b64`; CI `push` run 47734679056: success,
+  9/9 jobs.
+- **Findings changed by the follow-up round (PR #4):**
 
 | ID | Before | After the follow-up round |
 |---|---|---|
@@ -190,5 +194,5 @@ section records what happened next. The follow-up round is in
 | SYN-11 | FIXED, NOT_VERIFIED in CI | PASS on GitHub (CI run 47681810554) |
 | SYN-14 | DEFERRED | Fixed: minimatch 11.0.10, `npm audit` 0 vulnerabilities |
 | SYN-15 | Verification NOT_VERIFIED | PARTIAL: the 7 template checks PASS in CI within their scope (install, typecheck, build); unit tests, lint, audit and native builds stay NOT_VERIFIED |
-| SYN-05 (Linux) | BLOCKED | 10b PASS and the 10c difference confirmed on a Debian 12 VM with default settings |
+| SYN-05 (Linux) | BLOCKED | 10b PASS and the 10c difference confirmed on a Debian 12 VM with default settings and on the x86_64 Ubuntu 22.04 CI runner |
 | SYN-12 | SECURITY.md added | SECURITY.md wrongly said no support window was published; corrected |
