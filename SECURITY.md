@@ -19,7 +19,8 @@ Please include, once you have the private channel:
 Fixes go into the next release of `create-syntra`. The release notes of 2.0.0 state that 1.x gets
 security fixes until 2027-05-25 (OQ-08 in
 [docs/v2/10](docs/v2/10-architecture-decisions.md#5-open-questions)). No support window has been
-published for 2.x versions older than the latest one.
+published for 2.x versions older than the latest one. Prerelease versions (`-preview.N`, `-beta.N`)
+have no support window: fixes go into the next prerelease or the stable release.
 
 ## Scope
 
