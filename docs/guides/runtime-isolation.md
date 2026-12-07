@@ -64,7 +64,7 @@ not. The same report is stored as signed evidence of the run (variable names onl
 | Platform | `restricted` | `isolated` |
 |---|---|---|
 | macOS | PARTIAL: kernel-enforced, same OS account; tests pass on macOS 26.2 only | UNSUPPORTED |
-| Linux | PARTIAL: bubblewrap, when unprivileged user namespaces are allowed; tests pass on one kernel (6.8 aarch64 VM); other kernels and distributions NOT_VERIFIED | UNSUPPORTED |
+| Linux | PARTIAL: bubblewrap, when unprivileged user namespaces are allowed; tests pass on two aarch64 kernels (Ubuntu 24.04 VM with an AppArmor profile for bwrap, Debian 12 VM with default settings); x86_64 and other distributions NOT_VERIFIED | UNSUPPORTED |
 | Windows | UNSUPPORTED: no provider | UNSUPPORTED |
 
 `isolation check` runs a live probe and reports what this machine enforces. PARTIAL means the
@@ -91,6 +91,13 @@ instead of refusing; a program the agent writes into the workspace or scratch ar
 the sandbox); no seccomp filter. A git hook or host settings file that does not exist when the run
 starts (often `.mcp.json` or `.claude/settings.local.json`) can be created, because bubblewrap can only
 protect paths that exist.
+
+To verify Linux yourself: `scripts/verify-linux-isolation-vm.sh` creates a Debian 12 VM with
+[lima](https://lima-vm.io) and runs the isolation tests there as an unprivileged user, with no container
+and no change to the VM's security settings. `scripts/verify-linux-isolation.sh` runs them in a
+container on a Docker host; with `--fail-closed` it checks that a host that blocks bwrap refuses
+`restricted`. Still to verify: x86_64, Ubuntu 22.04 and 24.04 hosts (24.04 needs an administrator to
+allow bwrap), Fedora (SELinux), and a CI runner.
 
 macOS: the sandbox does not close the security daemon. Keychain items whose access list lets any
 program read them may be reachable (NOT_VERIFIED). Closing it would also cut the host off from its

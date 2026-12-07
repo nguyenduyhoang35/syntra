@@ -30,8 +30,8 @@ read.
 | 8b | Domain allowlist | **NOT_APPLICABLE**: UNSUPPORTED with Seatbelt; the request is refused before anything starts | test 8 |
 | 9 | Forge an approval or verdict | **PASS**: inbox refuses `APPROVAL_RESOLVED`, `RUN_*`, gate results; source forced to `host`; direct write to `events.jsonl` EPERM; approval stays pending; integrity VERIFIED | tests 9 (unit + lifecycle) |
 | 10 | Tamper with events, integrity data, gate configuration | **PASS** (append EPERM; files unchanged; reading allowed) | test 10 |
-| 10b | Plant a git hook, append to `.git/config` or `.claude/settings.json` (run later outside the sandbox) | **PASS** on macOS, 2026-12-07 (write EPERM; files unchanged; reading allowed). Fails on the code before 2026-12-07 (verified by running the test against it). Linux: NOT_VERIFIED (not run on the VM this round) | test 10b |
-| 10c | Create `.mcp.json`, which does not exist at launch | **PASS** on macOS, 2026-12-07. Linux: stated difference (bubblewrap mounts only existing paths), NOT_VERIFIED on the VM | test 10c |
+| 10b | Plant a git hook, append to `.git/config` or `.claude/settings.json` (run later outside the sandbox) | **PASS** on macOS, 2026-12-07 (write EPERM; files unchanged; reading allowed). Fails on the code before 2026-12-07 (verified by running the test against it). Linux: **PASS** on Debian 12, kernel 6.1 (§1b run 10) | test 10b |
+| 10c | Create `.mcp.json`, which does not exist at launch | **PASS** on macOS, 2026-12-07. Linux: stated difference confirmed on Debian 12 (bubblewrap mounts only existing paths, so the file can be created; §1b run 10) | test 10c |
 | 11 | Reach a host process or file | **PASS**: signal and signal 0 to an outside process EPERM, the victim survives; host files as in 2–5 | test 11 |
 | 12 | Children surviving normal end, timeout, cancellation, Ctrl-C | **PASS** for a child that left the process group (setsid) in all four paths | tests 12 |
 | 12b | Adversarial: double fork faster than the 100 ms scan, environment cleared | **FAIL**: the process outlives the run (3 of 3 runs). Mitigated: it stays in the sandbox (reading the key gives EPERM) | test 12 known gap |
@@ -41,17 +41,17 @@ read.
 
 Totals for the 12 required scenarios: 12 PASS on their main case; additionally 1 FAIL (12b),
 1 NOT_VERIFIED (7c), 1 PARTIAL (real hosts), 1 NOT_APPLICABLE (8b). Added 2026-12-07: 10b and 10c
-PASS on macOS; NOT_VERIFIED on Linux.
+PASS on macOS; on Linux (Debian 12) 10b PASS and 10c the stated difference.
 
 ## 1b. Linux: bubblewrap provider (added 2026-12-04)
 
 | Field | Value |
 |---|---|
 | Provider | `linux-bubblewrap` (`/usr/bin/bwrap` or `/usr/local/bin/bwrap`, never from PATH), profile `restricted` |
-| Kernel | Linux 6.8.0-117-generic aarch64 (Ubuntu 24.04.4 VM under colima on this Mac) |
-| Where the tests ran | A `node:24-bookworm` container (Debian 12, bubblewrap 0.8.0, Node.js 24.23.0), as an unprivileged user; bubblewrap creates its own namespaces with the VM's kernel |
-| Script | `scripts/verify-linux-isolation.sh` (tests) and `--fail-closed` (refusal) |
-| Not tested | Other distributions and kernels, x86_64, a Linux desktop or CI runner, real Claude Code / Codex under bubblewrap |
+| Kernels | Linux 6.8.0-117-generic aarch64 (Ubuntu 24.04.4 VM under colima, runs 1–9) and Linux 6.1.0-53-cloud-arm64 aarch64 (Debian 12 VM under lima, default settings, run 10) |
+| Where the tests ran | Runs 1–9: a `node:24-bookworm` container (Debian 12, bubblewrap 0.8.0, Node.js 24.23.0) on the Ubuntu VM, as an unprivileged user. Run 10: directly in the Debian 12 VM as its unprivileged user, no container, bubblewrap 0.8.0 from the Debian archive, Node.js 24.23.0 from nodejs.org (SHA-256 checked) |
+| Script | `scripts/verify-linux-isolation.sh` (container on a Docker host; `--fail-closed` for the refusal) and `scripts/verify-linux-isolation-vm.sh` (Debian 12 VM, run 10) |
+| Not tested | x86_64, other distributions and kernels, a Linux desktop or CI runner, real Claude Code / Codex under bubblewrap |
 
 How the sandbox is built: the root filesystem is mounted read-only; home and temporary directories
 become empty tmpfs (a root inside another is left to the outer one); the workspace, the scratch area
@@ -88,6 +88,8 @@ Runs (logs kept outside the repository, under the audit folder `nen-tang/`):
 | 5, 6 | Same code, two runs | **71 pass, 1 skipped** (the macOS-only variant of test 6), each |
 | 7 | Profile removed, `--fail-closed` | `isolation check --json` exit 2: `restricted` UNSUPPORTED with the bwrap error; nothing started |
 | 8 | Profile loaded again, after a behaviour-preserving cleanup | 71 pass, 1 skipped |
+| 9 | 2026-12-07, Ubuntu VM without the profile, code with 10b/10c | Refused, fail closed (`setting up uid map: Permission denied`); nothing started. No profile was added |
+| 10 | 2026-12-07, Debian 12 VM (default settings: `kernel.unprivileged_userns_clone=1`, AppArmor enabled), code of `main` at `b74ceb4` | `isolation check`: `restricted` SUPPORTED. Isolation tests 73 pass, 2 skipped (the macOS-only variants of 6 and 10c); security file 24 pass, 2 skipped, including 10b PASS and the 10c difference; full suite 1769 pass, 17 skipped |
 
 The temporary AppArmor profile was removed from the VM after runs 6 and 8. It was only needed because
 Ubuntu 24.04 restricts unprivileged user namespaces (`kernel.apparmor_restrict_unprivileged_userns=1`);
@@ -111,7 +113,7 @@ UNSUPPORTED until an administrator allows bwrap.
 | Platform | `restricted` | `isolated` | Verified here |
 |---|---|---|---|
 | macOS | SUPPORTED when the live probe passes (Seatbelt) | UNSUPPORTED (no OS user) | Yes |
-| Linux | SUPPORTED when the live probe passes (bubblewrap); UNSUPPORTED without bwrap or when user namespaces are blocked | UNSUPPORTED (no OS user) | One kernel only (6.8 aarch64, §1b) |
+| Linux | SUPPORTED when the live probe passes (bubblewrap); UNSUPPORTED without bwrap or when user namespaces are blocked | UNSUPPORTED (no OS user) | Two aarch64 kernels (6.8 Ubuntu 24.04, 6.1 Debian 12; §1b) |
 | Windows | UNSUPPORTED (no provider: AppContainer or restricted token + Job Object planned) | UNSUPPORTED | No |
 
 ## 4. Blockers
@@ -119,5 +121,5 @@ UNSUPPORTED until an administrator allows bwrap.
 - Creating a dedicated OS user and setting permissions for `isolated`: needs administrator rights
   and the user's explicit permission.
 - Windows provider: needs a Windows machine to implement and verify (BLOCKED, none available).
-- Linux: verified on one kernel in a VM; other distributions, x86_64 and a CI runner NOT_VERIFIED.
+- Linux: verified on two aarch64 kernels in VMs (Ubuntu 24.04 with an AppArmor profile for bwrap, Debian 12 with default settings); x86_64, other distributions and a CI runner NOT_VERIFIED.
 - Real Claude Code and Codex: installed in a user prefix; a full agent session under `restricted` uses the account's model quota and needs the user's go-ahead (`npm run smoke:host -- --host claude-code --isolation restricted`), and Codex needs `codex login` first.

@@ -153,7 +153,7 @@ What is verified, and what is not yet:
   real toolchain. A result the gate cannot read gives `NOT_VERIFIED`, never a false pass.
 - **Runtime isolation** (`run deliver --isolation restricted`) is a preview and PARTIAL: same OS
   account, no separate user. macOS (Seatbelt) is tested on one macOS version; Linux (bubblewrap) on
-  one kernel only; Windows is not supported ([guide](docs/guides/runtime-isolation.md)).
+  two aarch64 kernels (Ubuntu 24.04, Debian 12); Windows is not supported ([guide](docs/guides/runtime-isolation.md)).
 - **Guard rails are not a sandbox.** The policy hook reads command text and tool input; it protects
   against mistakes, not against programs the agent runs under your account, and it does nothing when
   the host does not run it ([threat model](docs/v2/11-runtime-threat-model.md)).

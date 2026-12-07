@@ -151,7 +151,7 @@ Những gì đã kiểm chứng, và những gì chưa:
   toolchain thật. Kết quả nào gate không đọc được thì ra `NOT_VERIFIED`, không bao giờ báo đạt sai.
 - **Cách ly khi chạy** (`run deliver --isolation restricted`) là bản xem trước, mức PARTIAL: cùng tài
   khoản hệ điều hành, không có người dùng riêng. macOS (Seatbelt) mới kiểm trên một phiên bản macOS;
-  Linux (bubblewrap) mới kiểm trên một kernel; chưa hỗ trợ Windows
+  Linux (bubblewrap) mới kiểm trên hai kernel aarch64 (Ubuntu 24.04, Debian 12); chưa hỗ trợ Windows
   ([hướng dẫn](docs/guides/runtime-isolation.md)).
 - **Rào chắn không phải sandbox.** Policy hook đọc nội dung lệnh và dữ liệu đầu vào của công cụ; nó
   chống sai sót, không chống được chương trình mà agent chạy dưới tài khoản của bạn, và không có tác

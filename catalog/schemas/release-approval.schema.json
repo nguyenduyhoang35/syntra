@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:syntra:contracts:v1:release-approval",
+  "title": "Release approval record",
+  "description": "Owner approvals for one release (docs/v2/13 §2), stored as releases/<version>.json and committed by the people who approve. Bound to the package version, the npm dist-tag, the release candidate commit and the CI run that tested it. The release check reads it and never writes it.",
+  "type": "object",
+  "required": ["schemaVersion", "package", "version", "distTag", "candidate", "ci", "approvals"],
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": { "const": "release-approval/v1" },
+    "package": { "type": "string", "minLength": 1 },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(-[0-9A-Za-z.-]+)?$" },
+    "distTag": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+    "candidate": { "type": "string", "pattern": "^[0-9a-f]{40}$", "description": "Full commit the approvals are for; the release commit may add only this record on top." },
+    "ci": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["workflow", "runId"],
+        "additionalProperties": false,
+        "properties": { "workflow": { "type": "string", "minLength": 1 }, "runId": { "type": "integer", "minimum": 1 } }
+      }
+    },
+    "approvals": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "approvedBy", "role", "approvedAt", "statement"],
+        "additionalProperties": false,
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z-]*$" },
+          "approvedBy": { "type": "string", "minLength": 1, "description": "The person who approves, by name." },
+          "role": { "type": "string", "minLength": 1 },
+          "approvedAt": { "$ref": "urn:syntra:contracts:v1:gate-record#/$defs/timestamp" },
+          "statement": { "type": "string", "minLength": 1, "description": "What was checked, or which release-notes condition is met." }
+        }
+      }
+    }
+  }
+}

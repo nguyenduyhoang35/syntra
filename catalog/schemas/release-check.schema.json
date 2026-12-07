@@ -2,12 +2,12 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:syntra:contracts:v1:release-check",
   "title": "Release check report",
-  "description": "Release readiness (V2.2, W2.2-08): automated gates measured as PASS, FAIL or NOT_VERIFIED, and the sign-off list read from docs/v2/13-release-checklist.md. READY only when every gate passed and every sign-off is ticked.",
+  "description": "Release readiness (V2.2, W2.2-08): automated gates measured as PASS, FAIL or NOT_VERIFIED; owner approvals read from releases/<version>.json, bound to the version, the release candidate and its CI run; and the sign-off of earlier releases in docs/v2/13-release-checklist.md, reported as history only. READY only when every gate passed, every approval is valid and the working tree is clean.",
   "type": "object",
-  "required": ["schemaVersion", "generatedAt", "package", "project", "gates", "signOff", "status", "blockers"],
+  "required": ["schemaVersion", "generatedAt", "package", "project", "gates", "approval", "historicalSignOff", "status", "blockers"],
   "additionalProperties": false,
   "properties": {
-    "schemaVersion": { "const": "release-check/v1" },
+    "schemaVersion": { "const": "release-check/v2" },
     "generatedAt": { "$ref": "urn:syntra:contracts:v1:gate-record#/$defs/timestamp" },
     "package": {
       "type": "object",
@@ -36,7 +36,34 @@
         }
       }
     },
-    "signOff": {
+    "approval": {
+      "type": "object",
+      "required": ["record", "candidate", "items", "problems"],
+      "additionalProperties": false,
+      "properties": {
+        "record": { "type": "string", "minLength": 1 },
+        "candidate": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "item", "owner", "status", "approvedBy", "approvedAt", "detail"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z][a-z-]*$" },
+              "item": { "type": "string", "minLength": 1 },
+              "owner": { "type": "string", "minLength": 1 },
+              "status": { "enum": ["APPROVED", "MISSING", "INVALID"] },
+              "approvedBy": { "type": ["string", "null"] },
+              "approvedAt": { "type": ["string", "null"] },
+              "detail": { "type": ["string", "null"] }
+            }
+          }
+        },
+        "problems": { "type": "array", "items": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "historicalSignOff": {
       "type": "array",
       "items": {
         "type": "object",
