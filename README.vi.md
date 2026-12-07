@@ -159,9 +159,9 @@ Những gì đã kiểm chứng, và những gì chưa. Danh sách đầy đủ 
 [Known issues](docs/releases/KNOWN-ISSUES.md); bằng chứng ở
 [báo cáo sẵn sàng](docs/audits/SYNTRA-TWO-CHANNEL-READINESS.md).
 
-- **Cài, cập nhật, rollback, gỡ cài** được kiểm từ tarball đã đóng gói (`scripts/verify-package.cjs`:
-  chạy trên macOS cho bản này; job CI mới chạy nó trên Linux, macOS và Windows), gồm nâng cấp từ 2.1.1
-  và gỡ cài trả dự án về đúng từng byte.
+- **Cài và chạy lần đầu** được kiểm từ tarball đã đóng gói trên Linux, macOS và Windows trong CI
+  (`scripts/verify-package.cjs`). **Nâng cấp, rollback và gỡ cài** từ tarball (2.1.1 →
+  2.2.0-preview.1 → về lại 2.1.1 → dự án giống hệt từng byte) đã kiểm trên macOS.
 - **Claude Code** 2.1.337: policy hook chặn ghi vào `.syntra/` qua Write và Bash, và một kế hoạch được
   giao chạy trọn vẹn (07/12/2026). **Codex** chưa có lượt chạy đã đăng nhập nào trong bản này
   ([KI-06](docs/releases/KNOWN-ISSUES.md)).

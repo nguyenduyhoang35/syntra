@@ -1,8 +1,8 @@
 # Syntra two-channel readiness report
 
-Version `2.2.0-preview.1` (and the beta build `2.2.0-beta.1` from the same code), branch
-`product/two-channel-readiness` from `main` at `5d136df`, 2026-12-07. Every change is local and
-uncommitted: nothing was pushed, published or tagged. The criteria are those of
+Version `2.2.0-preview.1` (and the beta build `2.2.0-beta.1` from the same code), 2026-12-07. Written
+on branch `product/two-channel-readiness` from `main` at `5d136df`; merged as PR #7 (`b7cf580`, same
+tree as the PR head `00cf0f2`). Nothing was published or tagged. The criteria are those of
 [Release acceptance](../releases/RELEASE-ACCEPTANCE.md).
 
 Status words: **PASS** (shown by the evidence named), **FAIL**, **NOT VERIFIED** (not checked; never
@@ -48,7 +48,8 @@ agent only Claude Code's delivery was observed (§C).
 | Upgrade from the previous release | PASS | 2.1.1 → `update` with 2.2.0-preview.1 → `rollback` to 2.1.1 (healthy) → `uninstall` (identical) from the packed tarballs |
 | No install scripts, no network after install | PASS | `package-no-install-scripts`; [Privacy](../security/PRIVACY.md), `tests/security/network-boundary.test.ts` |
 | Clear errors with a fix | PASS | every `diagnose` and `doctor` issue has a fix hint (diagnose tests) |
-| Global install on Linux and Windows | NOT VERIFIED | CI `package` job added; runs when the branch is pushed |
+| Install from the tarball on Linux and Windows | PASS | CI `package` job on Ubuntu, macOS and Windows ([run](https://github.com/nguyenduyhoang35/syntra/actions/runs/47770227921)): 18 checks PASS each, from packing to first run and the beta build. `upgrade` NOT VERIFIED there (CI has no previous tarball); upgrade from 2.1.1 was verified on macOS only |
+| `npm install -g` on Linux and Windows | NOT VERIFIED | Global install verified on macOS; CI installs into an empty project directory |
 
 ## C. Quality evidence
 
@@ -75,7 +76,7 @@ release-check channel gate, release workflow channel input.
 | | Status |
 |---|---|
 | macOS arm64, Node 24 | PASS (all of the above) |
-| Linux, Windows; Node 20, 22, 24 | NOT VERIFIED for this branch (passed on `main` at `5d136df`; CI runs on push) |
+| Linux, Windows, macOS; Node 20, 22, 24 | PASS: CI `test` matrix on the PR head `00cf0f2` (Ubuntu and Windows on 20/22/24, macOS on 20/24), `isolation` (Ubuntu 22.04, bubblewrap) and `package` on all three ([run](https://github.com/nguyenduyhoang35/syntra/actions/runs/47770227921)) |
 | Node 18 or older | Not supported; `diagnose` FAIL |
 | Claude Code 2.1.337 | PASS: hook and delivery (below) |
 | Codex | NOT VERIFIED |
@@ -138,8 +139,8 @@ The tarball hashes change with any change to the tree; regenerate them with
 
 ## F. External blockers (owner only)
 
-1. **Review and commit** this branch, push it, open a pull request, and let CI run (TP-1 on Linux and
-   Windows, the new `package` job).
+1. ~~Review, commit, push, open a pull request, let CI run~~: done. PR #7, CI 12/12 green
+   ([run](https://github.com/nguyenduyhoang35/syntra/actions/runs/47770227921)), merged as `b7cf580`.
 2. **Require the CI checks on `main`** before merge (PB-6, [KI-12](../releases/KNOWN-ISSUES.md)): PR
    #5 and #6 were merged while CI was still running.
 3. **npm**: trusted publishing for `create-syntra` from `release.yml`, tokens disallowed (PB-6).
@@ -156,7 +157,7 @@ The tarball hashes change with any change to the tree; regenerate them with
 
 | | Verdict | Why |
 |---|---|---|
-| **Technical Preview** | **NOT READY** to publish | Everything the code can show passes locally: tests, coverage, lint, audit, package verification, upgrade and uninstall, Claude Code on a real host. Missing: CI on Linux and Windows for this tree (TP-1) and the owner's approval record (TP-9), both after F1–F4. Handing the tarball above to a few testers by hand is possible now; that is not a release. |
+| **Technical Preview** | **NOT READY** to publish | Everything the code can show passes locally: tests, coverage, lint, audit, package verification, upgrade and uninstall, Claude Code on a real host. TP-1 is now met by CI (12/12 green on the PR, merged as `b7cf580`). Missing: the owner's approval record and npm publishing setup (TP-9, F3–F5). Handing the tarball above to a few testers by hand is possible now; that is not a release. |
 | **Private Beta** | **NOT READY** | Everything above, plus: no independent security review (PB-5), branch protection and trusted publishing not set (PB-6), no signed-in Codex run (PB-3; or announce Claude Code only), and the criteria not yet run on a `2.2.0-beta.1` version (PB-8). |
-| **Owner personal use** | **READY**, within limits | On macOS with Node 20+ and Claude Code: `diagnose`, `init`, `diff`, `update`, `doctor`, `rollback`, `uninstall`, `gates run` (including regression proof), and the installed `/spec` … `/review` workflows. Shown from the tarball and on Claude Code 2.1.337. Not covered: Codex (unverified), `--isolation restricted` with a subscription login (fails, KI-02), experimental commands (work, may change), Linux and Windows (not run for this tree). The policy hook is a guard rail: review what the agent runs (KI-01). |
+| **Owner personal use** | **READY**, within limits | On macOS with Node 20+ and Claude Code: `diagnose`, `init`, `diff`, `update`, `doctor`, `rollback`, `uninstall`, `gates run` (including regression proof), and the installed `/spec` … `/review` workflows. Shown from the tarball and on Claude Code 2.1.337. Not covered: Codex (unverified), `--isolation restricted` with a subscription login (fails, KI-02), experimental commands (work, may change). Linux and Windows pass CI but were not used by hand. The policy hook is a guard rail: review what the agent runs (KI-01). |
 
