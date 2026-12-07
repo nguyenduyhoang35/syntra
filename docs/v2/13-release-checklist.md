@@ -42,7 +42,8 @@ npm package. The check reads it from the release commit (`HEAD`), not from the d
 when:
 
 - it is missing or not committed, or names another package, version or dist-tag (a prerelease cannot go to `latest`;
-  the tag must be the one `npm publish` would use, `publishConfig.tag` or `latest`);
+  the tag must be the one `npm publish` would use: the `--channel` given to the check, which the
+  release workflow passes to `npm publish --tag`, else `publishConfig.tag`, else `latest`);
 - the candidate commit is not in this repository, is not in the history of the release commit, or
   any file other than the record changed since it (renames count as a deletion and an addition);
 - an item below has no approval, two approvals, a placeholder name (`TBD`, `n/a`, empty) or a role

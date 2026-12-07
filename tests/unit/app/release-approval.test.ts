@@ -176,6 +176,30 @@ describe('release approval: approvals of another version do not count', () => {
   });
 });
 
+describe('release approval: a prerelease published to its channel', () => {
+  const version = '2.2.0-preview.1';
+  const preview = (distTag: string) => {
+    const target = candidate(version);
+    approve(target, record(target, version, { distTag }), version);
+    return checkRelease({ root: target.root, run: runner(target, version), now: NOW, channel: 'preview' });
+  };
+
+  it('should be READY when the record names the channel the release workflow publishes to', () => {
+    const report = preview('preview');
+
+    expect(report.blockers).toEqual([]);
+    expect(report.status).toBe('READY');
+  });
+
+  it('should block a record that names another dist-tag than the requested channel', () => {
+    expect(preview('beta').blockers).toContain('approval: the record names dist-tag beta, but npm publish --tag preview would use preview');
+  });
+
+  it('should offer the version channel as the dist-tag of the template', () => {
+    expect(approvalTemplate({ name: 'pkg', version }, 'c'.repeat(40)).distTag).toBe('preview');
+  });
+});
+
 describe('release approval: a missing or invalid owner approval blocks publishing', () => {
   it('should name the missing item and its owner', () => {
     const target = candidate();

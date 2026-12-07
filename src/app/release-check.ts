@@ -355,7 +355,7 @@ export function checkRelease(options: { root?: string; run?: Runner; now?: Date;
   const run = options.run ?? runCommand;
   const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')) as PackageInfo & { engines?: { node?: string } };
   const validator = new SchemaValidator(join(PACKAGE_ROOT, 'catalog', 'schemas'));
-  const { report: approval, record } = checkApprovals(root, pkg, validator, options.now ?? new Date());
+  const { report: approval, record } = checkApprovals(root, pkg, validator, options.now ?? new Date(), options.channel);
   const gates = [
     ...commandGates(run, pkg.version),
     ...packageGates(root, run),

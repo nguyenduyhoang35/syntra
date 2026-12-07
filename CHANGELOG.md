@@ -50,6 +50,30 @@ docs/releases/TECHNICAL-PREVIEW.md and docs/releases/PRIVATE-BETA.md.
 ### Fixed
 - Under `--isolation restricted` on macOS, Claude Code failed with `EPERM` on `/tmp/claude-<uid>`; it
   now gets a private temporary directory.
+- `release:check --channel` checked the approval record against `publishConfig.tag` or `latest`, not
+  the channel the release workflow publishes to, so no record for a prerelease could pass. It now
+  expects the requested channel.
+
+### Known limitations
+- Runtime isolation (`run deliver --isolation restricted`) is a preview: ADR-017 is proposed, not
+  accepted by the Product Owner. Claude Code signed in with a subscription cannot log in inside the
+  macOS sandbox (KI-02); with network allowed, an isolated agent can still send what it reads (KI-03).
+- Security review: the changes since 2.1.1 to the policy hook, runtime isolation and the foundation
+  policy are covered by tests but have not been reviewed by a person other than their author.
+- Host delivery: verified with Claude Code 2.1.337 on macOS (delivery, events, policy hook). Codex was
+  not run signed in this round; its delivery is NOT_VERIFIED (KI-06).
+- Evaluation: routing and benchmark figures come from the development set, were not reviewed by a
+  second person, and the benchmark has not run on real hosts.
+- Install: the tarball install and first run are verified on Linux, macOS and Windows; the upgrade
+  from 2.1.1 and `npm install -g` are verified on macOS only.
+- Templates (`create`) are checked to install, typecheck and build; their tests, lint, audit and
+  native builds are not run (KI-07). Gates report NOT_VERIFIED, never PASS, when a tool is missing
+  (KI-08).
+- Support: prerelease versions (`-preview.N`, `-beta.N`) have no support window; fixes go into the
+  next prerelease or the stable release.
+- Approval: one person approves this release for every role, so separation of duties is not met.
+
+The full list with workarounds: docs/releases/KNOWN-ISSUES.md.
 
 ### Added
 - Context intelligence (preview): `context impact|pack|run|search|show|list|purge|note|journal|index|status|symbols`.

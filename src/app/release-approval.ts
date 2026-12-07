@@ -1,6 +1,7 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { SchemaValidator } from '../registry';
+import { channelOf } from './channel';
 import type { CommandResult, ReleaseGate, Runner } from './release-check';
 import { git } from './run-files';
 
@@ -101,7 +102,7 @@ export function approvalTemplate(pkg: Pick<PackageInfo, 'name' | 'version' | 'pu
     schemaVersion: 'release-approval/v1',
     package: pkg.name,
     version: pkg.version,
-    distTag: pkg.publishConfig?.tag ?? 'latest',
+    distTag: pkg.publishConfig?.tag ?? channelOf(pkg.version),
     candidate,
     ci: [{ workflow: 'CI', runId: 0 }],
     approvals: REQUIRED_APPROVALS.map((item) => ({ id: item.id, approvedBy: '', role: item.owner, approvedAt: '', statement: '' })),
@@ -122,12 +123,19 @@ function readRecord(root: string, path: string, validator: SchemaValidator): { r
   return check.valid ? { record: value as ApprovalRecord } : { problem: `${path} does not match the release-approval schema: ${check.errors.slice(0, 3).join('; ')}` };
 }
 
+/** Where npm publish puts the release: the requested channel (`--tag`), else publishConfig.tag, else latest. */
+function publishTarget(pkg: PackageInfo, channel: string | undefined): { tag: string; command: string; source: string } {
+  if (channel !== undefined) return { tag: channel, command: `npm publish --tag ${channel}`, source: '' };
+  const configured = pkg.publishConfig?.tag;
+  return { tag: configured ?? 'latest', command: 'npm publish', source: configured ? ' (package.json publishConfig.tag)' : '' };
+}
+
 /** The record approves this release, of this package, to the tag npm would use. */
-function identityProblems(record: ApprovalRecord, pkg: PackageInfo, path: string): string[] {
-  const expectedTag = pkg.publishConfig?.tag ?? 'latest';
+function identityProblems(record: ApprovalRecord, pkg: PackageInfo, path: string, channel: string | undefined): string[] {
+  const target = publishTarget(pkg, channel);
   return [
     ...(record.package === pkg.name && record.version === pkg.version ? [] : [`${path} approves ${record.package}@${record.version}, not ${pkg.name}@${pkg.version}`]),
-    ...(record.distTag === expectedTag ? [] : [`the record names dist-tag ${record.distTag}, but npm publish would use ${expectedTag}${pkg.publishConfig?.tag ? ' (package.json publishConfig.tag)' : ''}`]),
+    ...(record.distTag === target.tag ? [] : [`the record names dist-tag ${record.distTag}, but ${target.command} would use ${target.tag}${target.source}`]),
     ...(pkg.version.includes('-') && record.distTag === 'latest' ? [`prerelease ${pkg.version} cannot go to the dist-tag latest`] : []),
   ];
 }
@@ -193,7 +201,7 @@ function dutiesOf(record: ApprovalRecord, items: ApprovalItem[], path: string): 
 }
 
 /** Reads `releases/<version>.json` and checks it against the package, the repository and the clock. */
-export function checkApprovals(root: string, pkg: PackageInfo, validator: SchemaValidator, now: Date): { report: ApprovalReport; record: ApprovalRecord | null } {
+export function checkApprovals(root: string, pkg: PackageInfo, validator: SchemaValidator, now: Date, channel?: string): { report: ApprovalReport; record: ApprovalRecord | null } {
   const path = approvalFile(pkg.version);
   const missing = (problems: string[]): { report: ApprovalReport; record: null } => ({
     report: { record: path, candidate: null, items: REQUIRED_APPROVALS.map((item) => itemOf(item, [], null, now)), approvers: [], separationOfDuties: 'NOT_APPLICABLE', singleApproverNote: null, problems },
@@ -207,7 +215,7 @@ export function checkApprovals(root: string, pkg: PackageInfo, validator: Schema
   const unknown = [...new Set(record.approvals.map((item) => item.id).filter((id) => !known.has(id)))].map((id) => `unknown item ${id} in ${path}`);
   const items = REQUIRED_APPROVALS.map((required) => itemOf(required, record.approvals.filter((item) => item.id === required.id), bound.committedAt, now));
   const { problems: duties, ...separation } = dutiesOf(record, items, path);
-  return { report: { record: path, candidate: record.candidate, items, ...separation, problems: [...identityProblems(record, pkg, path), ...bound.problems, ...unknown, ...duties] }, record };
+  return { report: { record: path, candidate: record.candidate, items, ...separation, problems: [...identityProblems(record, pkg, path, channel), ...bound.problems, ...unknown, ...duties] }, record };
 }
 
 /** `owner/repo` of a GitHub repository URL in package.json. */
