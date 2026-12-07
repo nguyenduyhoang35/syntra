@@ -183,7 +183,9 @@ section records what happened next. The follow-up round is in
   - Workflow `Templates`, run 47681810612: success, 7/7 jobs.
 - **Follow-up round.** Opened as PR #4; CI run 47733776941 on it: success, 9/9 jobs, including the
   new Linux isolation job (x86_64, Ubuntu 22.04).
-- **Findings changed by the follow-up round (PR #4, not merged):**
+- **Merged.** The owner merged PR #4 into `main` as `1187b64`; CI `push` run 47734679056: success,
+  9/9 jobs.
+- **Findings changed by the follow-up round (PR #4):**
 
 | ID | Before | After the follow-up round |
 |---|---|---|

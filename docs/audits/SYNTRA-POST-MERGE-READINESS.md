@@ -4,7 +4,7 @@
 |---|---|
 | Repository | `nguyenduyhoang35/syntra`, package `create-syntra@2.1.1` |
 | Starting point | `main` at `b74ceb4`, the merge of PR #3 (hardening round, [report](SYNTRA-HARDENING-REPORT.md)) |
-| Work | Branch `hardening/post-merge-governance`: 4 commits on `b74ceb4`, then this report. Pushed and opened as PR #4 at the owner's request; no merge, release, publish, dist-tag or settings change |
+| Work | Branch `hardening/post-merge-governance`: 4 commits on `b74ceb4`, then this report. Pushed and opened as PR #4 at the owner's request; the owner merged it into `main` as `1187b64`. No release, publish, dist-tag or settings change |
 | Machines | macOS 26.2, Node.js 24.21.0 (local); Debian 12 VM under lima, kernel 6.1.0-53 aarch64, Node.js 24.23.0 (Linux isolation); GitHub-hosted runners (CI evidence of `b74ceb4` and of PR #4) |
 | Who | An AI agent (Claude Code). This report is **not** a security review, a release approval or a sign-off |
 
@@ -90,11 +90,12 @@ On the Ubuntu / Node 22 job every step passed: install without scripts, typechec
 and Branches 80.76%. The audit still listed the low minimatch advisory, which is fixed on this branch
 (PM-07).
 
-### Pull request #4 (this round, head `642069e`)
+### Pull request #4 (this round, head `642069e`, merged as `1187b64`)
 
 | Workflow | Run | Event | Result | Jobs |
 |---|---|---|---|---|
 | CI | 47733776941 | pull_request | success | 9/9 success: the 8 `test (…)` jobs above and `isolation (ubuntu-22.04, bubblewrap)` |
+| CI | 47734679056 | push (merge commit `1187b64` on `main`) | success | 9/9 success, the same jobs |
 
 - The release-approval tests create temporary git repositories. They pass on Windows, macOS and
   Ubuntu with Node 20, 22 and 24.
@@ -240,8 +241,8 @@ outside this round.
    by default. On macOS, Keychain reachability is NOT_VERIFIED.
 5. **The policy hook** protects only when the host runs it. It is a guard rail, not a boundary.
 6. **Templates** are verified for install, types and build only (§8).
-7. **CI evidence for this round is from a pull request.** PR #4 is green on GitHub, Windows included;
-   the merged commit gets its own `push` run after merge.
+7. **CI on `main` after the merge.** PR #4 was green (run 47733776941), and so is the merge commit
+   `1187b64` (`push` run 47734679056, 9/9 jobs), Windows and the Linux isolation job included.
 
 ## 10. Owner decisions
 
@@ -259,7 +260,7 @@ outside this round.
    Decide whether x86_64 and Fedora must be verified before any claim beyond PARTIAL.
 7. **Template checks.** Approve the per-template additions of §8, starting with unit tests for the
    backends and Vite.
-8. **This branch.** Review PR #4 and decide whether to merge it. Its CI is green (run 47733776941).
+8. **This branch.** Merged by the owner as `1187b64`; CI on `main` is green (run 47734679056).
 
 ## 11. Product readiness
 
@@ -279,4 +280,4 @@ Not enough for Private Beta:
 - branch protection without reviews or required checks;
 - real hosts under isolation NOT_VERIFIED;
 - template checks partial;
-- this round's code is green in CI only as a pull request; it is not merged.
+- a green CI run on `main` is evidence for a release candidate, not an approval of it.
