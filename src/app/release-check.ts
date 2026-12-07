@@ -4,7 +4,7 @@ import { dirname, join, relative, resolve, sep } from 'node:path';
 import { SchemaValidator } from '../registry';
 import { redactText } from '../shared/redact';
 import { approvalTemplate, checkApprovals, ciRunGate, type ApprovalItem, type ApprovalReport, type PackageInfo } from './release-approval';
-import { projectIdentity } from './run-files';
+import { git, projectIdentity } from './run-files';
 
 /**
  * Release readiness (W2.2-08). Automated gates are run and measured: PASS, FAIL, or NOT_VERIFIED when
@@ -232,6 +232,26 @@ export function readSignOff(checklist: string): SignOff[] {
   });
 }
 
+/** Published files outside dist/ come from the release commit: git ignores some paths npm still packs. */
+export function untrackedPublished(files: string[], tracked: Set<string>): string[] {
+  return files.filter((file) => !file.startsWith('dist/') && !tracked.has(file)).map((file) => `${file}: published, but not in the release commit`);
+}
+
+/** package.json, package-lock.json and the CLI agree on the version (the CLI is a separate gate). */
+export function versionGate(version: string, lockfile: string): ReleaseGate {
+  const title = 'package.json and package-lock.json name the same version';
+  let lock: { version?: string; packages?: Record<string, { version?: string }> };
+  try {
+    lock = JSON.parse(lockfile) as typeof lock;
+  } catch {
+    return gate('version', title, 'FAIL', 'package-lock.json is missing or not JSON');
+  }
+  const found = [lock.version, lock.packages?.['']?.version];
+  return found.every((item) => item === version)
+    ? gate('version', title, 'PASS', `${version} in package.json and package-lock.json`)
+    : gate('version', title, 'FAIL', `package.json ${version}; package-lock.json ${found.map((item) => item ?? 'missing').join(' / ')}`);
+}
+
 const fileGate = (id: string, title: string, problems: string[], ok: string): ReleaseGate =>
   gate(id, title, problems.length ? 'FAIL' : 'PASS', problems.length ? `${problems.length}: ${problems.slice(0, 10).join('; ')}${problems.length > 10 ? '; …' : ''}` : ok);
 
@@ -265,18 +285,24 @@ function cliVersionGate(printed: string, version: string, built: boolean): Relea
 function packageGates(root: string, run: Runner): ReleaseGate[] {
   const contents = 'Published files: required present, nothing private';
   const secrets = 'No secret in published files';
+  const committed = 'Published files come from the release commit';
   const packed = packedFiles(run);
   if ('error' in packed) {
     return [
       gate('package-contents', contents, 'NOT_VERIFIED', packed.error),
       gate('package-secrets', secrets, 'NOT_VERIFIED', packed.error),
       gate('package-build', 'Published build comes from this source tree', 'NOT_VERIFIED', packed.error),
+      gate('package-committed', committed, 'NOT_VERIFIED', packed.error),
     ];
   }
+  const listed = git(root, ['ls-files', '-z']);
   return [
     fileGate('package-contents', contents, packageProblems(packed.files), `${packed.files.length} files`),
     fileGate('package-secrets', secrets, secretFindings(root, packed.files), `${packed.files.length} files scanned`),
     fileGate('package-build', 'Published build comes from this source tree', buildOutputProblems(root, packed.files), 'every published dist file has its source, every source module is published'),
+    listed === null
+      ? gate('package-committed', committed, 'NOT_VERIFIED', 'git ls-files failed: not a git repository?')
+      : fileGate('package-committed', committed, untrackedPublished(packed.files, new Set(listed.split('\0'))), 'every published file outside dist/ is tracked in git'),
   ];
 }
 
@@ -316,6 +342,7 @@ export function checkRelease(options: { root?: string; run?: Runner; now?: Date 
     fileGate('docs-links', 'Relative documentation links resolve', brokenLinks(root), 'all relative links resolve'),
     enginesGate(pkg.engines?.node, readText(join(root, '.github', 'workflows', 'ci.yml'))),
     changelogGate(readText(join(root, 'CHANGELOG.md')), pkg.version),
+    versionGate(pkg.version, readText(join(root, 'package-lock.json'))),
     ciRunGate(run, pkg, record),
   ];
   const { commit, dirty } = projectIdentity(root);
@@ -351,6 +378,8 @@ export function renderReleaseReport(report: ReleaseReport): string {
     `## Owner approvals (${report.approval.record})`,
     '',
     `- Candidate: ${report.approval.candidate ?? 'none (no valid record)'}`,
+    `- Separation of duties: ${report.approval.separationOfDuties}${report.approval.approvers.length ? ` (${report.approval.approvers.map((item) => `${item.name}: ${item.roles.join(', ')}`).join('; ')})` : ''}`,
+    ...(report.approval.singleApproverNote ? [`- Single approver: ${report.approval.singleApproverNote}`] : []),
     '',
     '| Item | Owner | Status | Approved by | At |',
     '|---|---|---|---|---|',

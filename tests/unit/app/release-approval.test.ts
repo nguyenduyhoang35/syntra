@@ -38,6 +38,10 @@ interface Candidate {
 function candidate(version = '2.0.0', changelog = `## [${version}]\n\n- Notes for this release.\n`, extra: Record<string, string> = {}): Candidate {
   const root = writeTree({
     'package.json': JSON.stringify({ name: 'pkg', version, engines: { node: '>=20' }, repository: { url: 'git+https://github.com/owner/repo.git' } }),
+    'package-lock.json': JSON.stringify({ name: 'pkg', version, packages: { '': { version } } }),
+    LICENSE: 'MIT\n',
+    'bin/cli.js': '\n',
+    'catalog/schemas/a.json': '{}\n',
     'CHANGELOG.md': changelog,
     'README.md': '# pkg\n',
     'src/cli/main.ts': 'export {};\n',
@@ -49,8 +53,11 @@ function candidate(version = '2.0.0', changelog = `## [${version}]\n\n- Notes fo
   return { root, sha: commitAll(root, 'candidate') };
 }
 
+/** One named person per role, so separation of duties is met unless a test says otherwise. */
+const PEOPLE: Record<string, string> = { Maintainer: 'Jane Owner', 'Product Owner': 'Lan Pham', 'Implementer with access to both CLIs': 'Minh Tran' };
+
 function fullApprovals(at = APPROVAL_TIME) {
-  return REQUIRED_APPROVALS.map((item) => ({ id: item.id, approvedBy: 'Jane Owner', role: item.owner, approvedAt: at, statement: `Checked: ${item.item}` }));
+  return REQUIRED_APPROVALS.map((item) => ({ id: item.id, approvedBy: PEOPLE[item.owner]!, role: item.owner, approvedAt: at, statement: `Checked: ${item.item}` }));
 }
 
 function record(target: Candidate, version = '2.0.0', overrides: Record<string, unknown> = {}) {
@@ -67,6 +74,8 @@ function approve(target: Candidate, content: unknown, version = '2.0.0'): void {
 
 interface RunShape {
   name?: string;
+  path?: string;
+  head_repository?: { full_name: string };
   head_sha?: string;
   event?: string;
   status?: string;
@@ -82,7 +91,7 @@ function runner(target: Candidate, version = '2.0.0', run: RunShape = {}, jobs =
     if (key === 'node bin/cli.js --version') return ok(`pkg ${version}\n`);
     if (key === 'npm pack --dry-run --json') return ok(JSON.stringify([{ files: FILES.map((path) => ({ path })) }]));
     if (key === 'gh api repos/owner/repo/actions/runs/101') {
-      return ok(JSON.stringify({ id: 101, name: 'CI', head_sha: target.sha, event: 'push', status: 'completed', conclusion: 'success', ...run }));
+      return ok(JSON.stringify({ id: 101, name: 'CI', path: '.github/workflows/ci.yml', head_repository: { full_name: 'owner/repo' }, head_sha: target.sha, event: 'push', status: 'completed', conclusion: 'success', ...run }));
     }
     if (key === 'gh api repos/owner/repo/actions/runs/101/jobs?per_page=100') return ok(JSON.stringify({ total_count: jobs.length, jobs }));
     return ok('done\n');
@@ -290,9 +299,126 @@ describe('release approval: the template the owner fills in', () => {
     expect(rows).toEqual(REQUIRED_APPROVALS.map(({ id, owner }) => ({ id, owner })));
   });
 
-    it('should keep publishing behind the release check', () => {
+  it('should keep publishing behind the release check', () => {
     const pkg = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) as { scripts: Record<string, string> };
     expect(pkg.scripts.prepublishOnly).toBe('npm run release:check');
     expect(pkg.scripts['release:check']).toBe('npm run build && node dist/app/release-check.js');
+  });
+});
+
+describe('release approval: adversarial records and release commits', () => {
+  it('should refuse an approval given under another role, or by a role instead of a person', () => {
+    const target = candidate();
+    const approvals = fullApprovals();
+    approvals.find((item) => item.id === 'isolation')!.role = 'Maintainer';
+    approvals.find((item) => item.id === 'ci')!.approvedBy = 'Maintainer';
+    approvals.find((item) => item.id === 'security')!.approvedBy = 'me';
+    approve(target, record(target, '2.0.0', { approvals }));
+
+    const blockers = check(target, runner(target)).blockers;
+
+    expect(blockers).toContain('approval isolation invalid: approved as "Maintainer", but this item belongs to the Product Owner');
+    expect(blockers).toContain('approval ci invalid: approvedBy "Maintainer" names no person');
+    expect(blockers).toContain('approval security invalid: approvedBy "me" names no person');
+  });
+
+  it('should refuse a time that matches the pattern but is not a real date', () => {
+    const target = candidate();
+    const approvals = fullApprovals();
+    approvals[0]!.approvedAt = '2026-12-32T10:00:00Z';
+    approvals[1]!.approvedAt = '2026-02-30T10:00:00Z';
+    approvals[2]!.approvedAt = '2026-12-02T25:00:00Z';
+    approve(target, record(target, '2.0.0', { approvals }));
+
+    const blockers = check(target, runner(target)).blockers;
+
+    expect(blockers).toContain(`approval ${approvals[0]!.id} invalid: approved at 2026-12-32T10:00:00Z, which is not a real date and time`);
+    expect(blockers).toContain(`approval ${approvals[1]!.id} invalid: approved at 2026-02-30T10:00:00Z, which is not a real date and time`);
+    expect(blockers).toContain(`approval ${approvals[2]!.id} invalid: approved at 2026-12-02T25:00:00Z, which is not a real date and time`);
+  });
+
+  it('should not let one person approve every role silently, and should show it when stated', () => {
+    const target = candidate();
+    const solo = fullApprovals().map((item) => ({ ...item, approvedBy: 'Jane Owner' }));
+    approve(target, record(target, '2.0.0', { approvals: solo }));
+
+    const silent = check(target, runner(target));
+    expect(silent.approval.separationOfDuties).toBe('NOT_MET');
+    expect(silent.blockers.some((item) => item.startsWith('approval: Jane Owner approves as Maintainer, Product Owner, Implementer with access to both CLIs: separation of duties is not met'))).toBe(true);
+
+    approve(target, record(target, '2.0.0', { approvals: solo, singleApproverNote: 'The project has one maintainer; nobody else reviewed this release.' }));
+    const stated = check(target, runner(target));
+    expect(stated.status).toBe('READY');
+    expect(stated.approval).toMatchObject({ separationOfDuties: 'NOT_MET', approvers: [{ name: 'Jane Owner', roles: ['Maintainer', 'Product Owner', 'Implementer with access to both CLIs'] }] });
+    expect(renderReleaseReport(stated)).toContain('- Single approver: The project has one maintainer; nobody else reviewed this release.');
+    expect(renderReleaseReport(stated)).toContain('- Separation of duties: NOT_MET');
+  });
+
+  it('should report separation of duties as met when each role has its own person', () => {
+    const target = candidate();
+    approve(target, record(target));
+
+    expect(check(target, runner(target)).approval.separationOfDuties).toBe('MET');
+  });
+
+  it('should ignore a record that is only on disk, even when git is told to hide untracked files', () => {
+    const target = candidate();
+    gitIn(target.root, ['config', 'status.showUntrackedFiles', 'no']);
+    mkdirSync(join(target.root, 'releases'), { recursive: true });
+    writeFileSync(join(target.root, approvalFile('2.0.0')), JSON.stringify(record(target)));
+
+    const report = check(target, runner(target));
+
+    expect(report.status).toBe('NOT_READY');
+    expect(report.blockers).toContain('approval: releases/2.0.0.json is not committed; only the record in the release commit counts');
+  });
+
+  it('should block package.json or CHANGELOG edits made after the approval', () => {
+    const target = candidate();
+    approve(target, record(target));
+    writeFileSync(join(target.root, 'CHANGELOG.md'), '## [2.0.0]\n\n- Rewritten after approval.\n');
+    const pkg = JSON.parse(readFileSync(join(target.root, 'package.json'), 'utf8')) as Record<string, unknown>;
+    writeFileSync(join(target.root, 'package.json'), JSON.stringify({ ...pkg, scripts: { postinstall: 'node x.js' } }));
+    commitAll(target.root, 'after approval', APPROVAL_TIME);
+
+    expect(check(target, runner(target)).blockers).toContain(`approval: changed since the approved candidate ${target.sha.slice(0, 12)}: CHANGELOG.md, package.json`);
+  });
+
+  it('should see a file deleted by renaming it to the record path', () => {
+    const draft = (sha: string) => JSON.stringify(record({ root: '', sha }), null, 2);
+    const target = candidate('2.0.0', undefined, { 'notes/draft.json': draft('0'.repeat(40)) });
+    mkdirSync(join(target.root, 'releases'), { recursive: true });
+    gitIn(target.root, ['mv', 'notes/draft.json', approvalFile('2.0.0')]);
+    writeFileSync(join(target.root, approvalFile('2.0.0')), draft(target.sha));
+    commitAll(target.root, 'approve by renaming a draft', APPROVAL_TIME);
+
+    expect(check(target, runner(target)).blockers).toContain(`approval: changed since the approved candidate ${target.sha.slice(0, 12)}: notes/draft.json`);
+  });
+
+  it('should refuse a CI run from another workflow file named CI, or from another repository', () => {
+    const target = candidate();
+    approve(target, record(target));
+    const evidence = (run: RunShape) => gateOf(check(target, runner(target, '2.0.0', run)), 'ci-run');
+
+    expect(evidence({ path: '.github/workflows/always-green.yml' })).toMatchObject({ status: 'FAIL', evidence: expect.stringContaining('ran .github/workflows/always-green.yml, not .github/workflows/ci.yml') as unknown });
+    expect(evidence({ head_repository: { full_name: 'someone/fork' } })).toMatchObject({ status: 'FAIL', evidence: expect.stringContaining('ran on someone/fork, not owner/repo') as unknown });
+  });
+
+  it('should block a published file that git does not track, such as one under an ignored folder', () => {
+    const target = candidate();
+    approve(target, record(target));
+    const packed = ok(JSON.stringify([{ files: [...FILES, 'templates/web/build/extra.js'].map((path) => ({ path })) }]));
+
+    const report = check(target, runner(target, '2.0.0', {}, undefined, { 'npm pack --dry-run --json': packed }));
+
+    expect(gateOf(report, 'package-committed')).toMatchObject({ status: 'FAIL', evidence: '1: templates/web/build/extra.js: published, but not in the release commit' });
+    expect(report.status).toBe('NOT_READY');
+  });
+
+  it('should block a lockfile that names another version', () => {
+    const target = candidate('2.0.0', undefined, { 'package-lock.json': JSON.stringify({ version: '1.9.0', packages: { '': { version: '1.9.0' } } }) });
+    approve(target, record(target));
+
+    expect(gateOf(check(target, runner(target)), 'version')).toMatchObject({ status: 'FAIL', evidence: 'package.json 2.0.0; package-lock.json 1.9.0 / 1.9.0' });
   });
 });

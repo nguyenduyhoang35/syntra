@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { describe, expect, it } from 'vitest';
 import {
   auditGate,
@@ -85,14 +86,22 @@ describe('release gates (W2.2-08)', () => {
 
 /** A package tree and a runner that answers every command as a healthy release would. */
 function releaseTree(signOff: string): string {
-  return writeTree({
+  const root = writeTree({
     'package.json': JSON.stringify({ name: 'pkg', version: '2.0.0', engines: { node: '>=20' } }),
+    'package-lock.json': JSON.stringify({ name: 'pkg', version: '2.0.0', packages: { '': { version: '2.0.0' } } }),
     'CHANGELOG.md': '## [2.0.0]\n\n- Notes.\n',
     'README.md': '# pkg\n',
+    LICENSE: 'MIT\n',
+    'bin/cli.js': '\n',
+    'catalog/schemas/a.json': '{}\n',
     'src/cli/main.ts': 'export {};\n',
     '.github/workflows/ci.yml': '      matrix:\n        node: [20, 22]\n',
     [CHECKLIST_FILE]: signOff,
   });
+  for (const args of [['init', '-q'], ['add', '-A'], ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', 'commit', '-q', '-m', 'release']]) {
+    spawnSync('git', ['-C', root, ...args], { encoding: 'utf8' });
+  }
+  return root;
 }
 
 function runner(overrides: Record<string, CommandResult> = {}): Runner {

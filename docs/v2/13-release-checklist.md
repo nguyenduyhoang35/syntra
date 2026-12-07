@@ -10,7 +10,7 @@ A gate that could not run (for example `npm audit` without network, or the CI ru
 reach GitHub) is NOT_VERIFIED, which is not a pass. Approvals are written by the people who give them,
 in a reviewed change, never by the script or an agent.
 
-The ticked list S1–S11 in §3 belongs to the releases up to 2.1.1. The check reports it as history and
+The ticked list S1–S11 in §4 belongs to the releases up to 2.1.1. The check reports it as history and
 does not read it as approval for any release.
 
 ## 1. Automated gates
@@ -29,22 +29,28 @@ does not read it as approval for any release.
 | `package-secrets` | High-confidence secret rules over every published text file; example connection strings to `localhost`, `127.0.0.1` or an upper-case placeholder host are not credentials | [security rules](../../catalog/rules/rule.security.md) |
 | `docs-links` | Every relative link in README, CHANGELOG, `docs/` and `benchmarks/` points to a file in the repository | — |
 | `engines` | The lowest Node version in `engines.node` is one the CI matrix tests | OQ-07 ([10](10-architecture-decisions.md)) |
+| `package-committed` | Every published file outside `dist/` is tracked in git, so a file under an ignored folder (`build/`, `tmp/`, `*.log`) cannot ship without review | — |
 | `changelog` | `CHANGELOG.md` has a heading for the package version with release notes under it | — |
-| `ci-run` | The CI run named in the approval record, read from GitHub with `gh api`: the `CI` workflow, on the candidate commit, from a `push` or `workflow_dispatch` event, completed with every job successful | — |
+| `version` | `package-lock.json` names the same version as `package.json` | — |
+| `ci-run` | The CI run named in the approval record, read from GitHub with `gh api`: the `CI` workflow from `.github/workflows/ci.yml` (another file named `CI` does not count), of this repository, on the candidate commit, from a `push` or `workflow_dispatch` event, completed with every job successful | — |
 
 ## 2. Owner approval for each release
 
 Each version has its own record, `releases/<version>.json` (schema
 [`release-approval`](../../catalog/schemas/release-approval.schema.json)). It is not published in the
-npm package. The check refuses it when:
+npm package. The check reads it from the release commit (`HEAD`), not from the disk, and refuses it
+when:
 
-- it is missing, or names another package, version or dist-tag (a prerelease cannot go to `latest`;
+- it is missing or not committed, or names another package, version or dist-tag (a prerelease cannot go to `latest`;
   the tag must be the one `npm publish` would use, `publishConfig.tag` or `latest`);
 - the candidate commit is not in this repository, is not in the history of the release commit, or
-  any file other than the record changed since it;
-- an item below has no approval, two approvals, a placeholder name (`TBD`, `n/a`, empty) or statement,
-  an approval dated before the candidate commit or after the check ran, or the record names an item
-  that is not on the list;
+  any file other than the record changed since it (renames count as a deletion and an addition);
+- an item below has no approval, two approvals, a placeholder name (`TBD`, `n/a`, empty) or a role
+  name instead of a person (`Maintainer`, `me`), a role other than the item's owner, a placeholder
+  statement, a time that is not a real date (`2026-02-30`), an approval dated before the candidate
+  commit or after the check ran, or the record names an item that is not on the list;
+- one person approves for more than one role and `singleApproverNote` does not say so. With the note,
+  the check passes but reports separation of duties as `NOT_MET` and prints the note;
 - the CI run it names fails the `ci-run` gate.
 
 The required items are fixed in [`src/app/release-approval.ts`](../../src/app/release-approval.ts), so
@@ -76,13 +82,38 @@ changing them is a reviewed code change:
 
 Who signed what, and when, is in the record; who committed and reviewed it is in the git history and
 the pull request. The record is only as strong as that review: with no required approval on `main`,
-one person can write every approval.
+one person can write every approval. The check makes that visible (separation of duties `NOT_MET`),
+it cannot prevent it.
 
-`prepublishOnly` does not run for `npm publish --ignore-scripts` or for publishing a tarball. Publishing
-only from CI with npm trusted publishing, or requiring 2FA on publish, closes that path; both are owner
-settings.
+## 3. Publish path and what enforces each control
 
-## 3. Sign-off of earlier releases (history, not approval)
+`prepublishOnly` runs the release check for a plain `npm publish`, but not for `npm publish
+--ignore-scripts`, for publishing a tarball, or for a copy of the package with the script removed.
+Code cannot close those paths; npm settings can. The repository has a publish workflow,
+[`.github/workflows/release.yml`](../../.github/workflows/release.yml): started by hand from `main`,
+in the environment `npm-release`, it installs without scripts, runs `npm run release:check` and then
+`npm publish --provenance`. It does nothing until npm is configured.
+
+| Control | Enforced by | What a maintainer with admin rights can still do |
+|---|---|---|
+| Release check: gates, approval record bound to version, candidate and CI run | Code (`release:check`, `prepublishOnly`, the publish workflow) | Edit the code or the record in a commit; skip the script when publishing from a laptop |
+| CI run read from GitHub, not from the record | Code + GitHub (`gh api`) | Re-run or change the workflow in a reviewed commit |
+| Review of the record and of code changes | GitHub ruleset on `main` (approvals, required checks) | Merge without review while the ruleset requires none ([proposal](../audits/SYNTRA-BRANCH-PROTECTION-PROPOSAL.md)) |
+| Who may approve the publish workflow | GitHub environment `npm-release` (required reviewers) | Approve their own run unless "prevent self-review" is set and a second reviewer exists |
+| Publishing only from the workflow | npm: trusted publisher bound to this repository, `release.yml` and `npm-release`; publishing access "require 2FA and disallow tokens" | Change the npm settings (npm account owner) |
+| Approvals name real people who checked what they say | Honesty of the people named, and the pull request review | Write any name |
+
+### Owner steps to make the workflow the only publish path
+
+1. GitHub, Settings › Environments: create `npm-release`, add required reviewers, enable "prevent
+   self-review" once a second reviewer exists, and limit deployment branches to `main`.
+2. npmjs.com, package `create-syntra` › Settings › Trusted publishing: add GitHub Actions with owner
+   `nguyenduyhoang35`, repository `syntra`, workflow `release.yml`, environment `npm-release`.
+3. Same page, Publishing access: "Require two-factor authentication and disallow tokens". Revoke any
+   automation tokens that can publish this package.
+4. Release: merge the record (§2), then Actions › Release › Run workflow on `main`.
+
+## 4. Sign-off of earlier releases (history, not approval)
 
 The list below is the record of the releases from 2.0.0-alpha.0 to 2.1.1, kept as it was signed. It
 cites documents and steps that no longer exist (07, 14, migration paths A–D) and is not read as
