@@ -1,12 +1,14 @@
 import { readFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { createProject } from '../app/create';
 import { impactDependents, runImpact } from '../app/impact';
 import { keepApprovalsFrom, PACK_APPROVALS } from '../app/packs';
 import { readPlan, runPlan } from '../app/plan';
 import { runSetup, type SetupOutcome } from '../app/setup';
-import { doctor, MANIFEST_PATH, readManifest, rollback, type ConflictStrategy, type PlannedChange } from '../installer';
+import { doctor, MANIFEST_PATH, readManifest, rollback, STATE_DIR, uninstall, type ConflictStrategy, type PlannedChange } from '../installer';
+import { channelOf, commandAccess, EXPERIMENTAL_ENV } from '../app/channel';
+import { bugReport, diagnose, renderDiagnose } from '../app/diagnose';
 import { ADAPTER_IDS, type AdapterId } from '../registry';
 import { printable } from '../shared/printable';
 import { readProjectFile } from '../shared/project-fs';
@@ -42,14 +44,20 @@ export interface CliIO {
 const HELP = `${BIN} — AI engineering configuration for Claude Code and Codex
 
 Usage:
-  ${BIN} [project-name] [options]        Create a new project
-  ${BIN} create <project-name> [options]
+  ${BIN} init [dir] [options]            First run: check this machine, choose Claude Code and/or Codex,
+                                         show every change, then install (asks first)
   ${BIN} setup [dir] [options]           Add AI engineering configuration to an existing project
   ${BIN} diff [dir] [options]            Show what setup would change (no writes)
   ${BIN} update [dir] [options]          Update an installation to this version's catalog (keeps adapters and profile)
   ${BIN} doctor [dir]                    Check an install against its manifest
+  ${BIN} diagnose [dir] [--json]         Check Node.js, OS, git, Claude Code / Codex and the install,
+                                         with how to fix each problem (--bug-report: text for an issue)
   ${BIN} rollback [dir] [--force]        Undo the latest install transaction
+  ${BIN} uninstall [dir] [--force]       Undo every install transaction: back to before the first setup
   ${BIN} gates list|run|history [dir]    Quality gates: support status, run with evidence, history
+  ${BIN} report [dir] [--json]           Gate history and execution report
+  ${BIN} [project-name] [options]        Create a new project from a template (experimental)
+  ${BIN} create <project-name> [options]
 
 Create options:
   -t, --type <type>        backend, frontend, fullstack, mobile
@@ -76,8 +84,11 @@ Gate options:
       --run <run-id>       Attach the results to an existing run
   Exit codes: 0 PASS, 1 FAIL, 2 NOT_VERIFIED.
 
-Advanced commands: plan, explain, impact, run, report, isolation, catalog.
+Advanced commands: hosts, isolation, catalog, explore, and the experimental plan, explain, impact,
+run, spec, design, memory, handoff, pack, repo, context, foundation, team.
   See them with: ${BIN} --help --all   (or ${BIN} <command> --help)
+  Experimental commands print a notice in the preview channel; in beta and stable releases they
+  need --experimental (or ${EXPERIMENTAL_ENV}=1).
 
   -h, --help               Show this help
   -v, --version            Show the version
@@ -143,7 +154,7 @@ Plan options:
 Run options:
       --host <id>          deliver: claude-code or codex (needs the CLI on PATH; --dry-run prints it)
       --timeout <seconds>  deliver: stop the host after this long (default 3600); Ctrl-C cancels
-      --event-command <c>  deliver: how the agent reports events (default: npx create-syntra run event <run-id>)
+      --event-command <c>  deliver: how the agent reports events (default: this CLI's run event <run-id>)
       --isolation <p>      deliver: none (default), restricted (OS sandbox), isolated (separate OS user); refused if not enforceable
       --network <m>        deliver: allow (default) or deny, with --isolation
       --pass-env <names>   deliver: extra environment variable names the isolated agent may see (comma-separated)
@@ -165,6 +176,22 @@ function packageVersion(): string {
 
 function adaptersOf(args: ParsedArgs): AdapterId[] | undefined {
   return args.values.get('adapter')?.map((id) => oneOf('adapter', id, ADAPTER_IDS)!);
+}
+
+/** What a person does after an install: review, open the host, try a workflow, check, undo. */
+export function nextSteps(adapters: readonly AdapterId[], root: string, cwd: string): string {
+  const where = relative(cwd, root) || '.';
+  const dir = where === '.' ? '' : ` ${where}`;
+  const here = where === '.' ? 'here' : `in ${where}`;
+  const lines = [
+    'Next steps:',
+    `  1. Review what was written (git status${dir ? ` in ${where}` : ''}) and commit it with ${MANIFEST_PATH}.`,
+  ];
+  if (adapters.includes('claude-code')) lines.push(`  ${lines.length}. Claude Code: run \`claude\` ${here}; try /spec, /plan, /build, /test, /review.`);
+  if (adapters.includes('codex')) lines.push(`  ${lines.length}. Codex: run \`codex\` ${here}; trust the project and approve its hooks with /hooks; try $spec, $plan, $review.`);
+  lines.push(`  ${lines.length}. Check the work with evidence: ${BIN} gates run${dir}`);
+  lines.push(`  ${lines.length}. Something wrong? ${BIN} diagnose${dir}. Undo: ${BIN} rollback${dir} (last change) or ${BIN} uninstall${dir} (everything).`);
+  return `${lines.join('\n')}\n`;
 }
 
 function changeNote(change: PlannedChange): string {
@@ -215,8 +242,58 @@ async function commandSetup(args: ParsedArgs, io: CliIO, diffOnly: boolean, defa
       return 1;
     }
   }
-  const applied = runSetup(options).applied;
-  io.write(applied ? `Applied transaction ${applied.transactionId}. Undo with: ${BIN} rollback\n` : 'Already up to date.\n');
+  const outcome = runSetup(options);
+  if (!outcome.applied) {
+    io.write('Already up to date.\n');
+    return 0;
+  }
+  io.write(`Applied transaction ${outcome.applied.transactionId}. Undo with: ${BIN} rollback\n\n`);
+  io.write(nextSteps(outcome.adapters, root, io.cwd));
+  return 0;
+}
+
+/**
+ * `init`: the first run. Checks the machine and the project (nothing is written when a check fails),
+ * proposes the hosts found on PATH, then the setup flow: every change listed, applied after a yes.
+ */
+async function commandInit(args: ParsedArgs, io: CliIO): Promise<number> {
+  const root = resolve(io.cwd, args.positionals[0] ?? '.');
+  const report = diagnose({ root, packageRoot: PACKAGE_ROOT });
+  io.write(renderDiagnose(report));
+  if (report.summary.fail) {
+    io.error('Nothing was written. Fix the problems above, then run init again.\n');
+    return 1;
+  }
+  let adapters = adaptersOf(args);
+  if (!adapters) {
+    const found = ADAPTER_IDS.filter((id) => report.checks.some((check) => check.id === `host.${id}` && check.status === 'PASS'));
+    const proposal: AdapterId[] = found.length ? [...found] : ['claude-code'];
+    const answer = io.ask && !args.switches.has('yes') ? (await io.ask(`\nInstall for which host(s)? claude-code, codex [${proposal.join(',')}]: `)).trim() : '';
+    adapters = answer ? answer.split(',').map((id) => oneOf('adapter', id.trim(), ADAPTER_IDS)!) : proposal;
+  }
+  io.write('\n');
+  return commandSetup(args, io, false, { adapters });
+}
+
+function commandDiagnose(args: ParsedArgs, io: CliIO): number {
+  const report = diagnose({ root: resolve(io.cwd, args.positionals[0] ?? '.'), packageRoot: PACKAGE_ROOT });
+  if (args.switches.has('json')) io.write(`${JSON.stringify(report, null, 2)}\n`);
+  else io.write(args.switches.has('bug-report') ? bugReport(report) : renderDiagnose(report));
+  return report.summary.fail ? 1 : 0;
+}
+
+function commandUninstall(args: ParsedArgs, io: CliIO): number {
+  const root = resolve(io.cwd, args.positionals[0] ?? '.');
+  const approvals = readProjectFile(root, PACK_APPROVALS)?.toString('utf8') ?? null;
+  const result = uninstall(root, { force: args.switches.has('force') });
+  keepApprovalsFrom(root, approvals);
+  const restored = result.rolledBack.reduce((sum, item) => sum + item.restored.length, 0);
+  const removed = result.rolledBack.reduce((sum, item) => sum + item.removed.length, 0);
+  io.write(`Uninstalled: undid ${result.rolledBack.length} transaction(s); restored ${restored} file(s), removed ${removed} file(s).\n`);
+  io.write('The project is back to its state before the first setup.\n');
+  if (result.kept.length) {
+    io.write(`Kept: ${result.kept.join(', ')}.\nThey hold the backups, the transaction journals and any work data; delete ${STATE_DIR}/ yourself when you no longer need them.\n`);
+  }
   return 0;
 }
 
@@ -247,7 +324,8 @@ async function commandCreate(args: ParsedArgs, io: CliIO): Promise<number> {
   for (const warning of [...outcome.warnings, ...outcome.setup.diagnostics.map((diagnostic) => `${diagnostic.code}: ${diagnostic.message}`)]) {
     io.write(`warning ${warning}\n`);
   }
-  io.write(`\nNext steps:\n  cd ${config.projectName}\n  npm install\n  cp .env.example .env\n`);
+  io.write(`\nFirst, in ${config.projectName}: read package.json, then npm install (add --ignore-scripts to skip dependency install scripts) and cp .env.example .env.\n\n`);
+  io.write(nextSteps(config.adapters, outcome.projectDir, io.cwd));
   return 0;
 }
 
@@ -312,15 +390,23 @@ export async function main(argv: readonly string[], terminal: CliIO): Promise<nu
   const io: CliIO = { ...terminal, write: (text) => terminal.write(printable(text)), error: (text) => terminal.error(printable(text)) };
   try {
     const args = parseArgs(argv);
+    const access = commandAccess(args.command, channelOf(packageVersion()), args.switches.has('experimental') || process.env[EXPERIMENTAL_ENV] === '1', args.positionals[0]);
+    if (!access.allowed) {
+      io.error(`${access.reason}\n`);
+      return 1;
+    }
+    if (access.notice && !args.switches.has('json')) io.error(`${access.notice}\n`);
     switch (args.command) {
       case 'help':
         io.write(helpText(args));
         return 0;
       case 'version':
-        io.write(`${BIN} ${packageVersion()}\n`);
+        io.write(`${BIN} ${packageVersion()} (${channelOf(packageVersion())} channel)\n`);
         return 0;
       case 'create':
         return await commandCreate(args, io);
+      case 'init':
+        return await commandInit(args, io);
       case 'setup':
         return await commandSetup(args, io, false);
       case 'diff':
@@ -329,8 +415,12 @@ export async function main(argv: readonly string[], terminal: CliIO): Promise<nu
         return await commandUpdate(args, io);
       case 'doctor':
         return commandDoctor(args, io);
+      case 'diagnose':
+        return commandDiagnose(args, io);
       case 'rollback':
         return commandRollback(args, io);
+      case 'uninstall':
+        return commandUninstall(args, io);
       case 'plan':
         return commandPlan(args, io);
       case 'explain':

@@ -9,6 +9,12 @@ name: Release
 # access. Without that configuration the publish step fails for lack of credentials.
 on:
   workflow_dispatch:
+    inputs:
+      channel:
+        description: 'npm dist-tag: preview (X.Y.Z-preview.N), beta (X.Y.Z-beta.N) or latest (X.Y.Z). It must match the version.'
+        required: true
+        type: choice
+        options: [preview, beta, latest]
 
 permissions: {}
 
@@ -44,8 +50,11 @@ jobs:
       - run: node -e "const [a,b,c]=require('child_process').execSync('npm --version').toString().trim().split('.').map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)"
       - run: npm ci --ignore-scripts
       # Builds dist/ and runs every gate; READY needs the owner approvals of this version.
-      - run: npm run release:check
+      - run: npm run release:check -- --channel "$CHANNEL"
         env:
           GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.channel }}
       # The check above already built and verified the package; scripts would only run it again.
-      - run: npm publish --provenance --ignore-scripts
+      - run: npm publish --provenance --ignore-scripts --tag "$CHANNEL"
+        env:
+          CHANNEL: ${{ inputs.channel }}

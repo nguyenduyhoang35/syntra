@@ -41,44 +41,61 @@ tác được.
 
 ## Cài đặt
 
-Syntra chưa phát hành lên npm. Chạy từ mã nguồn (Node.js 20 trở lên):
+Syntra phát hành theo hai kênh từ cùng một mã nguồn: **Technical Preview** (`preview`, đủ mọi lệnh,
+lệnh thử nghiệm có ghi chú) và **Private Beta** (`beta`, phạm vi hỗ trợ hẹp hơn). Cả hai chưa lên npm;
+dùng tệp tarball được gửi, hoặc chạy từ mã nguồn. Cần Node.js 20 trở lên.
 
 ```bash
-git clone https://github.com/nguyenduyhoang35/syntra.git
-cd syntra
-npm ci
-npm run build
+npm install -g ./create-syntra-2.2.0-preview.1.tgz --ignore-scripts   # khi đã phát hành: create-syntra@preview
+syntra --version                                                      # create-syntra 2.2.0-preview.1 (preview channel)
 ```
 
-Rồi trỏ CLI vào dự án của bạn:
+Từ mã nguồn:
 
 ```bash
-node bin/cli.js diff ../my-project                # xem mọi thay đổi; không ghi gì
-node bin/cli.js setup ../my-project --yes         # áp dụng (mặc định cho Claude Code)
-node bin/cli.js setup ../my-project --adapter claude-code,codex --yes
-node bin/cli.js create my-api -t backend -f nestjs -y   # dự án mới từ template
+git clone https://github.com/nguyenduyhoang35/syntra.git && cd syntra
+npm ci --ignore-scripts && npm run build
+alias syntra="node $PWD/bin/cli.js"
 ```
 
-Khi đã phát hành, chạy `npx create-syntra <lệnh>`. Đừng chạy `npx syntra`: tên đó trên npm
-là gói của người khác.
+Rồi trong dự án của bạn:
+
+```bash
+syntra diagnose          # Node.js, git, Claude Code / Codex, cấu hình sẵn có; mỗi lỗi kèm cách sửa
+syntra init              # đề xuất host, hiện mọi thay đổi, hỏi rồi mới cài
+```
+
+Gói cài hai tên cho cùng một chương trình: `syntra` và `create-syntra`. Đừng chạy `npx syntra`: tên
+đó trên npm là gói của người khác.
 
 Mở dự án bằng Claude Code hoặc Codex. Với Codex, hãy tin cậy (trust) dự án và duyệt hook bằng
 `/hooks`: Codex chỉ nạp cấu hình dự án trong dự án đã được tin cậy.
 
+**Bắt đầu:** [Quick Start](docs/getting-started/QUICK-START.md) ·
+[Dự án đầu tiên](docs/getting-started/FIRST-PROJECT.md) (dự án mẫu có một lỗi thật để sửa). Tài liệu
+hướng dẫn hiện chỉ có tiếng Anh.
+
 ## Lệnh
+
+Được hỗ trợ (phạm vi Private Beta, có kiểm thử nghiệm thu):
 
 | Lệnh | Tác dụng |
 |---|---|
+| `init [dir]` | Lần đầu: kiểm tra, đề xuất host, hiện mọi thay đổi, cài sau khi bạn đồng ý |
+| `diagnose [dir]` | Kiểm máy và dự án, mỗi lỗi kèm cách sửa (`--bug-report`: văn bản đã che bí mật để gửi issue) |
 | `setup [dir]` | Cài cấu hình (hỏi trước; `--yes` để áp dụng, `--dry-run` chỉ lập kế hoạch) |
 | `diff [dir]` | Hiện mọi thay đổi dạng diff; không ghi gì |
 | `update [dir]` | Chuyển sang catalog của phiên bản này; giữ nguyên phần bạn đã sửa |
 | `doctor [dir]` | Kiểm bản cài theo manifest |
-| `rollback [dir]` | Khôi phục trạng thái trước lần cài gần nhất |
-| `gates run [dir]` | Chạy các quality gate bắt buộc và ghi bằng chứng |
-| `create <name>` | Tạo dự án từ template: Express, NestJS, Next.js, Vite, Next.js + tRPC, Expo, React Native CLI |
+| `rollback [dir]` | Hoàn tác lần cài hoặc cập nhật gần nhất |
+| `uninstall [dir]` | Hoàn tác mọi lần cài: dự án trở về như trước lần setup đầu tiên |
+| `gates list\|run\|history [dir]` | Chạy build, test, lint, coverage và audit của chính dự án làm gate, có bằng chứng |
+| `report`, `hosts`, `isolation check`, `catalog`, `explore` | Báo cáo chỉ đọc |
 
-Lập kế hoạch, phân tích ảnh hưởng, lượt chạy, báo cáo và cách ly khi chạy là các lệnh nâng cao:
-`--help --all` liệt kê chúng, và [tài liệu CLI](docs/guides/cli-reference.md) có đủ mọi tuỳ chọn.
+Các lệnh còn lại (`create`, `plan`, `run`, `spec`, `repo`, `impact`, `context`, `foundation`,
+`pack`, …) là **thử nghiệm**: chạy được ở Technical Preview kèm ghi chú, và cần `--experimental` ở
+Private Beta. `--help --all` liệt kê chúng, và [tài liệu CLI](docs/guides/cli-reference.md) có đủ mọi
+tuỳ chọn.
 
 ## Ngôn ngữ được hỗ trợ
 
@@ -138,38 +155,56 @@ năng lực, từ sản phẩm, thiết kế tới bảo mật, DevOps và dữ 
 
 ## Trạng thái và giới hạn đã biết
 
-Những gì đã kiểm chứng, và những gì chưa:
+Những gì đã kiểm chứng, và những gì chưa. Danh sách đầy đủ ở
+[Known issues](docs/releases/KNOWN-ISSUES.md); bằng chứng ở
+[báo cáo sẵn sàng](docs/audits/SYNTRA-TWO-CHANNEL-READINESS.md).
 
-- **Template** được kiểm trên CI: mỗi template được tạo theo đúng cách `create --yes` làm, cài phụ
-  thuộc, typecheck và build (nếu có bước build), trên Linux, mỗi khi template thay đổi và hằng tuần.
-- **Claude Code:** giao kế hoạch, luồng sự kiện, số token và quyền đã được kiểm với CLI đã cài
-  (2.1.332). **Codex** (0.172.0) mới kiểm một phần: khởi chạy, lỗi, hết thời gian và huỷ, chưa kiểm
-  lượt chạy đã đăng nhập. Codex chỉ chạy trong repo Git hoặc thư mục đã được tin cậy.
-- **Chưa có tuyên bố về hiệu quả.** Bộ benchmark so agent có và không có cấu hình này đã dựng và
-  review, nhưng chưa chạy trên công cụ thật.
-- **Mặc định của gate** theo tài liệu của từng công cụ và được kiểm bằng fixture, không phải trên mọi
-  toolchain thật. Kết quả nào gate không đọc được thì ra `NOT_VERIFIED`, không bao giờ báo đạt sai.
-- **Cách ly khi chạy** (`run deliver --isolation restricted`) là bản xem trước, mức PARTIAL: cùng tài
-  khoản hệ điều hành, không có người dùng riêng. macOS (Seatbelt) mới kiểm trên một phiên bản macOS;
-  Linux (bubblewrap) mới kiểm trên hai kernel aarch64 (Ubuntu 24.04, Debian 12) và runner CI x86_64 (Ubuntu 22.04); chưa hỗ trợ Windows
-  ([hướng dẫn](docs/guides/runtime-isolation.md)).
-- **Rào chắn không phải sandbox.** Policy hook đọc nội dung lệnh và dữ liệu đầu vào của công cụ; nó
-  chống sai sót, không chống được chương trình mà agent chạy dưới tài khoản của bạn, và không có tác
-  dụng khi host không chạy nó ([mô hình đe doạ](docs/v2/11-runtime-threat-model.md)).
+- **Cài, cập nhật, rollback, gỡ cài** được kiểm từ tarball đã đóng gói (`scripts/verify-package.cjs`:
+  chạy trên macOS cho bản này; job CI mới chạy nó trên Linux, macOS và Windows), gồm nâng cấp từ 2.1.1
+  và gỡ cài trả dự án về đúng từng byte.
+- **Claude Code** 2.1.337: policy hook chặn ghi vào `.syntra/` qua Write và Bash, và một kế hoạch được
+  giao chạy trọn vẹn (07/12/2026). **Codex** chưa có lượt chạy đã đăng nhập nào trong bản này
+  ([KI-06](docs/releases/KNOWN-ISSUES.md)).
+- **Rào chắn không phải sandbox.** Policy hook kiểm các lời gọi công cụ của agent; chương trình agent
+  tự chạy có toàn quyền của tài khoản bạn ([mô hình đe doạ](docs/security/THREAT-MODEL.md)).
+- **Cách ly khi chạy** (`run deliver --isolation restricted`) là thử nghiệm, mức PARTIAL: cùng tài
+  khoản; macOS và Linux có bubblewrap; không có Windows. Claude Code đăng nhập bằng gói thuê bao không
+  đăng nhập được trong sandbox macOS ([KI-02](docs/releases/KNOWN-ISSUES.md)).
+- **Không có telemetry.** Chỉ dùng mạng trong các trường hợp ở [Privacy](docs/security/PRIVACY.md).
+- **Chưa có tuyên bố về hiệu quả.** Bộ benchmark so agent có và không có cấu hình này chưa chạy trên
+  công cụ thật.
+- **Template** được tạo, cài không chạy script, typecheck và build trên CI; test, lint và audit của
+  chính template chưa chạy.
+- **Mặc định của gate** theo tài liệu của từng công cụ và được kiểm bằng fixture. Kết quả gate không
+  đọc được thì ra `NOT_VERIFIED`, không bao giờ báo đạt sai.
 - **Dự án có sẵn** giữ nguyên các quyền allow trong `.claude/settings.json` (kể cả quyền rộng như
   `Bash(rm *)`); `setup` cảnh báo nhưng không xoá cấu hình của bạn.
-- `--db mysql` hoặc `sqlite` đổi provider của Prisma; schema của các template chưa được kiểm trên
-  các cơ sở dữ liệu đó.
 
 ## Tài liệu
 
-- [Tài liệu CLI](docs/guides/cli-reference.md)
-- [Engineering foundation](docs/guides/engineering-foundation.md): chuẩn, bản cài đặt mẫu và template kèm bằng chứng
-- [Language pack và gate](docs/v2/16-language-packs.md)
-- [Regression gate](docs/v2/17-regression-gates.md)
-- [Cách ly khi chạy](docs/guides/runtime-isolation.md)
-- [Tài liệu thiết kế](docs/v2/README.md): kiến trúc, quyết định, lộ trình và trạng thái
-- [Changelog](CHANGELOG.md)
+Tài liệu hướng dẫn viết bằng tiếng Anh.
+
+Bắt đầu: [Quick Start](docs/getting-started/QUICK-START.md) ·
+[Cài đặt](docs/getting-started/INSTALLATION.md) ·
+[Dự án đầu tiên](docs/getting-started/FIRST-PROJECT.md) ·
+[Xử lý sự cố](docs/getting-started/TROUBLESHOOTING.md) · [FAQ](docs/getting-started/FAQ.md) ·
+[Góp ý](docs/getting-started/FEEDBACK.md)
+
+Sử dụng: [Workflow](docs/guides/workflows.md) · [Claude Code và Codex](docs/guides/hosts.md) ·
+[Tài liệu CLI](docs/guides/cli-reference.md) ·
+[Engineering foundation](docs/guides/engineering-foundation.md) ·
+[Cách ly khi chạy](docs/guides/runtime-isolation.md) ·
+[Language pack và gate](docs/v2/16-language-packs.md) · [Regression gate](docs/v2/17-regression-gates.md)
+
+Phát hành: [Technical Preview](docs/releases/TECHNICAL-PREVIEW.md) ·
+[Private Beta](docs/releases/PRIVATE-BETA.md) · [Nghiệm thu](docs/releases/RELEASE-ACCEPTANCE.md) ·
+[Nâng cấp, rollback, gỡ cài](docs/releases/UPGRADE-ROLLBACK.md) ·
+[Known issues](docs/releases/KNOWN-ISSUES.md) · [Changelog](CHANGELOG.md)
+
+Bảo mật: [Mô hình đe doạ](docs/security/THREAT-MODEL.md) · [Privacy](docs/security/PRIVACY.md) ·
+[SECURITY.md](SECURITY.md)
+
+Thiết kế: [tài liệu thiết kế](docs/v2/README.md): kiến trúc, quyết định, lộ trình và trạng thái
 
 ## Phát triển
 

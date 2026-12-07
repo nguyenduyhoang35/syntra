@@ -121,7 +121,9 @@ export const seatbeltProvider: IsolationProvider = {
   prepare(policy, command, args): PreparedLaunch {
     const scratch = realPathLoose(mkdtempSync(join(tmpdir(), 'syntra-sandbox-')));
     const profile = seatbeltProfile(policy, scratch);
-    const env = { ...policy.environment, TMPDIR: `${scratch}/`, [RUN_MARK_ENV]: randomBytes(16).toString('hex') };
+    // Claude Code keeps its temporary files in /tmp/claude-<uid> unless CLAUDE_CODE_TMPDIR says otherwise;
+    // that directory is shared with the person's other sessions, so the sandbox points it here instead.
+    const env = { ...policy.environment, TMPDIR: `${scratch}/`, CLAUDE_CODE_TMPDIR: scratch, [RUN_MARK_ENV]: randomBytes(16).toString('hex') };
     return {
       requested: policy.profile,
       applied: 'restricted',

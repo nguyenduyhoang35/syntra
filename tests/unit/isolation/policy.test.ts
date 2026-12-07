@@ -6,7 +6,7 @@ import { noneProvider, providerFor, unsupportedProvider } from '../../../src/iso
 import { allControls } from '../../../src/isolation/provider';
 import { platformMatrix } from '../../../src/isolation/registry';
 import { bwrapArguments } from '../../../src/isolation/bubblewrap';
-import { seatbeltProfile } from '../../../src/isolation/seatbelt';
+import { seatbeltProfile, seatbeltProvider } from '../../../src/isolation/seatbelt';
 import { writeTree } from '../../helpers/fs-tree';
 
 const SUPPORTED: Capability = { status: 'SUPPORTED', reason: 'ok' };
@@ -149,6 +149,16 @@ describe('bwrapArguments', () => {
 });
 
 describe.skipIf(process.platform === 'win32')('seatbeltProfile', () => {
+  it("should give the host its own temporary directory, including Claude Code's", () => {
+    const launch = seatbeltProvider.prepare(policy(), '/zz/bin/agent', []);
+    try {
+      // Claude Code would otherwise write to /tmp/claude-<uid>, shared with the person's other sessions.
+      expect(launch.env).toMatchObject({ TMPDIR: `${launch.scratch}/`, CLAUDE_CODE_TMPDIR: launch.scratch });
+    } finally {
+      launch.cleanup();
+    }
+  });
+
   it('should close the protected paths after re-opening the workspace (last rule wins)', () => {
     const profile = seatbeltProfile(policy(), '/zz/scratch');
     const lines = profile.split('\n');

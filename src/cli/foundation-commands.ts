@@ -16,7 +16,7 @@ import {
   verifyImplementation,
   verifyTemplate,
 } from '../app/foundation';
-import { FOUNDATION_KINDS, type Candidate, type FoundationEntry, type FoundationKind } from '../core/foundation';
+import { FOUNDATION_KINDS, reviewStatus, type Candidate, type FoundationEntry, type FoundationKind } from '../core/foundation';
 import { single, UsageError, type ParsedArgs } from './args';
 
 interface IO {
@@ -37,7 +37,7 @@ function kindOf(args: ParsedArgs): FoundationKind | undefined {
   return match;
 }
 
-const describe = (entry: FoundationEntry) => `${entry.id.padEnd(44)} ${entry.kind.padEnd(14)} ${entry.version.padEnd(7)} ${entry.lifecycle.padEnd(12)} ${entry.name}`;
+const describe = (entry: FoundationEntry) => `${entry.id.padEnd(44)} ${entry.kind.padEnd(14)} ${entry.version.padEnd(7)} ${entry.lifecycle.padEnd(12)} ${reviewStatus(entry).padEnd(10)} ${entry.name}`;
 
 function printCandidate(io: IO, candidate: Candidate, rejected = false): void {
   io.write(`  ${candidate.id} ${candidate.version} (${candidate.kind.toLowerCase()}) ${rejected ? 'not usable' : `score ${candidate.score.toFixed(2)}`}\n`);
@@ -52,7 +52,7 @@ function show(io: IO, id: string, asJson: boolean): number {
   const relations = loaded.registry.relations(id);
   const evidence = evidenceState(loaded, id);
   if (asJson) return (json(io, { entry, relations, evidence }), 0);
-  io.write(`${entry.id} ${entry.version} — ${entry.name} (${entry.kind}, ${entry.lifecycle})\n${entry.description}\n`);
+  io.write(`${entry.id} ${entry.version} — ${entry.name} (${entry.kind}, ${entry.lifecycle}, ${reviewStatus(entry)})\n${entry.description}\n`);
   io.write(`License ${entry.license}; provenance ${entry.provenance.origin} from ${entry.provenance.source} (confidence ${entry.provenance.confidence}); security ${entry.security.status}; evidence ${evidence}\n`);
   const applies = entry.appliesTo;
   io.write(`Applies to: languages ${applies.languages.join(', ') || 'any'}; frameworks ${applies.frameworks.map((framework) => `${framework.name} ${framework.versions}`).join(', ') || 'any'}; architectures ${applies.architectures.join(', ') || 'any'}\n`);
@@ -96,7 +96,7 @@ export async function commandFoundation(args: ParsedArgs, io: IO): Promise<numbe
   switch (action) {
     case 'list': {
       const entries = foundationRegistry().registry.list(kindOf(args));
-      if (asJson) return (json(io, entries.map(({ id, kind, name, version, lifecycle, category }) => ({ id, kind, name, version, lifecycle, category }))), 0);
+      if (asJson) return (json(io, entries.map((entry) => ({ id: entry.id, kind: entry.kind, name: entry.name, version: entry.version, lifecycle: entry.lifecycle, category: entry.category, reviewStatus: reviewStatus(entry) }))), 0);
       for (const entry of entries) io.write(`${describe(entry)}\n`);
       io.write(`${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}\n`);
       return 0;

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   checkCompatibility,
+  reviewStatus,
   classifyLicense,
   coerceVersion,
   detectArchitecture,
@@ -391,5 +392,21 @@ describe('TopicIndex', () => {
     expect(index.isAbout('impl.logger', 'redact passwords')).toBe(true);
     expect(index.isAbout('impl.logger', 'add the API backend for TypeScript')).toBe(false);
     expect(index.isAbout('impl.unknown', 'logging')).toBe(false);
+  });
+});
+
+describe('foundation review status', () => {
+  const base = { lifecycle: 'stable' as const, security: { status: 'unreviewed' as const }, quality: { status: 'verified' as const } };
+
+  it('should not call an entry with passing tests reviewed', () => {
+    expect(reviewStatus(base)).toBe('Unreviewed');
+    // A review needs a named person.
+    expect(reviewStatus({ ...base, security: { status: 'reviewed' } })).toBe('Unreviewed');
+  });
+
+  it('should need a named review for Reviewed and tests as well for Verified', () => {
+    expect(reviewStatus({ ...base, security: { status: 'reviewed', reviewedBy: 'A. Reviewer' }, quality: { status: 'unverified' } })).toBe('Reviewed');
+    expect(reviewStatus({ ...base, security: { status: 'reviewed', reviewedBy: 'A. Reviewer' } })).toBe('Verified');
+    expect(reviewStatus({ ...base, lifecycle: 'deprecated', security: { status: 'reviewed', reviewedBy: 'A. Reviewer' } })).toBe('Deprecated');
   });
 });

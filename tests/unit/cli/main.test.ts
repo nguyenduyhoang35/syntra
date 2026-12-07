@@ -3,6 +3,7 @@ import { cpSync, existsSync, mkdtempSync, readFileSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { channelOf } from '../../../src/app/channel';
 import { main, type CliIO } from '../../../src/cli/main';
 import { capabilitiesFor } from '../../../src/isolation';
 import { REPO_ROOT } from '../../helpers/repo-root';
@@ -58,13 +59,13 @@ describe('main — general', () => {
   it('should print help and version', async () => {
     expect((await cli(REPO_ROOT, ['--help'])).out).toContain('Usage:');
     const { version } = JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) as { version: string };
-    expect((await cli(REPO_ROOT, ['--version'])).out).toBe(`create-syntra ${version}\n`);
+    expect((await cli(REPO_ROOT, ['--version'])).out).toBe(`create-syntra ${version} (${channelOf(version)} channel)\n`);
   });
 
   it('should keep everyday commands in --help and group the advanced ones under --help --all', async () => {
     const everyday = (await cli(REPO_ROOT, ['--help'])).out;
-    for (const command of ['create', 'setup', 'diff', 'update', 'doctor', 'rollback', 'gates']) expect(everyday).toContain(`create-syntra ${command}`);
-    expect(everyday).toContain('Advanced commands: plan, explain, impact, run, report, isolation, catalog.');
+    for (const command of ['init', 'create', 'setup', 'diff', 'update', 'doctor', 'diagnose', 'rollback', 'uninstall', 'gates', 'report']) expect(everyday).toContain(`create-syntra ${command}`);
+    expect(everyday).toContain('Advanced commands: hosts, isolation, catalog, explore, and the experimental plan, explain, impact,');
     expect(everyday).not.toContain('Plan options:');
 
     for (const argv of [['--help', '--all'], ['plan', '--help'], ['run', '--help']]) {

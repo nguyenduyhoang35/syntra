@@ -1,0 +1,15 @@
+{
+  "name": "orders-api",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Sample project for trying Syntra: a small orders API with no dependencies",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "node --check src/app.js && node --check src/orders.js && node --check src/store.js",
+    "test": "node --test",
+    "start": "node src/app.js"
+  }
+}

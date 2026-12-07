@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import type { IsolationProfile, NetworkPolicy } from '../core/isolation';
 import type { AdapterId } from '../registry';
 import { runPlan } from './plan';
-import { approveRun, createRun, deliverRun, reportRun, type DeliveryOutcome } from './runs';
+import { approveRun, createRun, defaultEventCommand, deliverRun, reportRun, type DeliveryOutcome } from './runs';
 import { runSetup } from './setup';
 
 /**
@@ -21,7 +21,6 @@ import { runSetup } from './setup';
  * reported as succeeded (no gate ran, so host completion must not count as success).
  */
 const PACKAGE_ROOT = join(__dirname, '..', '..');
-const CLI = join(PACKAGE_ROOT, 'bin', 'cli.js');
 const TASK = 'Implement the orders API endpoint and build the orders page in the React app';
 const STEP_EVENTS = new Set(['STEP_STARTED', 'STEP_PROGRESS', 'STEP_COMPLETED', 'STEP_FAILED', 'STEP_BLOCKED', 'APPROVAL_REQUIRED']);
 
@@ -55,7 +54,6 @@ export interface HostSmokeReport {
   checks: SmokeCheck[];
 }
 
-const quoted = (path: string): string => (/\s/.test(path) ? JSON.stringify(path) : path);
 
 /** A git project with the toolkit installed for the host and one saved two-step plan. */
 function smokeProject(options: HostSmokeOptions): { root: string; planId: string } {
@@ -89,7 +87,7 @@ export async function runHostSmoke(options: HostSmokeOptions): Promise<HostSmoke
   if (options.model && options.host === 'claude-code') process.env.ANTHROPIC_MODEL = options.model;
   const { root, planId } = smokeProject(options);
   const runId = approveRun(root, createRun(root, planId).runId, 'host-smoke').runId;
-  const eventCommand = options.eventCommand?.(runId) ?? `${quoted(process.execPath)} ${quoted(CLI)} run event ${runId}`;
+  const eventCommand = options.eventCommand?.(runId) ?? defaultEventCommand(runId);
   const outcome = await deliverRun(root, runId, options.host, {
     eventCommand,
     timeoutMs: options.timeoutMs,

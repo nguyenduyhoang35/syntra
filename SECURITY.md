@@ -10,7 +10,7 @@ vulnerability reporting is not enabled for this repository yet.
 
 Please include, once you have the private channel:
 
-- the version of `create-syntra` (`npx create-syntra --version`) and your operating system;
+- the version and channel (`syntra --version`) and your operating system;
 - what an attacker can do, and what they need first (for example, a malicious file in the project);
 - the steps or a minimal project that shows it.
 
@@ -30,6 +30,8 @@ release gates, and runtime isolation (`run deliver --isolation restricted`).
 Read these first. They say what each part does not protect against, so a report about a limit they
 already state is not a vulnerability by itself:
 
+- [Threat model](docs/security/THREAT-MODEL.md): the whole product, with the status and evidence of
+  each control, and [Privacy](docs/security/PRIVACY.md): what is stored and when the network is used.
 - [Runtime threat model](docs/v2/11-runtime-threat-model.md): what the policy hook, run integrity and
   the OS sandbox cover, and the residual risks.
 - [Runtime isolation guide](docs/guides/runtime-isolation.md): the platform support and known limits.

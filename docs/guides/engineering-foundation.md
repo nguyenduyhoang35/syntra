@@ -1,4 +1,4 @@
-# Engineering foundation (preview)
+# Engineering foundation (experimental)
 
 Standards your code follows, verified code you can reuse, and the roles and stages that use them.
 The design and the benchmark are in [docs/v2/20](../v2/20-engineering-foundation.md).
@@ -28,6 +28,25 @@ Other commands:
 - `foundation show <id>` gives an entry's license, provenance, dependencies and evidence.
 - `foundation verify --kind template` creates a project from each template, installs its dependencies
   from the npm registry and runs its check (typecheck, and build where there is one).
+
+## Review status
+
+`foundation list` and `foundation show` give every entry one review status, derived from its record
+so it cannot drift from it:
+
+| Status | When |
+|---|---|
+| Unreviewed | No named person has reviewed its security. Includes entries whose tests pass: a passing build is not a review |
+| Reviewed | `security: reviewed` with `reviewedBy`, `reviewedAt` and notes; tests not recorded as verified |
+| Verified | Reviewed, and `quality: verified` with a PASS recorded for its current files |
+| Deprecated | `lifecycle: deprecated`, whatever else is recorded |
+
+In 2.2.0-preview.1 every entry is **Unreviewed**.
+
+Licenses are SPDX expressions: for `A OR B` the less restrictive side counts (you may choose it), for
+`A AND B` the more restrictive (both apply); a linking exception (`WITH`) turns strong copyleft into a
+case for a person to decide. Search and selection match words, not meaning: there is no semantic or
+embedding search.
 
 ## Follow standards
 

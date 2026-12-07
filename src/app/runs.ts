@@ -443,6 +443,13 @@ export interface DeliveryOptions {
 }
 
 const DEFAULT_DELIVERY_TIMEOUT_MS = 60 * 60 * 1000;
+const CLI = join(__dirname, '..', '..', 'bin', 'cli.js');
+const quoted = (path: string): string => (/\s/.test(path) ? JSON.stringify(path) : path);
+
+/** How the agent reports step events: this package's own CLI with the current Node, never a copy npx might download. */
+export function defaultEventCommand(runId: string): string {
+  return `${quoted(process.execPath)} ${quoted(CLI)} run event ${runId}`;
+}
 
 /**
  * Delivers the approved revision to a host CLI (W2.1-10). Run-level signals from the host's native
@@ -458,7 +465,7 @@ export async function deliverRun(root: string, runId: string, host: string, opti
   const invocation = delivery.invocation(plan, {
     projectRoot: resolve(root),
     planPath: `${RUNS_DIR}/${runId}/execution-plan.json`,
-    eventCommand: options.eventCommand ?? `npx create-syntra run event ${runId}`,
+    eventCommand: options.eventCommand ?? defaultEventCommand(runId),
   });
   const outcome = (status: DeliveryOutcome['status'], reason: string, signals = 0, transcript: string | null = null): DeliveryOutcome => ({ host, invocation, status, reason, signals, transcript });
   if (options.dryRun) return outcome('DRY_RUN', 'not executed');

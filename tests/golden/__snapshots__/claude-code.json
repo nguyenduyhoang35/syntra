@@ -85,7 +85,7 @@
   },
   {
     "path": ".claude/hooks/syntra/policies.json",
-    "sha256": "14306a2af3cf704fd0f34793c2299037df1c94eeddb0ef84514447abdd408c67"
+    "sha256": "14439e28528a95464573ef44ab0b6da1f8b62ce5c5cb616bbc812bc4c7f8e726"
   },
   {
     "path": ".claude/hooks/syntra/policy-check.cjs",

@@ -1,4 +1,4 @@
-export const COMMANDS = ['create', 'setup', 'update', 'diff', 'doctor', 'rollback', 'catalog', 'plan', 'explain', 'impact', 'gates', 'run', 'isolation', 'report', 'spec', 'design', 'memory', 'handoff', 'hosts', 'pack', 'explore', 'repo', 'context', 'foundation', 'team'] as const;
+export const COMMANDS = ['create', 'init', 'setup', 'update', 'diff', 'doctor', 'diagnose', 'rollback', 'uninstall', 'catalog', 'plan', 'explain', 'impact', 'gates', 'run', 'isolation', 'report', 'spec', 'design', 'memory', 'handoff', 'hosts', 'pack', 'explore', 'repo', 'context', 'foundation', 'team'] as const;
 export type Command = (typeof COMMANDS)[number] | 'help' | 'version';
 
 const INFO_WORDS: readonly string[] = ['help', 'version'];
@@ -106,6 +106,8 @@ const SWITCHES: Record<string, string> = {
   '--blocker': 'blocker',
   '--allow-unverified': 'allow-unverified',
   '--record': 'record',
+  '--experimental': 'experimental',
+  '--bug-report': 'bug-report',
 };
 
 export interface ParsedArgs {

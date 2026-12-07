@@ -7,6 +7,50 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0-preview.1] - 2026-12-07
+
+First Technical Preview. The same code is the Private Beta candidate (`2.2.0-beta.1`); see
+docs/releases/TECHNICAL-PREVIEW.md and docs/releases/PRIVATE-BETA.md.
+
+### Added
+- Release channels: the version's prerelease id names the channel (`-preview.N`, `-beta.N`, none for
+  stable) and `--version` prints it. Supported commands run everywhere; experimental commands run in
+  the preview with a notice and need `--experimental` or `SYNTRA_EXPERIMENTAL=1` in beta and stable.
+  `run event` calls from a delivered run are always let through. `release:check --channel` refuses a
+  version of another channel, and the release workflow publishes under the chosen dist-tag.
+- `init`: first run in one command: the checks of `diagnose`, the hosts found on PATH, every change,
+  confirmation, install, and the next steps for Claude Code and Codex.
+- `diagnose [--json] [--bug-report]`: Node.js, OS, project, git, existing host configuration, the
+  install, Claude Code and Codex, OS sandbox, each problem with its fix. `--bug-report` prints
+  redacted Markdown with the home directory shown as `~`.
+- `uninstall`: rolls back every install transaction, newest first; the project is back to its state
+  before the first setup; `.syntra/` is kept.
+- A `syntra` command name next to `create-syntra`.
+- `setup` and `create` end with next steps; `create` asks you to read `package.json` before
+  `npm install` and suggests `--ignore-scripts`.
+- Foundation entries have one review status (Unreviewed, Reviewed, Verified, Deprecated) in
+  `foundation list` and `show`.
+- `scripts/verify-package.cjs`: packs the tarball, checks its files, install scripts and secrets,
+  installs it into an empty directory without scripts, runs the first-run path on the sample
+  project, an upgrade from a previous tarball with rollback and uninstall, and the beta build. A CI
+  job runs it on Linux, macOS and Windows.
+- `examples/orders-api`, a sample with a known bug, and end-to-end tests of the documented workflows
+  on it (understand, spec to evidence, bug fix with regression proof, multi-domain planning).
+- Documentation: Quick Start, Installation, First project, Troubleshooting, FAQ, Feedback,
+  Workflows, threat model, privacy, release notes per channel, release acceptance criteria, upgrade
+  and rollback, known issues.
+
+### Changed
+- `run deliver` tells the agent to report events with this package's own CLI and the current Node,
+  not `npx create-syntra`, which could download another version.
+- Host matrix: the Claude Code policy hook is recorded as verified on a real host (2.1.337).
+- The `safety.no-telemetry` policy names the test that enforces it
+  (`tests/security/network-boundary.test.ts`) instead of a CI setting that did not exist.
+
+### Fixed
+- Under `--isolation restricted` on macOS, Claude Code failed with `EPERM` on `/tmp/claude-<uid>`; it
+  now gets a private temporary directory.
+
 ### Added
 - Context intelligence (preview): `context impact|pack|run|search|show|list|purge|note|journal|index|status|symbols`.
   `context impact` lists the dependents of a change that the static import graph finds, with their

@@ -1,6 +1,6 @@
 {
   "name": "create-syntra",
-  "version": "2.1.1",
+  "version": "2.2.0-preview.1",
   "description": "Universal AI engineering configuration for Claude Code and Codex: create or set up projects from a versioned catalog with a safety policy and a safe installer",
   "author": "Hoang Nguyen <hoang.nguyen@angelhack.com>",
   "license": "MIT",
@@ -38,7 +38,8 @@
     "claude-code"
   ],
   "bin": {
-    "create-syntra": "bin/cli.js"
+    "create-syntra": "bin/cli.js",
+    "syntra": "bin/cli.js"
   },
   "files": [
     "bin",
