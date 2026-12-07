@@ -4,8 +4,8 @@
 |---|---|
 | Repository | `nguyenduyhoang35/syntra`, package `create-syntra@2.1.1` |
 | Starting point | `main` at `b74ceb4`, the merge of PR #3 (hardening round, [report](SYNTRA-HARDENING-REPORT.md)) |
-| Work | Local branch `hardening/post-merge-governance`: 4 commits on `b74ceb4`, then this report. **Not pushed**; no pull request, merge, release, publish, dist-tag or settings change |
-| Machines | macOS 26.2, Node.js 24.21.0 (local); Debian 12 VM under lima, kernel 6.1.0-53 aarch64, Node.js 24.23.0 (Linux isolation); GitHub-hosted runners (CI evidence of `b74ceb4`) |
+| Work | Branch `hardening/post-merge-governance`: 4 commits on `b74ceb4`, then this report. Pushed and opened as PR #4 at the owner's request; no merge, release, publish, dist-tag or settings change |
+| Machines | macOS 26.2, Node.js 24.21.0 (local); Debian 12 VM under lima, kernel 6.1.0-53 aarch64, Node.js 24.23.0 (Linux isolation); GitHub-hosted runners (CI evidence of `b74ceb4` and of PR #4) |
 | Who | An AI agent (Claude Code). This report is **not** a security review, a release approval or a sign-off |
 
 ## 1. Executive summary
@@ -22,7 +22,8 @@
   No approval exists, so `release:check` is NOT_READY and publishing is blocked until the owners sign.
 - **CI on `b74ceb4` (P1).** PASS on GitHub: `CI` 8/8 jobs, `Templates` 7/7 jobs.
 - **Linux isolation (P1).** Verified on a second kernel: Debian 12 with default settings, nothing
-  loosened. 10b passes; the stated 10c difference is confirmed. A Linux CI job is added; it has not run.
+  loosened. 10b passes; the stated 10c difference is confirmed. The new Linux CI job passed on PR #4 (x86_64,
+  Ubuntu 22.04), so Linux now has evidence on x86_64 as well.
 - **Templates (P1).** The 7 template checks PASS in CI within their scope (install without scripts,
   typecheck, and build where the template has one). Unit tests, lint, audit and native builds are
   NOT_VERIFIED for every template.
@@ -51,7 +52,7 @@ NOT_VERIFIED.
 | PM-03 (was SYN-09) | `main` requires 0 approvals and no status checks | Ruleset 28852064 read through the API | OPEN (owner): [proposal](SYNTRA-BRANCH-PROTECTION-PROPOSAL.md) |
 | PM-04 | With one collaborator, requiring an approval stops every merge (an author cannot approve their own pull request); the approval record is then only as strong as one person | `collaborators`: 1 admin | OPEN (owner): add a reviewer, or require checks only and say so |
 | PM-05 (SYN-05, Linux) | On Linux, a host configuration file that does not exist at launch (`.mcp.json`, `.claude/settings.local.json`) can be created in the sandbox and later read by the host outside it | 10c on Debian 12: the file is created (stated difference). bubblewrap can mount only existing paths | RESIDUAL; follow-up proposed: after the run, refuse and move aside protected paths that appeared |
-| PM-06 | The Linux CI job is new | Not pushed, so not run | NOT_VERIFIED |
+| PM-06 | The Linux CI job is new | First run on PR #4, CI run 47733776941: `restricted` SUPPORTED, 41 pass, 2 skipped, 10b PASS, 10c difference confirmed (§4) | FIXED |
 
 ### P2
 
@@ -89,9 +90,22 @@ On the Ubuntu / Node 22 job every step passed: install without scripts, typechec
 and Branches 80.76%. The audit still listed the low minimatch advisory, which is fixed on this branch
 (PM-07).
 
-The commits of this round have **not** run on GitHub: nothing was pushed. The release-approval tests
-create temporary git repositories; they pass on macOS and on Debian 12, but Windows is NOT_VERIFIED
-until CI runs them.
+### Pull request #4 (this round, head `642069e`)
+
+| Workflow | Run | Event | Result | Jobs |
+|---|---|---|---|---|
+| CI | 47733776941 | pull_request | success | 9/9 success: the 8 `test (…)` jobs above and `isolation (ubuntu-22.04, bubblewrap)` |
+
+- The release-approval tests create temporary git repositories. They pass on Windows, macOS and
+  Ubuntu with Node 20, 22 and 24.
+- `isolation (ubuntu-22.04, bubblewrap)`, its first run: runner image `ubuntu-22.04` 20261129.378.1
+  (x86_64), bubblewrap 0.6.1 from the Ubuntu archive, Node.js 22.23.5, no change to the runner's
+  security settings.
+  - The step that requires a working sandbox reported `restricted` SUPPORTED.
+  - The isolation tests: 41 passed, 2 skipped. 10b PASS; 10c the stated difference.
+  - The kernel version is not printed by the job.
+- A `pull_request` run is review evidence, not release evidence: the release gate accepts only a
+  `push` or `workflow_dispatch` run on the release candidate (13 §2).
 
 ## 5. Test evidence (local, after all code commits)
 
@@ -157,6 +171,7 @@ Limits:
 |---|---|
 | Ubuntu 24.04 VM (colima, kernel 6.8), no AppArmor profile for bwrap | Refused, fail closed (`setting up uid map: Permission denied`); nothing started. No profile was added and no restriction was lowered |
 | Debian 12 VM (lima, kernel 6.1.0-53 aarch64), default settings (`kernel.unprivileged_userns_clone=1`, AppArmor enabled), bubblewrap 0.8.0, unprivileged user, no container | `isolation check`: `restricted` SUPPORTED. Security tests 24 pass, 2 skipped (macOS-only variants of 6 and 10c) |
+| GitHub runner `ubuntu-22.04` (x86_64), bubblewrap 0.6.1, CI run 47733776941 on PR #4 | `restricted` SUPPORTED. Isolation tests 41 pass, 2 skipped; 10b PASS; 10c the stated difference |
 
 What the Debian run covers, by test in `tests/security/runtime-isolation.test.ts`:
 
@@ -179,8 +194,8 @@ Matrix still to verify:
 
 | Target | Why | Status |
 |---|---|---|
-| x86_64 (any distribution) | Both runs were aarch64 | NOT_VERIFIED |
-| Ubuntu 22.04 (GitHub runner) | The new CI job | NOT_VERIFIED (not run) |
+| x86_64 | Only the Ubuntu 22.04 runner so far | PASS on the GitHub runner (CI run 47733776941); other x86_64 distributions NOT_VERIFIED |
+| Ubuntu 22.04 (GitHub runner) | The new CI job, run on every pull request and push | PASS (CI run 47733776941) |
 | Ubuntu 24.04 with an administrator's bwrap profile | The common desktop case | Verified in the earlier round with a temporary profile; not this round |
 | Fedora (SELinux) | Different MAC system | NOT_VERIFIED |
 | Real Claude Code / Codex under bubblewrap | Needs signed-in hosts | NOT_VERIFIED |
@@ -220,12 +235,13 @@ outside this round.
    tarball publishing skip the check (PM-02).
 2. **Review.** One maintainer; `main` requires no approval or checks (PM-03, PM-04).
 3. **Linux.** A host configuration file missing at launch can be created (PM-05). There is no seccomp
-   filter, and programs written to the workspace can run. Tested on aarch64 only.
+   filter, and programs written to the workspace can run. Tested on two aarch64 kernels and one x86_64 CI runner.
 4. **Same OS account under `restricted`.** Model API keys reach the sandbox, and the network is allowed
    by default. On macOS, Keychain reachability is NOT_VERIFIED.
 5. **The policy hook** protects only when the host runs it. It is a guard rail, not a boundary.
 6. **Templates** are verified for install, types and build only (§8).
-7. **New code is unverified on GitHub.** This round's commits have not run in CI, Windows included.
+7. **CI evidence for this round is from a pull request.** PR #4 is green on GitHub, Windows included;
+   the merged commit gets its own `push` run after merge.
 
 ## 10. Owner decisions
 
@@ -243,8 +259,7 @@ outside this round.
    Decide whether x86_64 and Fedora must be verified before any claim beyond PARTIAL.
 7. **Template checks.** Approve the per-template additions of §8, starting with unit tests for the
    backends and Vite.
-8. **This branch.** Review the commits on `hardening/post-merge-governance` and decide whether to push
-   it. This also runs the new Linux CI job and the Windows tests for the first time.
+8. **This branch.** Review PR #4 and decide whether to merge it. Its CI is green (run 47733776941).
 
 ## 11. Product readiness
 
@@ -254,7 +269,7 @@ The evidence improved:
 
 - CI is green on GitHub for the merged commit;
 - the release gate can no longer pass on stale sign-off;
-- Linux isolation is verified on a second kernel;
+- Linux isolation is verified on a second kernel and on an x86_64 CI runner;
 - the templates have real CI evidence.
 
 Not enough for Private Beta:
@@ -264,4 +279,4 @@ Not enough for Private Beta:
 - branch protection without reviews or required checks;
 - real hosts under isolation NOT_VERIFIED;
 - template checks partial;
-- this round's code not yet run in CI.
+- this round's code is green in CI only as a pull request; it is not merged.

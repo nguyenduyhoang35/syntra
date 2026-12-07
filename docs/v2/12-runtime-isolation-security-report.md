@@ -48,10 +48,10 @@ PASS on macOS; on Linux (Debian 12) 10b PASS and 10c the stated difference.
 | Field | Value |
 |---|---|
 | Provider | `linux-bubblewrap` (`/usr/bin/bwrap` or `/usr/local/bin/bwrap`, never from PATH), profile `restricted` |
-| Kernels | Linux 6.8.0-117-generic aarch64 (Ubuntu 24.04.4 VM under colima, runs 1–9) and Linux 6.1.0-53-cloud-arm64 aarch64 (Debian 12 VM under lima, default settings, run 10) |
+| Kernels | Linux 6.8.0-117-generic aarch64 (Ubuntu 24.04.4 VM under colima, runs 1–9) and Linux 6.1.0-53-cloud-arm64 aarch64 (Debian 12 VM under lima, default settings, run 10); x86_64 GitHub runner image `ubuntu-22.04` (run 11, kernel version not logged) |
 | Where the tests ran | Runs 1–9: a `node:24-bookworm` container (Debian 12, bubblewrap 0.8.0, Node.js 24.23.0) on the Ubuntu VM, as an unprivileged user. Run 10: directly in the Debian 12 VM as its unprivileged user, no container, bubblewrap 0.8.0 from the Debian archive, Node.js 24.23.0 from nodejs.org (SHA-256 checked) |
-| Script | `scripts/verify-linux-isolation.sh` (container on a Docker host; `--fail-closed` for the refusal) and `scripts/verify-linux-isolation-vm.sh` (Debian 12 VM, run 10) |
-| Not tested | x86_64, other distributions and kernels, a Linux desktop or CI runner, real Claude Code / Codex under bubblewrap |
+| Script | `scripts/verify-linux-isolation.sh` (container on a Docker host; `--fail-closed` for the refusal) and `scripts/verify-linux-isolation-vm.sh` (Debian 12 VM, run 10); CI job `isolation (ubuntu-22.04, bubblewrap)` (run 11) |
+| Not tested | x86_64 outside the GitHub runner, other distributions and kernels, a Linux desktop, real Claude Code / Codex under bubblewrap |
 
 How the sandbox is built: the root filesystem is mounted read-only; home and temporary directories
 become empty tmpfs (a root inside another is left to the outer one); the workspace, the scratch area
@@ -90,6 +90,7 @@ Runs (logs kept outside the repository, under the audit folder `nen-tang/`):
 | 8 | Profile loaded again, after a behaviour-preserving cleanup | 71 pass, 1 skipped |
 | 9 | 2026-12-07, Ubuntu VM without the profile, code with 10b/10c | Refused, fail closed (`setting up uid map: Permission denied`); nothing started. No profile was added |
 | 10 | 2026-12-07, Debian 12 VM (default settings: `kernel.unprivileged_userns_clone=1`, AppArmor enabled), code of `main` at `b74ceb4` | `isolation check`: `restricted` SUPPORTED. Isolation tests 73 pass, 2 skipped (the macOS-only variants of 6 and 10c); security file 24 pass, 2 skipped, including 10b PASS and the 10c difference; full suite 1769 pass, 17 skipped |
+| 11 | 2026-12-07, CI job `isolation (ubuntu-22.04, bubblewrap)` on PR #4 (CI run 47733776941): GitHub runner x86_64, bubblewrap 0.6.1 from the Ubuntu archive, Node.js 22.23.5, runner settings unchanged | `restricted` SUPPORTED; isolation tests 41 pass, 2 skipped; 10b PASS; 10c the stated difference |
 
 The temporary AppArmor profile was removed from the VM after runs 6 and 8. It was only needed because
 Ubuntu 24.04 restricts unprivileged user namespaces (`kernel.apparmor_restrict_unprivileged_userns=1`);

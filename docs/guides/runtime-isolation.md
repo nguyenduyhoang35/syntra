@@ -64,7 +64,7 @@ not. The same report is stored as signed evidence of the run (variable names onl
 | Platform | `restricted` | `isolated` |
 |---|---|---|
 | macOS | PARTIAL: kernel-enforced, same OS account; tests pass on macOS 26.2 only | UNSUPPORTED |
-| Linux | PARTIAL: bubblewrap, when unprivileged user namespaces are allowed; tests pass on two aarch64 kernels (Ubuntu 24.04 VM with an AppArmor profile for bwrap, Debian 12 VM with default settings); x86_64 and other distributions NOT_VERIFIED | UNSUPPORTED |
+| Linux | PARTIAL: bubblewrap, when unprivileged user namespaces are allowed; tests pass on two aarch64 kernels (Ubuntu 24.04 VM with an AppArmor profile for bwrap, Debian 12 VM with default settings) and an x86_64 GitHub runner (Ubuntu 22.04, in CI); other distributions NOT_VERIFIED | UNSUPPORTED |
 | Windows | UNSUPPORTED: no provider | UNSUPPORTED |
 
 `isolation check` runs a live probe and reports what this machine enforces. PARTIAL means the
