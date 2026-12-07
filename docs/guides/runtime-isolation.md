@@ -55,9 +55,13 @@ not. The same report is stored as signed evidence of the run (variable names onl
   that the toolkit checks and signs. Approvals and verdicts from the agent are refused and listed.
 - Approve steps yourself with `run approve-step` in your own terminal.
 - Only these variables reach the agent: `PATH`, `HOME`, `USER`, `LOGNAME`, `SHELL`, `LANG`, `TERM`,
-  `TZ`, `COLORTERM`, `NO_COLOR`, `LC_*`, `ANTHROPIC_*`, `CLAUDE_*`, `OPENAI_*`, `CODEX_*`, and names you
-  pass with `--pass-env`.
+  `TZ`, `COLORTERM`, `NO_COLOR`, `LC_*`, the host's own model settings (`ANTHROPIC_*` and `CLAUDE_*`
+  for Claude Code; `OPENAI_*` and `CODEX_*` for Codex; never the other host's), and names you pass
+  with `--pass-env`.
 - `--network deny` blocks all IP traffic, including the model API; real hosts need allow (default).
+- With the network allowed, any program the agent runs can read the host's model API key and send it,
+  or project files, anywhere. The sandbox limits what can be read, not where it can be sent: use a key
+  with a spending limit, and `--network deny` for work that does not need the model API.
 
 ## Platform support
 

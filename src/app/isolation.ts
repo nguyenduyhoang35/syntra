@@ -26,7 +26,12 @@ const HOST_CONTROL_PATHS = ['.git/hooks', '.git/config', '.claude/settings.json'
 
 /** Environment passed to an isolated agent; everything else (tokens, cloud keys) is dropped. */
 const ENV_NAMES = new Set(['PATH', 'HOME', 'USER', 'LOGNAME', 'SHELL', 'LANG', 'TERM', 'TZ', 'COLORTERM', 'NO_COLOR']);
-const ENV_PREFIXES = ['LC_', 'ANTHROPIC_', 'CLAUDE_', 'OPENAI_', 'CODEX_'];
+const ENV_PREFIXES = ['LC_'];
+/** The model credentials and settings each host reads; one host never receives the other's keys. */
+const HOST_ENV_PREFIXES: Record<string, string[]> = {
+  'claude-code': ['ANTHROPIC_', 'CLAUDE_'],
+  codex: ['OPENAI_', 'CODEX_'],
+};
 
 export const INBOX_ENV = 'SYNTRA_EVENT_INBOX';
 
@@ -72,9 +77,10 @@ export function buildIsolationPolicy(root: string, request: IsolationRequest): I
   const keys = keyDirectory();
   const configDir = basename(dirname(keys)) === 'syntra' ? [dirname(keys)] : [];
   const environment: Record<string, string> = {};
+  const prefixes = [...ENV_PREFIXES, ...(HOST_ENV_PREFIXES[request.host] ?? [])];
   for (const [name, value] of Object.entries(process.env)) {
     if (value === undefined) continue;
-    if (ENV_NAMES.has(name) || ENV_PREFIXES.some((prefix) => name.startsWith(prefix)) || request.passEnv?.includes(name)) environment[name] = value;
+    if (ENV_NAMES.has(name) || prefixes.some((prefix) => name.startsWith(prefix)) || request.passEnv?.includes(name)) environment[name] = value;
   }
   environment.HOME = home;
   const workspace = realPathLoose(root);

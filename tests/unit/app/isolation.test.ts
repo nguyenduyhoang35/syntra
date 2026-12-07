@@ -58,6 +58,20 @@ describe('buildIsolationPolicy', () => {
     delete process.env.GITHUB_TOKEN;
     delete process.env.ANTHROPIC_API_KEY;
     delete process.env.FAKE_EXTRA;
+    delete process.env.OPENAI_API_KEY;
+  });
+
+  it('should give each host only its own model credentials', () => {
+    process.env.ANTHROPIC_API_KEY = 'fake-anthropic'; // secret-scan:allow synthetic fixture
+    process.env.OPENAI_API_KEY = 'fake-openai'; // secret-scan:allow synthetic fixture
+    const policy = (host: string) => buildIsolationPolicy(writeTree({}), { profile: 'restricted', network: { mode: 'deny-all' }, host, executable: process.execPath, home: writeTree({}) }).environment;
+
+    expect(policy('claude-code')).toHaveProperty('ANTHROPIC_API_KEY', 'fake-anthropic');
+    expect(policy('claude-code')).not.toHaveProperty('OPENAI_API_KEY');
+    expect(policy('codex')).toHaveProperty('OPENAI_API_KEY', 'fake-openai');
+    expect(policy('codex')).not.toHaveProperty('ANTHROPIC_API_KEY');
+    expect(policy('other-host')).not.toHaveProperty('ANTHROPIC_API_KEY');
+    expect(policy('other-host')).not.toHaveProperty('OPENAI_API_KEY');
   });
 
   it('should protect the key directory and credentials, and pass only allowlisted variables', () => {

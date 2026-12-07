@@ -242,8 +242,11 @@ describe.runIf(sandbox)(`runtime isolation: ${PROVIDER} (real kernel sandbox)`, 
   it('should pass only allowlisted environment variables (no tokens, no key location)', async () => {
     process.env.GITHUB_TOKEN = 'fake-token-for-test'; // secret-scan:allow synthetic fixture
     process.env.AWS_SECRET_ACCESS_KEY = 'fake-for-test'; // secret-scan:allow synthetic fixture
+    process.env.ANTHROPIC_API_KEY = 'fake-for-test'; // secret-scan:allow synthetic fixture
     try {
       const { detail } = await sandboxed('env');
+      // The sandboxed host is codex: the Claude Code key is not its own.
+      expect(detail).not.toEqual(expect.arrayContaining(['ANTHROPIC_API_KEY']));
       expect(detail).toEqual(expect.arrayContaining(['PATH', 'HOME', 'TMPDIR', 'SYNTRA_EVENT_INBOX']));
       expect(detail).not.toEqual(expect.arrayContaining(['GITHUB_TOKEN']));
       expect(detail).not.toEqual(expect.arrayContaining(['AWS_SECRET_ACCESS_KEY']));
@@ -251,6 +254,7 @@ describe.runIf(sandbox)(`runtime isolation: ${PROVIDER} (real kernel sandbox)`, 
     } finally {
       delete process.env.GITHUB_TOKEN;
       delete process.env.AWS_SECRET_ACCESS_KEY;
+      delete process.env.ANTHROPIC_API_KEY;
     }
   });
 

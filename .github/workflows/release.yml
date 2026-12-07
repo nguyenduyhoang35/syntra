@@ -1,0 +1,51 @@
+name: Release
+
+# Publishes create-syntra to npm from main, after `npm run release:check` is READY. It is the publish
+# path that npm trusted publishing (OIDC) can be bound to, so that no npm token exists that could
+# publish from a laptop with `--ignore-scripts` or from a tarball (docs/v2/13 §3).
+#
+# It does nothing until the owner configures npm: a trusted publisher for this repository, this file
+# (release.yml) and the environment `npm-release`, then "disallow tokens" in the package's publishing
+# access. Without that configuration the publish step fails for lack of credentials.
+on:
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: publish to npm
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    # Protect this environment in the repository settings (required reviewers) before relying on it.
+    environment: npm-release
+    permissions:
+      contents: read
+      # release:check reads the CI run named in releases/<version>.json.
+      actions: read
+      # npm trusted publishing and the provenance statement.
+      id-token: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          # The check needs the history: the candidate must be an ancestor of the release commit.
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: node -e "const [a,b,c]=require('child_process').execSync('npm --version').toString().trim().split('.').map(Number); process.exit(a>11||(a===11&&(b>5||(b===5&&c>=1)))?0:1)"
+      - run: npm ci --ignore-scripts
+      # Builds dist/ and runs every gate; READY needs the owner approvals of this version.
+      - run: npm run release:check
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # The check above already built and verified the package; scripts would only run it again.
+      - run: npm publish --provenance --ignore-scripts

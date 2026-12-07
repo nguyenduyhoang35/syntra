@@ -172,7 +172,8 @@ coverage above 80% on every metric, and real-kernel security tests on macOS.
 
 Sections A–G above describe the audit as it was before the merge and are kept as written. This
 section records what happened next. The follow-up round is in
-[SYNTRA-POST-MERGE-READINESS.md](SYNTRA-POST-MERGE-READINESS.md).
+[SYNTRA-POST-MERGE-READINESS.md](SYNTRA-POST-MERGE-READINESS.md). The round after PR #5 is in
+[SYNTRA-PRIVATE-BETA-READINESS.md](SYNTRA-PRIVATE-BETA-READINESS.md).
 
 - **Merged.** The branch was pushed and opened as PR #3, then merged by the owner into `main` as
   `b74ceb4` (a merge commit, so the branch history is part of `main`).

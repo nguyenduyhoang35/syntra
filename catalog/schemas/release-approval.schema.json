@@ -35,6 +35,7 @@
           "statement": { "type": "string", "minLength": 1, "description": "What was checked, or which release-notes condition is met." }
         }
       }
-    }
+    },
+    "singleApproverNote": { "type": "string", "minLength": 1, "description": "Required when one person approves for more than one role: states that separation of duties is not met, and why." }
   }
 }

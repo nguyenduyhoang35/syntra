@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import type { SchemaValidator } from '../registry';
 import type { CommandResult, ReleaseGate, Runner } from './release-check';
@@ -31,11 +31,18 @@ export const REQUIRED_APPROVALS: RequiredApproval[] = [
   { id: 'support-window', item: 'Support window for earlier versions stated in the release notes or SECURITY.md', owner: 'Maintainer' },
 ];
 
-/** Workflows whose run on the candidate must pass. Templates runs only when templates change. */
-const REQUIRED_WORKFLOWS = ['CI'];
+/** Workflows whose run on the candidate must pass, by name and file. Templates runs only when templates change. */
+const REQUIRED_WORKFLOWS = [{ name: 'CI', path: '.github/workflows/ci.yml' }];
+type Workflow = (typeof REQUIRED_WORKFLOWS)[number];
 /** A run on these events tested exactly the candidate commit; a pull request run tests a merge. */
 const CANDIDATE_EVENTS = ['push', 'workflow_dispatch'];
 const PLACEHOLDER = /^\s*(tbd|todo|n\/?a|none|unknown|-+|\?+|<.*>)?\s*$/i;
+/** Words that name a role or nobody, not a person who can be asked about the approval. */
+const NOT_A_PERSON = new Set([
+  ...['owner', 'maintainer', 'product owner', 'implementer', 'reviewer', 'admin', 'me', 'self', 'test', 'example', 'someone', 'anonymous', 'ci', 'bot'],
+  ...REQUIRED_APPROVALS.map((item) => item.owner.toLowerCase()),
+]);
+const TIMESTAMP = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(?:Z|[+-](\d{2}):(\d{2}))$/;
 
 export interface Approval {
   id: string;
@@ -53,6 +60,8 @@ export interface ApprovalRecord {
   candidate: string;
   ci: Array<{ workflow: string; runId: number }>;
   approvals: Approval[];
+  /** Required when one person approves for more than one role: says so, and why, in plain words. */
+  singleApproverNote?: string;
 }
 
 export type ApprovalStatus = 'APPROVED' | 'MISSING' | 'INVALID';
@@ -64,10 +73,16 @@ export interface ApprovalItem extends RequiredApproval {
   detail: string | null;
 }
 
+/** MET: each role approved by its own person. NOT_MET: one person approved for several roles. */
+export type SeparationOfDuties = 'MET' | 'NOT_MET' | 'NOT_APPLICABLE';
+
 export interface ApprovalReport {
   record: string;
   candidate: string | null;
   items: ApprovalItem[];
+  approvers: Array<{ name: string; roles: string[] }>;
+  separationOfDuties: SeparationOfDuties;
+  singleApproverNote: string | null;
   problems: string[];
 }
 
@@ -93,11 +108,13 @@ export function approvalTemplate(pkg: Pick<PackageInfo, 'name' | 'version' | 'pu
   };
 }
 
+/** The record as committed in HEAD: a file that is only on disk has not been through review. */
 function readRecord(root: string, path: string, validator: SchemaValidator): { record: ApprovalRecord } | { problem: string } {
-  if (!existsSync(join(root, path))) return { problem: 'missing' };
+  const committed = git(root, ['show', `HEAD:${path}`]);
+  if (committed === null) return { problem: existsSync(join(root, path)) ? `${path} is not committed; only the record in the release commit counts` : 'missing' };
   let value: unknown;
   try {
-    value = JSON.parse(readFileSync(join(root, path), 'utf8'));
+    value = JSON.parse(committed);
   } catch {
     return { problem: `${path} is not valid JSON` };
   }
@@ -120,9 +137,22 @@ function candidateProblems(root: string, candidate: string, path: string): { pro
   if (git(root, ['cat-file', '-e', `${candidate}^{commit}`]) === null) return { problems: [`candidate ${short(candidate)} is not a commit of this repository`], committedAt: null };
   const committedAt = git(root, ['show', '-s', '--format=%cI', candidate]);
   if (git(root, ['merge-base', '--is-ancestor', candidate, 'HEAD']) === null) return { problems: [`candidate ${short(candidate)} is not in the history of HEAD`], committedAt };
-  const changed = (git(root, ['diff', '--name-only', candidate, 'HEAD']) ?? '').split('\n').filter((file) => file && file !== path);
+  // Without rename detection, a file renamed to the record path still shows as deleted.
+  const changed = (git(root, ['diff', '--name-only', '--no-renames', candidate, 'HEAD']) ?? '').split('\n').filter((file) => file && file !== path);
   return { problems: changed.length ? [`changed since the approved candidate ${short(candidate)}: ${changed.join(', ')}`] : [], committedAt };
 }
+
+/** A real calendar time: the schema pattern alone accepts 2026-02-30 or 25:00. */
+export function validTimestamp(value: string): boolean {
+  const parts = TIMESTAMP.exec(value)?.slice(1).map((part) => (part === undefined ? 0 : Number(part)));
+  if (!parts) return false;
+  const [year, month, day, hour, minute, second, offsetHour, offsetMinute] = parts as [number, number, number, number, number, number, number, number];
+  const date = new Date(Date.UTC(year, month - 1, day));
+  const sameDay = date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
+  return sameDay && hour < 24 && minute < 60 && second < 60 && offsetHour < 24 && offsetMinute < 60;
+}
+
+const namesNoPerson = (name: string) => PLACEHOLDER.test(name) || NOT_A_PERSON.has(name.trim().toLowerCase());
 
 function itemOf(required: RequiredApproval, given: Approval[], committedAt: string | null, now: Date): ApprovalItem {
   const base = { ...required, approvedBy: null, approvedAt: null, detail: null };
@@ -131,19 +161,42 @@ function itemOf(required: RequiredApproval, given: Approval[], committedAt: stri
   const signed = { ...base, approvedBy: approval.approvedBy, approvedAt: approval.approvedAt };
   const invalid = (detail: string): ApprovalItem => ({ ...signed, status: 'INVALID', detail });
   if (given.length > 1) return invalid('approved more than once');
-  if (PLACEHOLDER.test(approval.approvedBy)) return invalid(`approvedBy "${approval.approvedBy}" names no person`);
+  if (namesNoPerson(approval.approvedBy)) return invalid(`approvedBy "${approval.approvedBy}" names no person`);
+  if (approval.role !== required.owner) return invalid(`approved as "${approval.role}", but this item belongs to the ${required.owner}`);
   if (PLACEHOLDER.test(approval.statement)) return invalid('the statement says nothing about what was checked');
+  if (!validTimestamp(approval.approvedAt)) return invalid(`approved at ${approval.approvedAt}, which is not a real date and time`);
   const at = Date.parse(approval.approvedAt);
   if (committedAt && at < Date.parse(committedAt)) return invalid(`approved at ${approval.approvedAt}, before the candidate commit (${committedAt})`);
   if (at > now.getTime()) return invalid(`approved at ${approval.approvedAt}, after this check ran`);
   return { ...signed, status: 'APPROVED' };
 }
 
+/**
+ * Who approved for which roles. One person approving for several roles is allowed (a project may have
+ * one maintainer) but never silent: the record must say so in `singleApproverNote`.
+ */
+function dutiesOf(record: ApprovalRecord, items: ApprovalItem[], path: string): Pick<ApprovalReport, 'approvers' | 'separationOfDuties' | 'singleApproverNote'> & { problems: string[] } {
+  const roles = new Map<string, { name: string; roles: Set<string> }>();
+  for (const item of items.filter((entry) => entry.approvedBy !== null)) {
+    const key = item.approvedBy!.trim().toLowerCase();
+    const entry = roles.get(key) ?? { name: item.approvedBy!.trim(), roles: new Set<string>() };
+    entry.roles.add(item.owner);
+    roles.set(key, entry);
+  }
+  const approvers = [...roles.values()].map((entry) => ({ name: entry.name, roles: [...entry.roles] }));
+  const shared = approvers.filter((entry) => entry.roles.length > 1);
+  const note = record.singleApproverNote?.trim() || null;
+  const separationOfDuties: SeparationOfDuties = approvers.length === 0 ? 'NOT_APPLICABLE' : shared.length ? 'NOT_MET' : 'MET';
+  const unexplained = shared.length > 0 && PLACEHOLDER.test(note ?? '');
+  const problems = unexplained ? shared.map((entry) => `${entry.name} approves as ${entry.roles.join(', ')}: separation of duties is not met; say so in singleApproverNote of ${path} and in the release notes`) : [];
+  return { approvers, separationOfDuties, singleApproverNote: note, problems };
+}
+
 /** Reads `releases/<version>.json` and checks it against the package, the repository and the clock. */
 export function checkApprovals(root: string, pkg: PackageInfo, validator: SchemaValidator, now: Date): { report: ApprovalReport; record: ApprovalRecord | null } {
   const path = approvalFile(pkg.version);
   const missing = (problems: string[]): { report: ApprovalReport; record: null } => ({
-    report: { record: path, candidate: null, items: REQUIRED_APPROVALS.map((item) => itemOf(item, [], null, now)), problems },
+    report: { record: path, candidate: null, items: REQUIRED_APPROVALS.map((item) => itemOf(item, [], null, now)), approvers: [], separationOfDuties: 'NOT_APPLICABLE', singleApproverNote: null, problems },
     record: null,
   });
   const read = readRecord(root, path, validator);
@@ -153,7 +206,8 @@ export function checkApprovals(root: string, pkg: PackageInfo, validator: Schema
   const known = new Set(REQUIRED_APPROVALS.map((item) => item.id));
   const unknown = [...new Set(record.approvals.map((item) => item.id).filter((id) => !known.has(id)))].map((id) => `unknown item ${id} in ${path}`);
   const items = REQUIRED_APPROVALS.map((required) => itemOf(required, record.approvals.filter((item) => item.id === required.id), bound.committedAt, now));
-  return { report: { record: path, candidate: record.candidate, items, problems: [...identityProblems(record, pkg, path), ...bound.problems, ...unknown] }, record };
+  const { problems: duties, ...separation } = dutiesOf(record, items, path);
+  return { report: { record: path, candidate: record.candidate, items, ...separation, problems: [...identityProblems(record, pkg, path), ...bound.problems, ...unknown, ...duties] }, record };
 }
 
 /** `owner/repo` of a GitHub repository URL in package.json. */
@@ -164,6 +218,8 @@ export function githubSlug(repository: PackageInfo['repository']): string | null
 
 interface RunInfo {
   name?: string;
+  path?: string;
+  head_repository?: { full_name?: string } | null;
   head_sha?: string;
   event?: string;
   status?: string;
@@ -186,8 +242,11 @@ const parse = <T>(result: CommandResult): T | null => {
 const unreadable = (result: CommandResult) => (result.stderr || result.stdout).trim().split('\n').at(-1) || `exit ${result.code}`;
 
 /** Why the run does not prove that CI passed on the candidate, or null when it does. */
-function runProblem(run: RunInfo, workflow: string, candidate: string): string | null {
-  if (run.name !== workflow) return `is the ${run.name} workflow, not ${workflow}`;
+function runProblem(run: RunInfo, workflow: Workflow, slug: string, candidate: string): string | null {
+  if (run.name !== workflow.name) return `is the ${run.name} workflow, not ${workflow.name}`;
+  // Any workflow file can call itself CI; only the reviewed one counts.
+  if (run.path !== workflow.path) return `ran ${run.path ?? 'an unnamed workflow file'}, not ${workflow.path}`;
+  if (run.head_repository?.full_name !== slug) return `ran on ${run.head_repository?.full_name ?? 'an unknown repository'}, not ${slug}`;
   if (run.head_sha !== candidate) return `tested ${short(run.head_sha ?? '')}, not the candidate ${short(candidate)}`;
   if (!CANDIDATE_EVENTS.includes(run.event ?? '')) return `ran on event ${run.event}, which does not test the candidate commit itself`;
   if (run.status !== 'completed' || run.conclusion !== 'success') return `is ${run.status}${run.conclusion ? ` (${run.conclusion})` : ''}`;
@@ -195,12 +254,12 @@ function runProblem(run: RunInfo, workflow: string, candidate: string): string |
 }
 
 /** One required workflow: the run named in the record, read from GitHub with `gh api`. */
-function workflowEvidence(run: Runner, slug: string, ref: { workflow: string; runId: number }, candidate: string): Pick<ReleaseGate, 'status' | 'evidence'> {
+function workflowEvidence(run: Runner, slug: string, workflow: Workflow, ref: { workflow: string; runId: number }, candidate: string): Pick<ReleaseGate, 'status' | 'evidence'> {
   const label = `${ref.workflow} run ${ref.runId}`;
   const runResult = run('gh', ['api', `repos/${slug}/actions/runs/${ref.runId}`]);
   const info = parse<RunInfo>(runResult);
   if (!info) return { status: 'NOT_VERIFIED', evidence: `${label}: could not read it from GitHub: ${unreadable(runResult)}` };
-  const problem = runProblem(info, ref.workflow, candidate);
+  const problem = runProblem(info, workflow, slug, candidate);
   if (problem) return { status: 'FAIL', evidence: `${label} ${problem}` };
   const jobsResult = run('gh', ['api', `repos/${slug}/actions/runs/${ref.runId}/jobs?per_page=100`]);
   const jobs = parse<JobsInfo>(jobsResult);
@@ -228,8 +287,8 @@ export function ciRunGate(run: Runner, pkg: PackageInfo, record: ApprovalRecord 
   const slug = githubSlug(pkg.repository);
   if (!slug) return gate('NOT_VERIFIED', 'package.json repository is not a GitHub repository, so the CI run cannot be read');
   const results = REQUIRED_WORKFLOWS.map((workflow) => {
-    const ref = record.ci.find((item) => item.workflow === workflow);
-    return ref ? workflowEvidence(run, slug, ref, record.candidate) : { status: 'FAIL' as const, evidence: `no ${workflow} run named in ${path}` };
+    const ref = record.ci.find((item) => item.workflow === workflow.name);
+    return ref ? workflowEvidence(run, slug, workflow, ref, record.candidate) : { status: 'FAIL' as const, evidence: `no ${workflow.name} run named in ${path}` };
   });
   return gate(worstStatus(results.map((item) => item.status)), results.map((item) => item.evidence).join('; '));
 }

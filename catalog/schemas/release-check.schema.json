@@ -38,10 +38,21 @@
     },
     "approval": {
       "type": "object",
-      "required": ["record", "candidate", "items", "problems"],
+      "required": ["record", "candidate", "items", "approvers", "separationOfDuties", "singleApproverNote", "problems"],
       "additionalProperties": false,
       "properties": {
         "record": { "type": "string", "minLength": 1 },
+        "approvers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "roles"],
+            "additionalProperties": false,
+            "properties": { "name": { "type": "string", "minLength": 1 }, "roles": { "type": "array", "items": { "type": "string", "minLength": 1 } } }
+          }
+        },
+        "separationOfDuties": { "enum": ["MET", "NOT_MET", "NOT_APPLICABLE"], "description": "NOT_MET: one person approved for more than one role." },
+        "singleApproverNote": { "type": ["string", "null"] },
         "candidate": { "type": ["string", "null"], "pattern": "^[0-9a-f]{40}$" },
         "items": {
           "type": "array",
