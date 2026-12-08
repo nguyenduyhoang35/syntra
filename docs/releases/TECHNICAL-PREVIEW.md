@@ -53,8 +53,8 @@ The full list with workarounds: [Known issues](KNOWN-ISSUES.md).
 | | Status | Evidence |
 |---|---|---|
 | macOS 26.2 (arm64), Node 24.21 | Verified for 2.2.0-preview.2 | Full suite; install from the release tarball and the product workflows, including the upgrade from 2.2.0-preview.1 ([release report](TECHNICAL-PREVIEW-RELEASE-REPORT.md)) |
-| Linux, Windows, macOS; Node 20, 22, 24 | Verified for 2.2.0-preview.1; not yet run on this candidate | CI `test` matrix ([run](https://github.com/nguyenduyhoang35/syntra/actions/runs/47770227921)); the candidate's pull request runs it again |
-| Package install and first run on Linux, macOS and Windows | Verified for 2.2.0-preview.1 | CI `package` job, same run |
+| Linux, Windows, macOS; Node 20, 22, 24 | Tests pass | CI `test` matrix on the candidate ([run](https://github.com/nguyenduyhoang35/syntra/actions/runs/48051463810)) |
+| Package install and first run on Linux, macOS and Windows | Verified | CI `package` job, same run |
 | Claude Code | Verified for 2.2.0-preview.1 (2.1.337): delivery, events, policy hook. Not on PATH on the machine that built this candidate | `smoke:host` PASS on 2026-12-07; generated configuration covered by tests |
 | Codex CLI | Not verified | Configuration generated and tested; no signed-in run ([KI-06](KNOWN-ISSUES.md)) |
 | Cursor, Windsurf | Not assessed | No adapter |

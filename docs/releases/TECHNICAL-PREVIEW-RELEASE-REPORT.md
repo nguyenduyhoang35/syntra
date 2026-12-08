@@ -11,7 +11,7 @@ machine that built the candidate (macOS 26.2 arm64, Node 24.21.0, npm 11.19.0) u
 | Engineering Integrity | **NOT READY** | The mechanism is built and tested (signed approvals, trusted CI, 38 bypass scenarios), but it protects nothing until the owner signs the first baseline and applies the GitHub settings ([owner actions](#owner-actions) 1–6). |
 | Technical Preview | **READY** (as a candidate) | Installs from the release tarball; the eleven product workflows behave as documented (31 steps; see C); every template script passes; the full suite passes. Open items are known issues with workarounds. |
 | Private Beta | **NOT ASSESSED** | Not in scope of this round. |
-| Release | **RELEASE CANDIDATE** | Not published. Publishing needs the owner: trusted publishing is not verified, the `npm-release` environment does not exist, the release approval record for 2.2.0-preview.2 is missing, and CI has not yet passed on the candidate ([E](#e-release)). |
+| Release | **RELEASE CANDIDATE** | Not published. Publishing needs the owner: trusted publishing is not verified, the `npm-release` environment does not exist, and the release approval record for 2.2.0-preview.2 is missing (CI is green on the candidate) ([E](#e-release)). |
 
 ## A. What this candidate changes
 
@@ -168,7 +168,7 @@ signed-in Codex.
 | Channel | Technical Preview, dist-tag `preview`; not Stable |
 | Package checks | PASS (contents, no private files); SHA-256 above |
 | Committed release commit | `da28d36` on `engineering/integrity-system`; `release:check` confirms every published file is tracked |
-| CI on the candidate | Not yet run (branch not pushed when this was written) |
+| CI on the candidate | PASS on `aa164c9` (pull request #12): `test` on Linux, macOS and Windows with Node 20, 22 and 24, `package` on all three, `isolation` (bubblewrap), and all 7 `template` jobs ([CI](https://github.com/nguyenduyhoang35/syntra/actions/runs/48051463810), [Templates](https://github.com/nguyenduyhoang35/syntra/actions/runs/48051463872)). `release:check` reads the run from the release approval record, which only the owner writes |
 | Release approval record `releases/2.2.0-preview.2.json` | Missing: 8 owner items (version, notes, CI, security, isolation, host delivery, evaluation, support window). Not created by the agent |
 | npm trusted publishing | **Not verified.** `release.yml` is ready (`id-token: write`, `npm publish --provenance`), but npm's side cannot be read without the owner's login |
 | `npm-release` environment | **Does not exist** (read 2026-12-08): the first release run would create it without reviewers |
