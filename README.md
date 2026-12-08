@@ -48,7 +48,7 @@ Preview is on npm under the `preview` tag; the Private Beta is not published yet
 
 ```bash
 npm install -g create-syntra@preview --ignore-scripts   # or a tarball: npm install -g ./create-syntra-<version>.tgz --ignore-scripts
-syntra --version                                        # create-syntra 2.2.0-preview.2 (preview channel)
+syntra --version                                        # create-syntra 2.2.0-preview.3 (preview channel)
 ```
 
 From source:

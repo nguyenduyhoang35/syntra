@@ -1,10 +1,65 @@
-# Technical Preview release report: create-syntra 2.2.0-preview.2
+# Technical Preview release report: create-syntra 2.2.0-preview.3 (candidate)
+
+Date: 2026-12-09. Branch `release/2.2.0-preview.3`, base `main` at `b7415ac`. Prepared by the maintainers'
+coding agent; no independent person has reviewed it. Run on macOS 26.2 arm64 unless a CI run is named.
+
+## Conclusions
+
+| Question | Answer | Why |
+|---|---|---|
+| Technical Preview | **READY** (as a candidate) | Every automated release gate passes (below). Open items are known issues with workarounds. |
+| Release | **NOT READY** | Two blockers only the owner can clear: a CI run on the release commit and the approval record `releases/2.2.0-preview.3.json` ([owner actions](#owner-actions-for-220-preview3)). |
+
+## What this candidate changes (since 2.2.0-preview.2)
+
+Pull requests #15–#23; details in the [CHANGELOG](../../CHANGELOG.md#220-preview3---2026-12-09).
+
+- **Stack-aware content and `.syntra/selection.json`** (#17): agents and guidance only for the stacks a
+  project uses; a project can leave out entries, each with a reason.
+- **`gate.findings`** (#18): SARIF from any checker; only new or more severe findings fail, against a
+  signed baseline.
+- **Policy command matching parses the shell** (#19): wrappers, `bash -c`, `$(…)`, aliases, refspecs;
+  commands that cannot be checked ask.
+- **Project and pack restrictions** (#20, #23): `.syntra/policy.json` and a pack's `policy` section add
+  ask-only rules for protected branches, production hosts, database writes and clients, and secret files
+  (read and write). Loosening keys are refused.
+- **`workspace`** (#21, experimental): set up, update, check and roll back every repository in a folder.
+- **Selective JVM regression proof** (#22): `"select": "changed-tests"` runs only changed test classes on
+  the base and the change.
+
+## Evidence
+
+| Check | Result |
+|---|---|
+| `npm run release:check -- --channel preview` | All gates PASS except `CI passed on the release candidate` (NOT_VERIFIED: no approval record names a CI run); approvals MISSING (8 items) |
+| Tests | 146 files, 2273 passed, 2 skipped; coverage thresholds met |
+| Typecheck, lint, catalog | PASS |
+| `npm audit` | 0 critical, 0 high, 0 moderate, 0 low |
+| Package | `create-syntra-2.2.0-preview.3.tgz`: 1484 files, 1.4 MB, 6.0 MB unpacked; no secret; every published file tracked |
+| Maintainability against `main` | 0 new, 0 worsened, 0 baseline changes |
+| `--version` | `create-syntra 2.2.0-preview.3 (preview channel)` |
+
+Not run for this candidate: install from the tarball with the product workflows, and Windows outside CI
+(the CI matrix runs Windows on Node 20, 22, 24).
+
+## Owner actions for 2.2.0-preview.3
+
+1. Review and merge this pull request. Wait for CI to pass on the merge commit on `main`.
+2. Record the eight approval items in `releases/2.2.0-preview.3.json` yourself, with the CI run of that
+   commit (see `releases/2.2.0-preview.2.json`). Commit only that file.
+3. Run `npm run release:check -- --channel preview` on that commit; it must print READY.
+4. Run the release workflow on `main` with channel `preview` (trusted publishing, environment
+   `npm-release`). Do not move `latest`.
+
+---
+
+# Previous release: create-syntra 2.2.0-preview.2
 
 Date: 2026-12-08. Branch `engineering/integrity-system`, base `main` at `77f33f9`. Prepared by the
 maintainers' coding agent; no independent person has reviewed it yet. Everything below was run on the
 machine that built the candidate (macOS 26.2 arm64, Node 24.21.0, npm 11.19.0) unless a CI run is named.
 
-## Conclusions
+### Conclusions
 
 | Question | Answer | Why |
 |---|---|---|
@@ -16,7 +71,7 @@ machine that built the candidate (macOS 26.2 arm64, Node 24.21.0, npm 11.19.0) u
 Release status: **PUBLISHED_AND_VERIFIED**. Engineering Integrity stays NOT READY: the owner has not
 signed the first baseline (owner actions 1–4) and the ruleset still requires a pull request only (step 5).
 
-## A. What this candidate changes
+### A. What this candidate changes
 
 - **Baseline approvals are signatures.** A change that grows the maintainability baseline (more accepted
   findings, looser settings, fewer tests or assertions, edits to protected files, new signers) passes only
@@ -42,7 +97,7 @@ signed the first baseline (owner actions 1–4) and the ruleset still requires a
 
 The full list is in the [changelog](../../CHANGELOG.md).
 
-## B. Owner decisions D1–D8
+### B. Owner decisions D1–D8
 
 None of these is decided by this report. "State" is what the candidate does today.
 
@@ -57,7 +112,7 @@ None of these is decided by this report. "State" is what the candidate does toda
 | D7 | Ruleset changes | Apply / defer | Not applied (settings, not code) | Apply ([owner actions](#owner-actions) 5) | KI-12: merges without checks | PRs wait for checks and review |
 | D8 | Template lint | Fix / leave | Fixed | Done | — | — |
 
-## C. Evidence
+### C. Evidence
 
 ### Checks on the candidate
 
@@ -136,7 +191,7 @@ Limits: one machine and one OS. Host programs not exercised: **Claude Code: not 
 candidate** (verified on 2.2.0-preview.1, 2026-12-07; its generated configuration is covered by tests);
 **Codex: not verified** (KI-06). Cursor and Windsurf: no adapter, no claim.
 
-## D. Security and privacy review
+### D. Security and privacy review
 
 Three different things, with different evidence:
 
@@ -163,7 +218,7 @@ Reviewed for this candidate:
 Not claimed: a third-party security review; Windows isolation (none exists); Codex hook behaviour on a
 signed-in Codex.
 
-## E. Release
+### E. Release
 
 | Requirement | State |
 |---|---|
@@ -181,7 +236,7 @@ Result at the time of writing: **RELEASE CANDIDATE**. Nothing was published, tag
 agent. The rows above describe the candidate before the owner's actions; [F](#f-published) records the
 publication.
 
-## F. Published
+### F. Published
 
 | Item | Value |
 |---|---|
@@ -234,7 +289,7 @@ approver, so separation of duties is NOT_MET, as declared in the record. No git 
 | 8 Revoke the old token | Reported done by the owner; cannot be checked without the owner's login |
 | 9 Release approval record | Done by the owner (#13) |
 
-## Owner actions
+### Owner actions
 
 One command or setting per blocker, in order. Steps 1–4 are on the candidate branch; review its diff first.
 
@@ -264,7 +319,7 @@ One command or setting per blocker, in order. Steps 1–4 are on the candidate b
    `releases/2.2.0-preview.2.json` yourself (see `releases/2.2.0-preview.1.json`), then run the release
    workflow on `main` with channel `preview`.
 
-## Debt roadmap
+### Debt roadmap
 
 Accepted debt only goes down (`--tighten`); none was added in this round.
 

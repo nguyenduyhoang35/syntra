@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0-preview.3] - 2026-12-09
+
 ### Added
 - `gate.findings` and `gates findings check|baseline|approve`: reads SARIF 2.1.0 reports of any linter, static
   analyser or project checker and fails only on findings that are new or more severe than
