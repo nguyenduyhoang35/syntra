@@ -11,7 +11,7 @@ machine that built the candidate (macOS 26.2 arm64, Node 24.21.0, npm 11.19.0) u
 | Engineering Integrity | **NOT READY** | The mechanism is built and tested (signed approvals, trusted CI, 38 bypass scenarios), but it protects nothing until the owner signs the first baseline and applies the GitHub settings ([owner actions](#owner-actions) 1–6). |
 | Technical Preview | **READY** (as a candidate) | Installs from the release tarball; the eleven product workflows behave as documented (31 steps; see C); every template script passes; the full suite passes. Open items are known issues with workarounds. |
 | Private Beta | **NOT ASSESSED** | Not in scope of this round. |
-| Release | **RELEASE CANDIDATE** | Not published. Publishing needs the owner: trusted publishing is not verified, the `npm-release` environment does not exist, the release approval record for 2.2.0-preview.2 is missing, and the candidate is not yet committed with CI green ([E](#e-release)). |
+| Release | **RELEASE CANDIDATE** | Not published. Publishing needs the owner: trusted publishing is not verified, the `npm-release` environment does not exist, the release approval record for 2.2.0-preview.2 is missing, and CI has not yet passed on the candidate ([E](#e-release)). |
 
 ## A. What this candidate changes
 
@@ -66,7 +66,7 @@ None of these is decided by this report. "State" is what the candidate does toda
 | Coverage | PASS (thresholds 80%): statements 90.99%, branches 81.37%, functions 94.40%, lines 94.21%; 1983 passed, 2 skipped. Low spots: `src/cli/spec-intel-commands.ts` 13.5% lines, `src/shared/ssh-signature.ts` 50% branches (error paths of `ssh-keygen`) | `vitest run --coverage` |
 | `foundation maintainability` (self) | PASS: 581 files, 0 new, 0 worsened, 138 accepted debt, 24 exempted | Without `--base`: growth against `main` needs the owner's signature (D1) |
 | Bypass scenarios | 38 scenarios, 55 cases pass; 12 mutations of the gate, all caught | [adversarial review](../audits/ENGINEERING-INTEGRITY-ADVERSARIAL.md) |
-| `release:check --channel preview` | BLOCKED (expected) | Blockers in [E](#e-release) |
+| `release:check --channel preview` | 17 checks PASS (build, typecheck, lint, coverage, catalog, evaluation regressions, `npm audit` 0 advisories, version, package contents, no secret, dist from source, files from the release commit, doc links, Node range, changelog, lockfile, channel); CI run NOT_VERIFIED; approval record missing | Blockers in [E](#e-release) |
 
 ### Template matrix
 
@@ -104,8 +104,8 @@ projects; its README says how to create them.
 **SHA-256 `d43be64831ad6b434d9dc9ec4b75ae4b826be6eb6d42a68be4d79409e22812fc`**. The tarball has no
 `src/`, no test directories outside templates, no `.env` file, no private key, and no local path other
 than an example in a comment; the token patterns found are the redaction rules. No lifecycle script of
-`create-syntra` runs on install. The hash will change when the candidate is committed and packed again
-from that commit.
+`create-syntra` runs on install. Packing again from commit `da28d36` gave the same SHA-256 (the release
+report and other docs are not in the package).
 
 Installed globally into an empty npm prefix with its own `HOME`, then run on a new git project with one
 `node:test` test. Claude Code and Codex are not installed on this machine.
@@ -167,7 +167,7 @@ signed-in Codex.
 | Version and changelog | `2.2.0-preview.2`, changelog section "release candidate, not published" |
 | Channel | Technical Preview, dist-tag `preview`; not Stable |
 | Package checks | PASS (contents, no private files); SHA-256 above |
-| Committed release commit | Not yet: the candidate is on a branch; `release:check` fails `package-committed` until it is committed and packed from that commit |
+| Committed release commit | `da28d36` on `engineering/integrity-system`; `release:check` confirms every published file is tracked |
 | CI on the candidate | Not yet run (branch not pushed when this was written) |
 | Release approval record `releases/2.2.0-preview.2.json` | Missing: 8 owner items (version, notes, CI, security, isolation, host delivery, evaluation, support window). Not created by the agent |
 | npm trusted publishing | **Not verified.** `release.yml` is ready (`id-token: write`, `npm publish --provenance`), but npm's side cannot be read without the owner's login |
