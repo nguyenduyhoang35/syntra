@@ -86,7 +86,7 @@ Progress over perfection. Continuous incremental improvement.
 - N+1 query patterns?
 - Unbounded operations (loops, queries)?
 - Missing pagination?
-- Unnecessary re-renders (React)?
+- Unnecessary re-renders of UI components?
 - Objects created in hot paths?
 - Missing indexes for queries?
 

@@ -53,7 +53,7 @@ docs(api): add Swagger annotations to user endpoints
 
 test(users): add unit tests for UserService.findById
 
-chore: upgrade express to v5.0.0
+chore: upgrade the logging library to v5.0.0
 ```
 
 ## Pull Request Rules

@@ -35,6 +35,14 @@ function coverageEcosystems(profile: ProjectProfile): Ecosystem[] {
   ];
 }
 
+/** Declared test runners and linters; Checkstyle runs through the build tool that declares it. */
+function declaredToolEcosystems(profile: ProjectProfile): Ecosystem[] {
+  const declared = new Set([...profile.testRunners, ...profile.linters]);
+  const checkstyleBuilds = declared.has('checkstyle') ? profile.buildTools.filter((tool) => tool === 'maven' || tool === 'gradle') : [];
+  const checkstyle = checkstyleBuilds.map((tool) => `checkstyle-${tool}` as Ecosystem);
+  return [...DECLARED_TOOLS.filter((tool) => declared.has(tool)), ...checkstyle];
+}
+
 /** The stacks a project's gates can use, in priority order (the first with a default command wins). */
 function stackEcosystems(profile: ProjectProfile): Set<Ecosystem> {
   const ecosystems = new Set<Ecosystem>();
@@ -52,7 +60,7 @@ function stackEcosystems(profile: ProjectProfile): Set<Ecosystem> {
   // Flutter before plain Dart: a Flutter app is tested and analysed with the flutter tool.
   if (profile.frameworks.includes('flutter')) ecosystems.add('flutter');
   else if (profile.languages.includes('dart')) ecosystems.add('dart');
-  for (const tool of DECLARED_TOOLS) if (profile.testRunners.includes(tool) || profile.linters.includes(tool)) ecosystems.add(tool);
+  for (const tool of declaredToolEcosystems(profile)) ecosystems.add(tool);
   // Android Lint after the declared linters, so ktlint or detekt win when the project uses them.
   if (profile.frameworks.includes('android') && profile.buildTools.includes('gradle')) ecosystems.add('android');
   return ecosystems;

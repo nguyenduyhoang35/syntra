@@ -116,6 +116,14 @@ describe('gate registry', () => {
     expect(commands({ ...android, 'build.gradle.kts': 'plugins { id("org.jlleitschuh.gradle.ktlint") }' })).toMatchObject({ 'gate.lint': './gradlew ktlintCheck' });
   });
 
+  it('should run Checkstyle when the Maven or Gradle build declares it', () => {
+    const lint = (tree: Record<string, string>) => resolveCommand(GATES.find((gate) => gate.id === 'gate.lint')!, projectFacts(writeTree(tree)), {}).command;
+
+    expect(lint({ 'pom.xml': '<project><build><plugins><plugin><artifactId>maven-checkstyle-plugin</artifactId></plugin></plugins></build></project>' })).toBe('mvn -q checkstyle:check');
+    expect(lint({ 'build.gradle': "plugins { id 'java'\n id 'checkstyle' }" })).toBe('./gradlew checkstyleMain');
+    expect(lint({ 'pom.xml': '<project><artifactId>plain</artifactId></project>' })).toBeNull();
+  });
+
   it('should reject malformed gate configuration', () => {
     expect(validateGateConfig({ gates: { 'gate.build': { command: '' } }, extra: 1 }).problems).toHaveLength(2);
     expect(validateGateConfig({ required: ['gate.lint'] })).toEqual({ config: { required: ['gate.lint'] }, problems: [] });

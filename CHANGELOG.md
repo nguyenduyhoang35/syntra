@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `.syntra/selection.json`: a project leaves out toolkit agents, skills, rules or workflows that fit its
+  stack but not its team, each with a reason. Setup and update refuse unknown ids, other kinds and empty
+  reasons, and list what is left out.
+- Gates: Checkstyle declared in a Maven or Gradle build is the lint command (`mvn -q checkstyle:check`,
+  `./gradlew checkstyleMain`).
+
+### Changed
+- Stack-aware content: the mobile agent is installed only for Android, iOS, Flutter and React Native
+  projects; the frontend, UI/UX and SEO agents only for JavaScript or TypeScript projects (and mobile
+  for UI/UX). Guidance for Prisma, TypeORM, NestJS, Express, Fastify, tRPC and React Native is installed
+  only for projects that use them, not for every JavaScript project.
+- Projects in other languages get SQL and database rules that name no ORM or database product.
+
+### Fixed
+- The database rule started with a stray `doc`.
+
 ## [2.2.0-preview.2] - 2026-12-08
 
 Technical Preview, npm dist-tag `preview`, published with provenance. Release report: docs/releases/TECHNICAL-PREVIEW-RELEASE-REPORT.md.

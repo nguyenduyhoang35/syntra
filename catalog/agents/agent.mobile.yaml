@@ -9,7 +9,12 @@ category: agent
 status: experimental
 dependencies: []
 requiredContext:
-  projectSignals: []
+  projectSignals:
+    - android
+    - ios
+    - flutter
+    - react-native
+    - expo
   files: []
 supportedAdapters:
   claude-code: native

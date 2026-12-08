@@ -81,7 +81,7 @@
   },
   {
     "path": ".agents/skills/code-review/SKILL.md",
-    "sha256": "efc48c7d86771fc01a28a36cf2a9cdcbc995cb0d4fbf2f8745aa9b5a379c67f4"
+    "sha256": "ef60dfd1acfa1db39dbfd31b266cff6010eb79b7f6d7176011c6de8b8bef97fb"
   },
   {
     "path": ".agents/skills/cpp-patterns/SKILL.md",
@@ -101,7 +101,7 @@
   },
   {
     "path": ".agents/skills/database/SKILL.md",
-    "sha256": "bd2c82451df856006f90002e4be592d64b1964c3484bed98c311ec750884e789"
+    "sha256": "f4a133077e352390061a732973cfd2ab19eacd306c81cda52991a7b8f8e1580a"
   },
   {
     "path": ".agents/skills/debug/SKILL.md",
@@ -225,7 +225,7 @@
   },
   {
     "path": ".agents/skills/sql-patterns/SKILL.md",
-    "sha256": "36095163c5755020a80b2adc203381ea6c0c5f814a67fdba07adc6515784bf28"
+    "sha256": "e97e789779b77a774c9e7a7d538affc5403c3cff30683dd2a0c672ed52975a5d"
   },
   {
     "path": ".agents/skills/swift-patterns/SKILL.md",
@@ -345,6 +345,6 @@
   },
   {
     "path": "AGENTS.md",
-    "sha256": "80451e581c10b3ace737feffbf37939fb201645d7612142f70bcdd2aebb78926"
+    "sha256": "573faf7c6f1c3cbcb536c52245b918f0800b996a79bc1dbf7386b48b479aa5a4"
   }
 ]
