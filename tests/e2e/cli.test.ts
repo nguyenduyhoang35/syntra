@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -76,6 +76,7 @@ describe('CLI — create', () => {
     const result = cli(cwd, ['api', '-t', 'backend', '-f', 'nestjs', '-y']);
 
     expect(result.status, result.stderr).toBe(0);
+    expect(result.stdout).toContain('npx prisma generate');
     const project = join(cwd, 'api');
     expect(existsSync(join(project, 'nest-cli.json'))).toBe(true);
     expect(existsSync(join(project, '.claude', 'agents', 'backend.md'))).toBe(true);
@@ -83,6 +84,20 @@ describe('CLI — create', () => {
     expect(manifestOf(project).profile).toBe('profile.standard');
     expect(lastCommit(project)).toBe('feat: initial project setup (backend/nestjs, standard)');
     expect(cli(project, ['doctor']).status).toBe(0);
+  });
+
+  // npm leaves every .gitignore out of a published package, so a template keeps it as `gitignore`.
+  it('should ship no template .gitignore and give every created project one that keeps .env out of git', () => {
+    const templates = readdirSync(join(REPO_ROOT, 'templates'), { withFileTypes: true }).filter((entry) => entry.isDirectory() && entry.name !== 'ui-configs');
+    expect(templates.filter((entry) => existsSync(join(REPO_ROOT, 'templates', entry.name, '.gitignore'))).map((entry) => entry.name)).toEqual([]);
+    const cwd = workdir();
+
+    expect(cli(cwd, ['api', '-t', 'backend', '-y']).status).toBe(0);
+
+    const project = join(cwd, 'api');
+    expect(read(join(project, '.gitignore'))).toMatch(/^\.env$/m);
+    expect(existsSync(join(project, 'gitignore'))).toBe(false);
+    expect(spawnSync('git', ['-C', project, 'ls-files', '.gitignore'], { encoding: 'utf8' }).stdout.trim()).toBe('.gitignore');
   });
 
   it('should honour --db sqlite', () => {
@@ -122,6 +137,30 @@ describe('CLI — create', () => {
     expect(existsSync(join(cwd, 'cx', '.codex', 'config.toml'))).toBe(true);
     expect(existsSync(join(cwd, 'cx', '.claude'))).toBe(false);
     expect(read(join(cwd, 'cx', 'package.json'))).toContain('"antd"');
+  });
+
+  // The generated components are type-checked by the new project's own strict tsconfig: nothing may opt out.
+  it.each(['shadcn', 'antd', 'chakra', 'semantic'])('should generate %s components the project type-checks', (ui) => {
+    const cwd = workdir();
+    const config = JSON.parse(read(join(REPO_ROOT, 'templates', 'ui-configs', ui, 'config.json'))) as { files: Array<{ dest: string }> };
+
+    const created = cli(cwd, ['app', '-t', 'frontend', '-f', 'vite', '-u', ui, '-y']);
+    expect(created.status).toBe(0);
+    expect(created.stdout).not.toContain('prisma');
+
+    const project = join(cwd, 'app');
+    const tsconfig = JSON.parse(read(join(project, 'tsconfig.json'))) as { compilerOptions: { strict: boolean }; include: string[] };
+    expect(tsconfig.compilerOptions.strict).toBe(true);
+    expect(tsconfig.include).toEqual(['src']);
+    const generated = config.files.flatMap(({ dest }) => {
+      const path = join(project, dest);
+      return statSync(path).isDirectory() ? readdirSync(path).map((name) => join(path, name)) : [path];
+    });
+    expect(generated.length).toBeGreaterThan(0);
+    for (const file of generated) {
+      expect(file.startsWith(join(project, 'src'))).toBe(true);
+      expect(read(file), file).not.toMatch(/@ts-(nocheck|ignore|expect-error)/);
+    }
   });
 
   it('should point to setup when the directory already exists', () => {

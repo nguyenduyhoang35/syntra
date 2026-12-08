@@ -3,7 +3,8 @@ import { join } from 'node:path';
 import type { ProjectProfile } from '../core/contracts';
 import { detectProject, NODE_LOCKFILES } from '../core/project-detection';
 import { readManifest, MANIFEST_PATH } from '../installer';
-import { type BaselineCache, GATES, gateReportErrors, resolveCommand, runGates, renderGateReport, validateGateConfig, type Ecosystem, type GateConfig, type GateReport, type ProjectFacts } from '../quality';
+import { MAINTAINABILITY_CONFIG_PATH } from '../core/maintainability';
+import { type BaselineCache, GATES, gateReportErrors, MAINTAINABILITY_GATE_ID, resolveCommand, runGates, renderGateReport, validateGateConfig, type Ecosystem, type GateConfig, type GateReport, type ProjectFacts } from '../quality';
 import { foundationSource } from './foundation';
 import { Registry, SchemaValidator, validateCatalog } from '../registry';
 import { readProjectFile, writeProjectFile } from '../shared/project-fs';
@@ -90,14 +91,18 @@ export function readGateConfig(root: string): GateConfig {
   return config;
 }
 
-/** Required gates = the profile's gates (installed profile, else the given one) plus configured extras. */
+/**
+ * Required gates = the profile's gates (installed profile, else the given one), configured extras and,
+ * once a project keeps .syntra/maintainability.json, gate.maintainability: adopting it makes it binding.
+ */
 export function requiredGates(root: string, profileId: string | undefined, config: GateConfig): { profile: string; gates: string[] } {
   const installed = existsSync(join(root, MANIFEST_PATH)) ? readManifest(root)?.profile : undefined;
   const id = profileId ?? installed ?? 'profile.standard';
   const report = validateCatalog(join(PACKAGE_ROOT, 'catalog'));
   const profile = new Registry(report.entries).get(id);
   if (profile?.kind !== 'Profile') throw new Error(`Unknown profile "${id}"`);
-  return { profile: id, gates: [...new Set([...profile.gates, ...(config.required ?? [])])] };
+  const adopted = existsSync(join(root, MAINTAINABILITY_CONFIG_PATH)) ? [MAINTAINABILITY_GATE_ID] : [];
+  return { profile: id, gates: [...new Set([...profile.gates, ...(config.required ?? []), ...adopted])] };
 }
 
 export interface GateRunOptions {

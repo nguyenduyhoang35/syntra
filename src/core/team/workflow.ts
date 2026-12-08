@@ -29,7 +29,7 @@ export interface ModeDefinition {
 
 const stage = (id: string, title: string, roles: string[], workflow: string | null, commands: string[], gates: string[], exit: string): Stage => ({ id, title, roles, workflow, commands, gates, exit });
 
-const REVIEW = stage('review', 'Independent review', ['code-reviewer'], 'wf.review', ['foundation status', 'gates run'], ['gate.foundation-provenance'], 'No blocking review note; applied foundation code unchanged or its edits explained');
+const REVIEW = stage('review', 'Independent review', ['code-reviewer'], 'wf.review', ['foundation status', 'foundation maintainability', 'gates run'], ['gate.foundation-provenance', 'gate.maintainability'], 'No blocking review note (the engineering-integrity review questions answered); no maintainability finding new or worse; applied foundation code unchanged or its edits explained');
 const VERIFY = (extra: string[] = []) => stage('verify', 'Verify with evidence', ['qa-engineer'], 'wf.test', ['spec verify', 'gates run'], ['gate.build', 'gate.unit-tests', 'gate.lint', 'gate.typecheck', ...extra], 'Every listed gate PASS; NOT_VERIFIED is reported, never counted as done');
 
 export const MODES: readonly ModeDefinition[] = [
@@ -96,8 +96,8 @@ export const MODES: readonly ModeDefinition[] = [
     mode: 'refactor',
     when: 'Structure changes with no behaviour change.',
     stages: [
-      stage('baseline', 'Record behaviour and checks before', ['software-architect'], null, ['foundation check', 'gates run'], ['gate.unit-tests'], 'Tests pass and check results recorded before any edit'),
-      stage('refactor', 'Change structure in small steps', ['software-architect', 'backend-engineer', 'frontend-engineer'], 'wf.simplify', ['run'], ['gate.no-regression', 'gate.coverage-no-drop'], 'Same tests pass; coverage did not drop'),
+      stage('baseline', 'Record behaviour and checks before', ['software-architect'], null, ['foundation check', 'foundation maintainability', 'gates run'], ['gate.unit-tests'], 'Tests pass; check and maintainability results recorded before any edit'),
+      stage('refactor', 'Change structure in small steps', ['software-architect', 'backend-engineer', 'frontend-engineer'], 'wf.simplify', ['run', 'foundation maintainability --tighten'], ['gate.no-regression', 'gate.coverage-no-drop', 'gate.maintainability'], 'Same tests pass; coverage did not drop; no maintainability finding worse, improved ones tightened'),
       VERIFY(['gate.foundation-standards']),
       REVIEW,
     ],

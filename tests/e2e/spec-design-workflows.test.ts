@@ -1,7 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { chmodSync, copyFileSync, existsSync, mkdirSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
-import { delimiter, dirname, join } from 'node:path';
+import { chmodSync, existsSync, mkdirSync, readFileSync, symlinkSync, unlinkSync, writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { checkDesign, initDesign } from '../../src/app/design';
 import { approveRun, createRun, deliverRun, loadRun, recordEvent, reportRun, verifyStep } from '../../src/app/runs';
@@ -9,6 +9,7 @@ import { runPlan } from '../../src/app/plan';
 import { runSetup } from '../../src/app/setup';
 import { checkSpec, clarify, planSpec, specify, specTasks, verifySpec } from '../../src/app/spec';
 import type { ExecutionPlan } from '../../src/core/execution';
+import { installFakeHosts } from '../helpers/fake-hosts';
 import { writeTree } from '../helpers/fs-tree';
 import { usableBrowser } from '../helpers/browser';
 import { REPO_ROOT } from '../helpers/repo-root';
@@ -108,15 +109,6 @@ const REQUIREMENTS = `## Requirements
 - Stacking several codes.
 `;
 
-function installFakeHosts(): void {
-  const bin = writeTree({});
-  for (const name of ['codex', 'claude']) {
-    copyFileSync(join(REPO_ROOT, 'tests', 'helpers', 'fake-host.cjs'), join(bin, name));
-    chmodSync(join(bin, name), 0o755);
-  }
-  process.env.PATH = `${bin}${delimiter}${originalPath}`;
-}
-
 const RESTRICTED = { profile: 'restricted', network: { mode: 'deny-all' }, passEnv: ['FAKE_HOST_MODE', 'FAKE_HOST_WRITE_PATH', 'FAKE_HOST_WRITE_CONTENT'] } as const;
 
 function deliver(root: string, plan: ExecutionPlan, host: 'codex' | 'claude-code', mode: string, restricted = false) {
@@ -153,7 +145,7 @@ function specifiedShop(): { root: string; git: (...args: string[]) => string } {
 }
 
 describe.skipIf(process.platform === 'win32')('workflow 1: request → verified delivery', () => {
-  beforeEach(installFakeHosts);
+  beforeEach(() => installFakeHosts(originalPath));
   afterEach(() => {
     process.env.PATH = originalPath;
     delete process.env.FAKE_HOST_MODE;
@@ -410,7 +402,7 @@ describe('spec and design commands', () => {
 });
 
 describe.runIf(process.platform === 'darwin')('restricted sandbox (macOS Seatbelt): spec and design workflows', () => {
-  beforeEach(installFakeHosts);
+  beforeEach(() => installFakeHosts(originalPath));
   afterEach(() => {
     process.env.PATH = originalPath;
     for (const name of ['FAKE_HOST_MODE', 'FAKE_HOST_WRITE_PATH', 'FAKE_HOST_WRITE_CONTENT']) delete process.env[name];

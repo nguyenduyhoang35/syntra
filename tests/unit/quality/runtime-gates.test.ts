@@ -1,13 +1,13 @@
-import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { spawn } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:net';
 import { tmpdir } from 'node:os';
-import { dirname, join } from 'node:path';
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { BrowserSession, RuntimeGates, runGates, type GateConfig, type GateRecord, type GateRunContext } from '../../../src/quality';
 import { gateById } from '../../../src/quality/gates';
 import { SchemaValidator } from '../../../src/registry';
-import { writeTree } from '../../helpers/fs-tree';
+import { gitRepository } from '../../helpers/git-repository';
 import { usableBrowser } from '../../helpers/browser';
 import type { JourneyResult } from '../../../src/quality';
 import { REPO_ROOT } from '../../helpers/repo-root';
@@ -15,19 +15,7 @@ import { REPO_ROOT } from '../../helpers/repo-root';
 const validator = new SchemaValidator(join(REPO_ROOT, 'catalog', 'schemas'));
 const browser = usableBrowser();
 
-function repository(files: Record<string, string>) {
-  const root = writeTree(files, 'runtime-gates-');
-  const git = (...args: string[]) => spawnSync('git', ['-C', root, '-c', 'user.email=t@example.invalid', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', ...args], { encoding: 'utf8' });
-  git('init', '-q');
-  git('checkout', '-q', '-b', 'main');
-  git('add', '.');
-  git('commit', '-qm', 'base', '--allow-empty');
-  const write = (path: string, content: string) => {
-    mkdirSync(dirname(join(root, path)), { recursive: true });
-    writeFileSync(join(root, path), content);
-  };
-  return { root, git, write };
-}
+const repository = (files: Record<string, string>) => gitRepository(files, 'runtime-gates-');
 
 function context(root: string, config: GateConfig, evidence: Map<string, string>): GateRunContext {
   return {
@@ -131,6 +119,15 @@ const FORM = `<!doctype html><html lang="en"><head><title>Sign in</title></head>
   if (location.hash !== '#quiet' && n === 'boom') console.error('render failed for', n);
 });</script></body></html>`;
 
+const WIDGETS = `<!doctype html><html lang="en"><head><title>Widgets</title></head><body>
+<select id="kind"><option value="a">Civil</option><option value="b">Criminal</option><option value="c">Broken</option></select>
+<input id="note" value="old"><button id="go" type="button">Go</button><p id="out"></p>
+<script>document.getElementById('go').addEventListener('click', function () {
+  var k = document.getElementById('kind').value, n = document.getElementById('note').value;
+  document.getElementById('out').textContent = 'kind=' + k + ' note=[' + n + ']';
+  if (k === 'c') setTimeout(function () { throw new Error('kaboom'); });
+});</script></body></html>`;
+
 /** A journey summary as the gate stores it. */
 type Stored = Omit<JourneyResult, 'screenshots'> & { screenshots: Array<{ artifact: string; checksum: string }> };
 
@@ -214,6 +211,19 @@ describe.skipIf(!browser)('gate.runtime-journey (P2, real headless Chrome)', () 
     const failed = await gate(root, 'gate.runtime-journey');
     expectGate(failed.record, 'FAIL', 'sign-in: step "expect text "Welcome"" failed: the text did not appear within 500 ms');
     expect((JSON.parse(failed.evidence.get('gate.runtime-journey/sign-in.json')!) as Stored).steps.map((step) => step.status)).toEqual(['PASS', 'PASS', 'PASS', 'FAIL', 'NOT_RUN']);
+  });
+
+  it('should choose a select option by value or text, clear a field, and FAIL on a missing option or an uncaught exception', async () => {
+    const { root, write } = repository({ 'widgets.html': WIDGETS });
+    const journeyRecord = async () => (await gate(root, 'gate.runtime-journey')).record;
+    write('.syntra/journeys/widgets.json', journey('widgets', [{ goto: 'widgets.html' }, { fill: '#kind', value: 'Criminal' }, { fill: '#note', value: '' }, { click: '#go' }, { expectText: 'kind=b note=[]' }]));
+    expectGate(await journeyRecord(), 'PASS', '1 journey(s), 5 step(s) passed');
+
+    write('.syntra/journeys/widgets.json', journey('widgets', [{ goto: 'widgets.html' }, { fill: '#kind', value: 'Family' }]));
+    expectGate(await journeyRecord(), 'FAIL', 'step "fill #kind" failed: #kind has no such option');
+
+    write('.syntra/journeys/widgets.json', journey('widgets', [{ goto: 'widgets.html' }, { fill: '#kind', value: 'c' }, { click: '#go' }, { expectText: 'kind=c' }]));
+    expectGate(await journeyRecord(), 'FAIL', 'widgets: console: uncaught: Error: kaboom');
   });
 
   it('should FAIL on a console error even when every step passes, unless the journey accepts it', async () => {

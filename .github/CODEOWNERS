@@ -1,0 +1,16 @@
+# Changes to what gate.maintainability accepts, to the gate itself, and to the checks and workflows that
+# hold it need the owner's review. It takes effect when the branch ruleset requires review from code owners;
+# the same paths are `protected` in .syntra/maintainability.json, so changing them also needs a signed approval.
+/.syntra/ @nguyenduyhoang35
+/docs/engineering/tech-debt-register.md @nguyenduyhoang35
+/.github/ @nguyenduyhoang35
+/catalog/policies/ @nguyenduyhoang35
+/scripts/trust-root.cjs @nguyenduyhoang35
+/src/core/maintainability/ @nguyenduyhoang35
+/src/quality/maintainability-gate.ts @nguyenduyhoang35
+/src/app/maintainability.ts @nguyenduyhoang35
+/src/cli/maintainability-commands.ts @nguyenduyhoang35
+/src/shared/git-revision.ts @nguyenduyhoang35
+/src/shared/ssh-signature.ts @nguyenduyhoang35
+/tests/security/ @nguyenduyhoang35
+/tests/architecture/ @nguyenduyhoang35

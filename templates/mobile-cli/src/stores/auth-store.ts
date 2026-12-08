@@ -47,8 +47,6 @@ export const useAuthStore = create<AuthState>()(
   )
 );
 
-export const useIsAuthenticated = () =>
-  useAuthStore((state) => !!state.token);
+export const useIsAuthenticated = () => useAuthStore((state) => !!state.token);
 
-export const useCurrentUser = () =>
-  useAuthStore((state) => state.user);
+export const useCurrentUser = () => useAuthStore((state) => state.user);

@@ -4,6 +4,7 @@ import { parse as parseYaml } from 'yaml';
 import { analyzeSpec, parseChange, parseSpec, readLockJson, reviewChange, specDigest, type ChangeDoc, type LockContext, type SpecState, type SpecTask } from '../core/spec';
 import { isRefusal, readProjectFile } from '../shared/project-fs';
 import type { EvidenceSink, GateEvidenceItem, GateOutcome } from './engine';
+import { gateOutcome } from './outcome';
 import { GATES, type GateDefinition } from './gates';
 import { listing, lockedSpecs, SPECS_DIR, type LockedSpec } from './spec-locks';
 
@@ -41,7 +42,6 @@ export interface ActiveChange {
 
 const LISTED = 10;
 const list = (items: string[]) => `${items.slice(0, LISTED).join('; ')}${items.length > LISTED ? `; … ${items.length - LISTED} more` : ''}`;
-const result = (status: GateOutcome['status'], reason: string | null, command: string, evidence: GateEvidenceItem[], checksum: string | null = null): GateOutcome => ({ status, reason, command, exitCode: null, evidence, checksum });
 
 
 const text = (root: string, path: string): string | null => readProjectFile(root, path)?.toString('utf8') ?? null;
@@ -122,8 +122,8 @@ export class SpecGates {
 
   private specs(command: string): { specs: LockedSpec[] } | { outcome: GateOutcome } {
     const { specs, bad } = lockedSpecs(this.ctx.root);
-    if (bad.length) return { outcome: result('NOT_VERIFIED', `unreadable spec lock(s): ${bad.join(', ')}; run spec plan again`, command, []) };
-    if (!specs.length) return { outcome: result('NOT_VERIFIED', `no locked spec (${SPECS_DIR}/<id>/spec.lock.json); write one with spec specify and lock it with spec plan`, command, []) };
+    if (bad.length) return { outcome: gateOutcome({ status: 'NOT_VERIFIED', reason: `unreadable spec lock(s): ${bad.join(', ')}; run spec plan again`, command, evidence: [] }) };
+    if (!specs.length) return { outcome: gateOutcome({ status: 'NOT_VERIFIED', reason: `no locked spec (${SPECS_DIR}/<id>/spec.lock.json); write one with spec specify and lock it with spec plan`, command, evidence: [] }) };
     return { specs };
   }
 
@@ -153,7 +153,7 @@ export class SpecGates {
     const found = this.specs(command);
     if ('outcome' in found) return found.outcome;
     const contracts = found.specs.flatMap(({ id, lock }) => (lock.contracts ?? []).map((contract) => ({ spec: id, ...contract })));
-    if (!contracts.length) return result('NOT_VERIFIED', 'no locked spec names a contract (## Contracts: - C-001: openapi <path>)', command, []);
+    if (!contracts.length) return gateOutcome({ status: 'NOT_VERIFIED', reason: 'no locked spec names a contract (## Contracts: - C-001: openapi <path>)', command, evidence: [] });
     const rows = contracts.map((contract) => {
       let content: Buffer | null = null;
       try {
@@ -200,7 +200,7 @@ export class SpecGates {
   private changes(definition: GateDefinition): GateOutcome {
     const command = 'built-in: review and lock of every active change';
     const changes = activeChanges(this.ctx.root);
-    if (!changes.length) return result('NOT_VERIFIED', `no active change (${SPECS_DIR}/<spec>/changes/<id>/change.md); create one with spec change propose`, command, []);
+    if (!changes.length) return gateOutcome({ status: 'NOT_VERIFIED', reason: `no active change (${SPECS_DIR}/<spec>/changes/<id>/change.md); create one with spec change propose`, command, evidence: [] });
     const rows = changes.map((item) => {
       const label = `${item.spec}/${item.id}`;
       const parsed = parseChange(item.text);
@@ -229,7 +229,7 @@ export class SpecGates {
     const status: GateOutcome['status'] = failed.length ? 'FAIL' : open.length ? 'NOT_VERIFIED' : 'PASS';
     const shown = [...failed, ...open].map((row) => `${row.id}: ${row.detail}`);
     const reason = `${rows.length - failed.length - open.length}/${rows.length} ${what}${shown.length ? `; ${list(shown)}` : ''}`;
-    return result(status, reason, command, items, checksumOf(rows));
+    return gateOutcome({ status, reason, command, evidence: items, checksum: checksumOf(rows) });
   }
 }
 

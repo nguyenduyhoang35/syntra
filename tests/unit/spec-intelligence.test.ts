@@ -265,6 +265,15 @@ describe('Spec intelligence: constitution', () => {
     expect(constitution.principles.filter((principle) => principle.level === 'MUST').length).toBeGreaterThanOrEqual(4);
   });
 
+  it('should carry the engineering integrity principles, keeping the ids of the earlier ones', () => {
+    const { principles } = parseConstitution(draftConstitution('shop', { languages: ['typescript'], testRunners: ['vitest'], ui: false })).constitution;
+
+    expect(principles.slice(0, 6).map((principle) => principle.level)).toEqual(['MUST', 'MUST', 'MUST', 'MUST', 'SHOULD', 'SHOULD']);
+    expect(principles.slice(6).map(({ id, level }) => `${id} ${level}`)).toEqual(['P-007 MUST', 'P-008 SHOULD']);
+    expect(principles[6]?.text).toContain('No check is weakened to reach green');
+    expect(principles[7]?.text).toContain('gate.maintainability');
+  });
+
   it('should report a malformed principle and a duplicate id', () => {
     const codes = parseConstitution('# Constitution: x\n\n- P-001 [MUST]: a\n- P-001 [SHOULD]: b\n- P-2: c\n').problems.map((problem) => problem.code);
 

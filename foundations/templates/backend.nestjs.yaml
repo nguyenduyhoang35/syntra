@@ -170,4 +170,4 @@ create:
 docs: backend.nestjs.md
 test:
   toolchain: node
-  command: npm install --ignore-scripts --no-audit --no-fund && npx --no-install prisma generate && npx --no-install tsc --noEmit && npm run build
+  command: npm install --ignore-scripts --no-audit --no-fund && npx --no-install prisma generate && npx --no-install tsc --noEmit && npm run lint && npm test -- --ci && npm run build

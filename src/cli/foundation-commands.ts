@@ -18,6 +18,7 @@ import {
 } from '../app/foundation';
 import { FOUNDATION_KINDS, reviewStatus, type Candidate, type FoundationEntry, type FoundationKind } from '../core/foundation';
 import { single, UsageError, type ParsedArgs } from './args';
+import { commandMaintainability } from './maintainability-commands';
 
 interface IO {
   cwd: string;
@@ -25,7 +26,7 @@ interface IO {
 }
 
 export const FOUNDATION_USAGE =
-  'foundation list|search <words>|show <id>|validate|facts|select --task "…"|verify [id…] [--kind template] [--record]|adopt <std…>|check [std…]|apply <impl> [--to dir] [--dry-run]|status   (--json, --project dir, --kind k, --allow-unverified, --force)';
+  'foundation list|search <words>|show <id>|validate|facts|select --task "…"|verify [id…] [--kind template] [--record]|adopt <std…>|check [std…]|apply <impl> [--to dir] [--dry-run]|status|maintainability [--base ref [--candidate sha] [--repository id] [--trust-root file]] [--tighten|--accept --reason "why"|--approve --base ref --by principal --key ssh-key --reason "why"]   (--json, --project dir, --kind k, --allow-unverified, --force)';
 
 const json = (io: IO, value: unknown) => io.write(`${JSON.stringify(value, null, 2)}\n`);
 
@@ -88,119 +89,158 @@ async function verify(io: IO, args: ParsedArgs, ids: string[]): Promise<number> 
   return results.some((evidence) => evidence.status === 'FAIL') ? 1 : 0;
 }
 
+interface ActionContext {
+  io: IO;
+  args: ParsedArgs;
+  root: string;
+  asJson: boolean;
+  /** The positionals after the action. */
+  rest: string[];
+}
+
+function listEntries({ io, args, asJson }: ActionContext): number {
+  const entries = foundationRegistry().registry.list(kindOf(args));
+  if (asJson) return (json(io, entries.map((entry) => ({ id: entry.id, kind: entry.kind, name: entry.name, version: entry.version, lifecycle: entry.lifecycle, category: entry.category, reviewStatus: reviewStatus(entry) }))), 0);
+  for (const entry of entries) io.write(`${describe(entry)}\n`);
+  io.write(`${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}\n`);
+  return 0;
+}
+
+function searchEntries({ io, args, asJson, rest }: ActionContext): number {
+  const query = single(args, 'query') ?? rest.join(' ');
+  if (!query.trim()) throw new UsageError('Usage: foundation search <words>');
+  const { registry } = foundationRegistry();
+  const hits = registry.search(query, { ...(kindOf(args) ? { kind: kindOf(args)! } : {}), limit: 10 });
+  if (asJson) return (json(io, hits), 0);
+  for (const hit of hits) io.write(`${hit.score.toFixed(2).padStart(6)}  ${describe(registry.get(hit.id)!)}\n`);
+  if (!hits.length) io.write('No match.\n');
+  return 0;
+}
+
+function showEntry({ io, asJson, rest }: ActionContext): number {
+  if (!rest[0]) throw new UsageError('Usage: foundation show <id>');
+  return show(io, rest[0], asJson);
+}
+
+function validateRegistry({ io, asJson }: ActionContext): number {
+  const { registry, diagnostics } = foundationRegistry();
+  if (asJson) return (json(io, { entries: registry.list().length, diagnostics }), diagnostics.some((item) => item.severity === 'error') ? 1 : 0);
+  for (const item of diagnostics) io.write(`${item.severity.toUpperCase()} ${item.code} ${item.file}${item.id ? ` (${item.id})` : ''}: ${item.message}\n`);
+  const errors = diagnostics.filter((item) => item.severity === 'error').length;
+  io.write(`${registry.list().length} entries, ${errors} error(s), ${diagnostics.length - errors} warning(s)\n`);
+  return errors ? 1 : 0;
+}
+
+function printFacts({ io, root, asJson }: ActionContext): number {
+  const facts = projectFacts(root);
+  if (asJson) return (json(io, facts), 0);
+  io.write(`Languages: ${facts.languages.join(', ') || 'none detected'}\nFrameworks: ${facts.frameworks.map((name) => `${name}${facts.versions[name] ? ` ${facts.versions[name]}` : ''}`).join(', ') || 'none detected'}\nLicense: ${facts.license ?? 'not declared'}\n`);
+  io.write(`Architecture (heuristic): ${facts.architectures.map((style) => `${style.style} ${Math.round(style.confidence * 100)}% (${style.evidence.join('; ')})`).join(', ') || 'unknown'}\n`);
+  return 0;
+}
+
+function selectEntries({ io, args, root, asJson, rest }: ActionContext): number {
+  const task = single(args, 'task') ?? rest.join(' ');
+  if (!task.trim()) throw new UsageError('Usage: foundation select --task "what to build" [--project dir]');
+  const selection = selectForTask(root, task, { allowUnverified: args.switches.has('allow-unverified') });
+  if (asJson) return (json(io, selection), 0);
+  io.write(`Task: ${task}\nProject: ${selection.facts.languages.join(', ') || 'no language detected'}${selection.facts.frameworks.length ? ` · ${selection.facts.frameworks.join(', ')}` : ''}\n`);
+  io.write(`\nRecommended (${selection.recommended.length}):\n`);
+  for (const candidate of selection.recommended) printCandidate(io, candidate);
+  if (!selection.recommended.length) io.write('  none: no verified implementation fits; build it, following the standards below\n');
+  io.write(`\nStandards to follow (${selection.standards.length}):\n`);
+  for (const candidate of selection.standards) io.write(`  ${candidate.id} — ${candidate.name}\n`);
+  if (selection.rejected.length) {
+    io.write(`\nNot usable (${selection.rejected.length}):\n`);
+    for (const candidate of selection.rejected) printCandidate(io, candidate, true);
+  }
+  return 0;
+}
+
+function adopt({ io, root, asJson, rest }: ActionContext): number {
+  if (!rest.length) throw new UsageError('Usage: foundation adopt <standard-id…>');
+  const result = adoptStandards(root, rest);
+  if (asJson) return (json(io, result), 0);
+  io.write(`Adopted ${result.adopted.join(', ') || 'nothing new'}${result.already.length ? `; already adopted ${result.already.join(', ')}` : ''}\n`);
+  return 0;
+}
+
+function check({ io, root, asJson, rest }: ActionContext): number {
+  const report = checkStandards(root, rest);
+  if (asJson) return (json(io, report), report.status === 'FAIL' ? 1 : 0);
+  if (!report.standards.length) {
+    io.write('No standard to check: name some, or adopt them with foundation adopt.\n');
+    return 0;
+  }
+  for (const result of report.results) {
+    io.write(`${result.status.padEnd(13)} ${result.standard} ${result.check}${result.severity === 'warning' ? ' (warning)' : ''}: ${result.reason}\n`);
+    for (const finding of result.findings.slice(0, 10)) io.write(`      ${finding.file}${finding.line ? `:${finding.line}` : ''} ${finding.message}\n`);
+  }
+  io.write(`${report.status}: ${report.counts.PASS} pass, ${report.counts.FAIL} fail, ${report.counts.NOT_VERIFIED} not verified\n`);
+  return report.status === 'FAIL' ? 1 : 0;
+}
+
+type ApplyPlan = ReturnType<typeof planApply>;
+
+const isBlocked = (plan: ApplyPlan): boolean => plan.refusals.length > 0 || plan.conflicts.length > 0;
+
+function printApplyPlan(io: IO, plan: ApplyPlan): void {
+  for (const write of plan.writes) io.write(`  ${write.action === 'create' ? 'create' : 'same  '} ${write.path}  ← ${write.from}\n`);
+  for (const path of plan.conflicts) io.write(`  conflict ${path}: exists with other content; move it or apply --to another directory\n`);
+  for (const refusal of plan.refusals) io.write(`  refused: ${refusal}\n`);
+  for (const caution of plan.cautions) io.write(`  caution: ${caution}\n`);
+}
+
+function apply({ io, args, root, asJson, rest }: ActionContext): number {
+  if (!rest[0]) throw new UsageError('Usage: foundation apply <implementation-id> [--to dir] [--dry-run]');
+  const target = single(args, 'to');
+  const plan = planApply(root, rest[0], { ...(target ? { target } : {}), allowUnverified: args.switches.has('allow-unverified'), force: args.switches.has('force') });
+  if (asJson && args.switches.has('dry-run')) return (json(io, plan), isBlocked(plan) ? 1 : 0);
+  printApplyPlan(io, plan);
+  if (isBlocked(plan)) return 1;
+  if (args.switches.has('dry-run')) {
+    io.write('Dry run: nothing written.\n');
+    return 0;
+  }
+  const result = applyFoundation(root, plan);
+  if (asJson) return (json(io, result), 0);
+  io.write(`Applied ${plan.order.join(', ')} (${result.transactionId}). Undo with rollback. Run the project's tests next.\n`);
+  return 0;
+}
+
+function status({ io, root, asJson }: ActionContext): number {
+  const lock = readFoundationsLock(root);
+  const drift = appliedDrift(root);
+  const upgrades = projectUpgrades(root);
+  if (asJson) return (json(io, { lock, drift, upgrades }), 0);
+  io.write(`Standards adopted (${lock.standards.length}): ${lock.standards.map((item) => item.id).join(', ') || 'none'}\n`);
+  io.write(`Implementations applied (${lock.implementations.length}):\n`);
+  for (const item of lock.implementations) io.write(`  ${item.id} ${item.version} (${item.license}) in ${item.target}, ${item.files.length} file(s)\n`);
+  for (const item of drift) io.write(`  ${item.state} since apply: ${item.path} (${item.id})\n`);
+  for (const advice of upgrades.filter((item) => item.action !== 'none')) io.write(`  ${advice.action} ${advice.id} ${advice.installed}${advice.available ? ` → ${advice.available}` : ''}: ${advice.reason}\n`);
+  return 0;
+}
+
+const ACTIONS = new Map<string, (context: ActionContext) => number | Promise<number>>([
+  ['list', listEntries],
+  ['search', searchEntries],
+  ['show', showEntry],
+  ['validate', validateRegistry],
+  ['facts', printFacts],
+  ['select', selectEntries],
+  ['verify', ({ io, args, rest }) => verify(io, args, rest)],
+  ['adopt', adopt],
+  ['check', check],
+  ['apply', apply],
+  ['status', status],
+  ['maintainability', ({ io, args, root }) => commandMaintainability(args, io, root)],
+]);
+
 /** `foundation`: the Base Code / Base Source Code registry, selection for a task, and what a project uses. */
 export async function commandFoundation(args: ParsedArgs, io: IO): Promise<number> {
   const root = resolve(io.cwd, single(args, 'project') ?? '.');
-  const asJson = args.switches.has('json');
   const [action, ...rest] = args.positionals;
-  switch (action) {
-    case 'list': {
-      const entries = foundationRegistry().registry.list(kindOf(args));
-      if (asJson) return (json(io, entries.map((entry) => ({ id: entry.id, kind: entry.kind, name: entry.name, version: entry.version, lifecycle: entry.lifecycle, category: entry.category, reviewStatus: reviewStatus(entry) }))), 0);
-      for (const entry of entries) io.write(`${describe(entry)}\n`);
-      io.write(`${entries.length} entr${entries.length === 1 ? 'y' : 'ies'}\n`);
-      return 0;
-    }
-    case 'search': {
-      const query = single(args, 'query') ?? rest.join(' ');
-      if (!query.trim()) throw new UsageError('Usage: foundation search <words>');
-      const { registry } = foundationRegistry();
-      const hits = registry.search(query, { ...(kindOf(args) ? { kind: kindOf(args)! } : {}), limit: 10 });
-      if (asJson) return (json(io, hits), 0);
-      for (const hit of hits) io.write(`${hit.score.toFixed(2).padStart(6)}  ${describe(registry.get(hit.id)!)}\n`);
-      if (!hits.length) io.write('No match.\n');
-      return 0;
-    }
-    case 'show':
-      if (!rest[0]) throw new UsageError('Usage: foundation show <id>');
-      return show(io, rest[0], asJson);
-    case 'validate': {
-      const { registry, diagnostics } = foundationRegistry();
-      if (asJson) return (json(io, { entries: registry.list().length, diagnostics }), diagnostics.some((item) => item.severity === 'error') ? 1 : 0);
-      for (const item of diagnostics) io.write(`${item.severity.toUpperCase()} ${item.code} ${item.file}${item.id ? ` (${item.id})` : ''}: ${item.message}\n`);
-      const errors = diagnostics.filter((item) => item.severity === 'error').length;
-      io.write(`${registry.list().length} entries, ${errors} error(s), ${diagnostics.length - errors} warning(s)\n`);
-      return errors ? 1 : 0;
-    }
-    case 'facts': {
-      const facts = projectFacts(root);
-      if (asJson) return (json(io, facts), 0);
-      io.write(`Languages: ${facts.languages.join(', ') || 'none detected'}\nFrameworks: ${facts.frameworks.map((name) => `${name}${facts.versions[name] ? ` ${facts.versions[name]}` : ''}`).join(', ') || 'none detected'}\nLicense: ${facts.license ?? 'not declared'}\n`);
-      io.write(`Architecture (heuristic): ${facts.architectures.map((style) => `${style.style} ${Math.round(style.confidence * 100)}% (${style.evidence.join('; ')})`).join(', ') || 'unknown'}\n`);
-      return 0;
-    }
-    case 'select': {
-      const task = single(args, 'task') ?? rest.join(' ');
-      if (!task.trim()) throw new UsageError('Usage: foundation select --task "what to build" [--project dir]');
-      const selection = selectForTask(root, task, { allowUnverified: args.switches.has('allow-unverified') });
-      if (asJson) return (json(io, selection), 0);
-      io.write(`Task: ${task}\nProject: ${selection.facts.languages.join(', ') || 'no language detected'}${selection.facts.frameworks.length ? ` · ${selection.facts.frameworks.join(', ')}` : ''}\n`);
-      io.write(`\nRecommended (${selection.recommended.length}):\n`);
-      for (const candidate of selection.recommended) printCandidate(io, candidate);
-      if (!selection.recommended.length) io.write('  none: no verified implementation fits; build it, following the standards below\n');
-      io.write(`\nStandards to follow (${selection.standards.length}):\n`);
-      for (const candidate of selection.standards) io.write(`  ${candidate.id} — ${candidate.name}\n`);
-      if (selection.rejected.length) {
-        io.write(`\nNot usable (${selection.rejected.length}):\n`);
-        for (const candidate of selection.rejected) printCandidate(io, candidate, true);
-      }
-      return 0;
-    }
-    case 'verify':
-      return await verify(io, args, rest);
-    case 'adopt': {
-      if (!rest.length) throw new UsageError('Usage: foundation adopt <standard-id…>');
-      const result = adoptStandards(root, rest);
-      if (asJson) return (json(io, result), 0);
-      io.write(`Adopted ${result.adopted.join(', ') || 'nothing new'}${result.already.length ? `; already adopted ${result.already.join(', ')}` : ''}\n`);
-      return 0;
-    }
-    case 'check': {
-      const report = checkStandards(root, rest);
-      if (asJson) return (json(io, report), report.status === 'FAIL' ? 1 : 0);
-      if (!report.standards.length) {
-        io.write('No standard to check: name some, or adopt them with foundation adopt.\n');
-        return 0;
-      }
-      for (const result of report.results) {
-        io.write(`${result.status.padEnd(13)} ${result.standard} ${result.check}${result.severity === 'warning' ? ' (warning)' : ''}: ${result.reason}\n`);
-        for (const finding of result.findings.slice(0, 10)) io.write(`      ${finding.file}${finding.line ? `:${finding.line}` : ''} ${finding.message}\n`);
-      }
-      io.write(`${report.status}: ${report.counts.PASS} pass, ${report.counts.FAIL} fail, ${report.counts.NOT_VERIFIED} not verified\n`);
-      return report.status === 'FAIL' ? 1 : 0;
-    }
-    case 'apply': {
-      if (!rest[0]) throw new UsageError('Usage: foundation apply <implementation-id> [--to dir] [--dry-run]');
-      const target = single(args, 'to');
-      const plan = planApply(root, rest[0], { ...(target ? { target } : {}), allowUnverified: args.switches.has('allow-unverified'), force: args.switches.has('force') });
-      if (asJson && args.switches.has('dry-run')) return (json(io, plan), plan.refusals.length || plan.conflicts.length ? 1 : 0);
-      for (const write of plan.writes) io.write(`  ${write.action === 'create' ? 'create' : 'same  '} ${write.path}  ← ${write.from}\n`);
-      for (const path of plan.conflicts) io.write(`  conflict ${path}: exists with other content; move it or apply --to another directory\n`);
-      for (const refusal of plan.refusals) io.write(`  refused: ${refusal}\n`);
-      for (const caution of plan.cautions) io.write(`  caution: ${caution}\n`);
-      if (plan.refusals.length || plan.conflicts.length) return 1;
-      if (args.switches.has('dry-run')) {
-        io.write('Dry run: nothing written.\n');
-        return 0;
-      }
-      const result = applyFoundation(root, plan);
-      if (asJson) return (json(io, result), 0);
-      io.write(`Applied ${plan.order.join(', ')} (${result.transactionId}). Undo with rollback. Run the project's tests next.\n`);
-      return 0;
-    }
-    case 'status': {
-      const lock = readFoundationsLock(root);
-      const drift = appliedDrift(root);
-      const upgrades = projectUpgrades(root);
-      if (asJson) return (json(io, { lock, drift, upgrades }), 0);
-      io.write(`Standards adopted (${lock.standards.length}): ${lock.standards.map((item) => item.id).join(', ') || 'none'}\n`);
-      io.write(`Implementations applied (${lock.implementations.length}):\n`);
-      for (const item of lock.implementations) io.write(`  ${item.id} ${item.version} (${item.license}) in ${item.target}, ${item.files.length} file(s)\n`);
-      for (const item of drift) io.write(`  ${item.state} since apply: ${item.path} (${item.id})\n`);
-      for (const advice of upgrades.filter((item) => item.action !== 'none')) io.write(`  ${advice.action} ${advice.id} ${advice.installed}${advice.available ? ` → ${advice.available}` : ''}: ${advice.reason}\n`);
-      return 0;
-    }
-    default:
-      throw new UsageError(`Usage: ${FOUNDATION_USAGE}`);
-  }
+  const handler = action === undefined ? undefined : ACTIONS.get(action);
+  if (!handler) throw new UsageError(`Usage: ${FOUNDATION_USAGE}`);
+  return await handler({ io, args, root, asJson: args.switches.has('json'), rest });
 }

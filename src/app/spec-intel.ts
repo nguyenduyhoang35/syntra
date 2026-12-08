@@ -92,12 +92,6 @@ export function analyzeProjectSpec(root: string, id: string): SpecAnalysisOutcom
   return { analysis: analyzeSpec(parsed.spec, problems), work: planWork(parsed.spec), problems };
 }
 
-/** Analysis findings as `spec check` warnings (the lock decision is unchanged: errors still come from specProblems). */
-export function analysisWarnings(root: string, id: string): SpecProblem[] {
-  const parsed = parseSpec(specText(root, id));
-  return analyzeSpec(parsed.spec).findings.filter((finding) => finding.severity === 'warning');
-}
-
 export interface Discovery {
   schemaVersion: 'spec-discovery/v1';
   createdAt: string;

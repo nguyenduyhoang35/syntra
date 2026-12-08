@@ -1,4 +1,3 @@
-// @ts-nocheck
 'use client';
 
 import { ChakraProvider as ChakraBaseProvider } from '@chakra-ui/react';

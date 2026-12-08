@@ -48,7 +48,8 @@ src/
 │   └── ui/                 # Design system
 ├── lib/
 │   ├── api.ts              # Axios client
-│   └── utils.ts            # Utilities
+│   ├── format.ts           # Date, currency, text formatting
+│   └── utils.ts            # cn() class merging
 ├── stores/                 # Zustand stores
 ├── hooks/                  # Custom hooks
 └── constants/              # Theme, config

@@ -1,0 +1,60 @@
+name: Maintainability baseline
+
+# The required check for gate.maintainability (docs/engineering/quality-gates.md#baseline-protection).
+# It runs on pull_request_target, so this workflow and the gate are taken from the base branch, never
+# from the pull request: a pull request cannot change how it is checked. The candidate is fetched as git
+# objects and only read; none of its code, scripts or packages run, and no secret is in scope.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: maintainability-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  baseline:
+    name: maintainability baseline (trusted)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out the base branch (the trusted gate)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: trusted
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: trusted/package-lock.json
+      - name: Build the gate from the base
+        working-directory: trusted
+        run: npm ci --ignore-scripts && npm run build
+      # Objects only: no checkout of the candidate's files, no install, no build.
+      - name: Fetch the base and the candidate as git objects
+        env:
+          BASE_REPO: ${{ github.repository }}
+          HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          git init -q candidate
+          git -C candidate fetch -q --no-tags "https://github.com/$BASE_REPO" "$BASE_SHA"
+          git -C candidate fetch -q --no-tags "https://github.com/$HEAD_REPO" "$HEAD_SHA"
+      # The first baseline is approved by a key the repository owner published on GitHub as a signing key.
+      - name: Trust root from the owner's GitHub signing keys
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OWNER: ${{ github.repository_owner }}
+        run: gh api "users/$OWNER/ssh_signing_keys" | node trusted/scripts/trust-root.cjs "$OWNER" > trust-root
+      - name: Check the candidate against the base
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          REPOSITORY: github.com/${{ github.repository }}
+        run: node trusted/bin/cli.js foundation maintainability --project candidate --base "$BASE_SHA" --candidate "$HEAD_SHA" --repository "$REPOSITORY" --trust-root "$GITHUB_WORKSPACE/trust-root"

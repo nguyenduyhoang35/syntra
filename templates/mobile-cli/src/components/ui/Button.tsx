@@ -1,5 +1,10 @@
 import React from 'react';
-import { Pressable, Text, ActivityIndicator, PressableProps } from 'react-native';
+import {
+  Pressable,
+  Text,
+  ActivityIndicator,
+  PressableProps,
+} from 'react-native';
 
 interface ButtonProps extends PressableProps {
   title: string;
@@ -42,7 +47,9 @@ export function Button({
 }: ButtonProps) {
   return (
     <Pressable
-      className={`flex-row items-center justify-center rounded-lg ${variantStyles[variant]} ${sizeStyles[size]} ${(disabled || loading) ? 'opacity-50' : ''}`}
+      className={`flex-row items-center justify-center rounded-lg ${
+        variantStyles[variant]
+      } ${sizeStyles[size]} ${disabled || loading ? 'opacity-50' : ''}`}
       disabled={disabled || loading}
       {...props}
     >
@@ -52,7 +59,9 @@ export function Button({
           size="small"
         />
       ) : (
-        <Text className={`font-semibold ${textVariantStyles[variant]} ${textSizeStyles[size]}`}>
+        <Text
+          className={`font-semibold ${textVariantStyles[variant]} ${textSizeStyles[size]}`}
+        >
           {title}
         </Text>
       )}

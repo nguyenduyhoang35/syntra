@@ -31,6 +31,18 @@ Implement tasks one at a time, test first. Each increment leaves the system in a
 6. **Commit** when asked to: stage only the files of this task, with a message that follows the project's convention.
 7. **Mark the task complete** in `tasks/todo.md`.
 
+## Engineering Integrity Protocol
+
+Follow `rule.engineering-integrity` around every task:
+
+- **Before:** read the code you will touch, say in one line what will and will not change, and measure where configured:
+  `npx create-syntra foundation maintainability`.
+- **During:** fix causes, not symptoms. Never weaken a test, an assertion, a type or a lint rule to get to green.
+  Treat existing comments and docs as claims to verify against the code.
+- **After:** `npx create-syntra gates run --gate gate.maintainability` must show no new or worsened finding.
+  Fix it; accept debt only with a reason the user agrees with (`--accept --reason "…" --ref TD-n`).
+  When findings improved, run `foundation maintainability --tighten`.
+
 ## Rules
 
 | Rule | Why |

@@ -54,6 +54,8 @@ export function draftConstitution(project: string, facts: { languages: string[];
     ['MUST', 'A change to existing behavior states its compatibility, and a removal its migration.'],
     ['SHOULD', `Tests run with ${facts.testRunners.join(', ') || 'the project test runner'} and stay fast enough to run before every commit.`],
     ['SHOULD', `Follow the conventions already in the code (${facts.languages.join(', ') || 'detected languages'}) before introducing new ones.`],
+    ['MUST', 'No check is weakened to reach green: no skipped or loosened test, `any`, unexplained suppression, empty catch or raised threshold (rule.engineering-integrity).'],
+    ['SHOULD', 'Code stays readable and explicit, and measured maintainability does not get worse (gate.maintainability for TypeScript and JavaScript).'],
     ...(facts.ui ? ([['MUST', 'User interfaces meet WCAG 2.2 AA and use the design tokens (gate.design-system, gate.design-render).']] as Array<[PrincipleLevel, string]>) : []),
   ];
   return [

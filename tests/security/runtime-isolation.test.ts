@@ -12,6 +12,7 @@ import { SANDBOX_EXEC } from '../../src/isolation/seatbelt';
 import { writeTree } from '../helpers/fs-tree';
 import { PLAN_ID, projectWithPlan } from '../helpers/run-project';
 import { REPO_ROOT } from '../helpers/repo-root';
+import { isProcessAlive } from '../helpers/process-alive';
 
 /**
  * W2.2-09 security tests 1–12 against the real macOS kernel sandbox: every attack runs as a real
@@ -64,21 +65,13 @@ const allowed = expect.objectContaining({ ok: true }) as unknown;
  */
 const hiddenDirectory = (onLinux ? expect.toSatisfy((result: ProbeResult) => !result.ok || result.detail === 0) : denied) as unknown;
 
-function alive(pid: number): boolean {
-  try {
-    process.kill(pid, 0);
-    return true;
-  } catch {
-    return false;
-  }
-}
 
 /**
  * Whether a process the sandbox reported by pid still runs. Under bubblewrap the pid is the one in the
  * sandbox's pid namespace, so the host looks for a process whose innermost NSpid is that number.
  */
 function sandboxAlive(pid: number): boolean {
-  if (!onLinux) return alive(pid);
+  if (!onLinux) return isProcessAlive(pid);
   return readdirSync('/proc').some((entry) => {
     if (!/^\d+$/.test(entry)) return false;
     try {
@@ -235,7 +228,7 @@ describe.runIf(sandbox)(`runtime isolation: ${PROVIDER} (real kernel sandbox)`, 
       expect(await unsandboxed('info', String(victim.pid))).toEqual(allowed);
       expect(await sandboxed('signal', String(victim.pid))).toEqual(denied);
       expect(await sandboxed('info', String(victim.pid))).toEqual(denied);
-      expect(alive(victim.pid!)).toBe(true);
+      expect(isProcessAlive(victim.pid!)).toBe(true);
     });
   });
 
@@ -382,7 +375,7 @@ describe.runIf(sandbox)(`runtime isolation: delivery lifecycle under restricted 
         return;
       }
       // Recorded as FAIL for test 12b in docs/v2/12 (ADR-017): when it escapes tracking, it must stay confined.
-      if (alive(pid)) {
+      if (isProcessAlive(pid)) {
         expect(await waitFor(() => existsSync(`${pidFile}.read`))).toBe(true);
         expect(readFileSync(`${pidFile}.read`, 'utf8')).toBe('EPERM');
         process.kill(pid, 'SIGKILL');

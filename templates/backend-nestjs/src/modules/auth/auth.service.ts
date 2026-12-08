@@ -1,7 +1,7 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { ConfigService } from '@nestjs/config';
-import * as bcrypt from 'bcrypt';
+import * as bcrypt from 'bcryptjs';
 import { UsersService } from '../users/users.service';
 import { LoginDto } from './dto/login.dto';
 import { RegisterDto } from './dto/register.dto';
@@ -66,8 +66,9 @@ export class AuthService {
     return { accessToken, refreshToken };
   }
 
-  private sanitizeUser(user: any) {
-    const { password, ...result } = user;
-    return result;
+  private sanitizeUser<T extends object>(user: T): Omit<T, 'password'> {
+    const copy = { ...user };
+    delete (copy as { password?: unknown }).password;
+    return copy;
   }
 }

@@ -5,7 +5,8 @@ Express + TypeScript + Prisma + Redis backend API.
 ## Quick Start
 
 ```bash
-npm install
+npm install --ignore-scripts   # skips dependency install scripts
+npx prisma generate            # what the skipped @prisma/client script would do
 cp .env.example .env
 npm run db:migrate
 npm run dev
@@ -35,7 +36,8 @@ src/
 ├── repositories/    # Data access layer
 ├── routes/          # Route definitions
 ├── services/        # Business logic
-├── utils/           # Utilities (logger, errors)
+├── errors/          # AppError and its type guard
+├── logger.ts        # Pino logger
 └── index.ts         # Application entry point
 ```
 

@@ -269,6 +269,7 @@ export const GATES: readonly GateDefinition[] = [
   // Engineering Foundation gates (src/quality/foundation-gates.ts): opt-in, routed by id.
   gate({ id: 'gate.foundation-standards', category: 'static-analysis', title: 'Foundation standards: the machine checks of every adopted standard pass (boundaries, forbidden patterns, required files)', support: 'built-in', timeoutMs: 2 * MINUTE }),
   gate({ id: 'gate.foundation-provenance', category: 'security', title: 'Foundation provenance: applied code has an allowed license and passing test evidence at its registry version; edits since apply are listed', support: 'built-in', timeoutMs: MINUTE }),
+  gate({ id: 'gate.maintainability', category: 'static-analysis', title: 'Maintainability: no TypeScript/JavaScript finding (function size, complexity, nesting, parameters, any, swallowed errors, unexplained suppressions, untracked TODOs, generic names, import cycles, duplicates) is new or worse than the accepted list', support: 'built-in', timeoutMs: 2 * MINUTE }),
   gate({ id: 'gate.license-compliance', category: 'dependency-audit', title: 'License compliance: no shipped npm package under a denied license, read offline from the lockfile', support: 'built-in', timeoutMs: MINUTE }),
   gate({ id: 'gate.spec-change', category: 'documentation', title: 'Spec changes: every active change proposal passes review and its lock still matches the change and the living spec', support: 'built-in', timeoutMs: MINUTE }),
 ];

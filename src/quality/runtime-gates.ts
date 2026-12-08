@@ -13,6 +13,7 @@ import { redactText } from '../shared/redact';
 import { resolveBase } from './base-tree';
 import { BrowserSession } from './browser-session';
 import type { EvidenceSink, GateEvidenceItem, GateOutcome } from './engine';
+import { gateOutcome } from './outcome';
 import { killTree, type runCommand } from './execute';
 import type { GateDefinition } from './gates';
 import { missingEnv, runJourney, type Journey, type JourneyResult } from './journey-runner';
@@ -40,7 +41,6 @@ const LISTED = 10;
 const SERVER_LOG_BYTES = 64 * 1024;
 const list = (items: string[]) => `${items.slice(0, LISTED).join('; ')}${items.length > LISTED ? `; … ${items.length - LISTED} more` : ''}`;
 const sha256 = (content: Buffer | string) => `sha256:${createHash('sha256').update(content).digest('hex')}`;
-const result = (status: GateOutcome['status'], reason: string, command: string | null, evidence: GateEvidenceItem[] = [], checksum: string | null = null): GateOutcome => ({ status, reason, command, exitCode: null, evidence, checksum });
 
 export interface RuntimeGatesContext {
   root: string;
@@ -123,9 +123,9 @@ export class RuntimeGates {
     const entry = this.entry(definition);
     const files = this.contractFiles(definition);
     const command = 'built-in: contract compatibility against the base commit';
-    if (!files.length) return result('NOT_VERIFIED', `no contract to compare: name it in a locked spec (## Contracts) or in gates["${definition.id}"].files`, command);
+    if (!files.length) return gateOutcome({ status: 'NOT_VERIFIED', reason: `no contract to compare: name it in a locked spec (## Contracts) or in gates["${definition.id}"].files`, command });
     const base = await resolveBase(this.ctx.exec, this.ctx.root, entry?.base);
-    if ('error' in base) return result('NOT_VERIFIED', base.error, command);
+    if ('error' in base) return gateOutcome({ status: 'NOT_VERIFIED', reason: base.error, command });
     const accepted = idMatcher(entry?.allow ?? []);
     const rows: ContractRow[] = files.map(({ path, kind: named }) => {
       const row = (status: ContractRow['status'], kind: ContractFileKind, detail: string | null, changes: ContractChange[] = []): ContractRow => {
@@ -169,16 +169,16 @@ export class RuntimeGates {
     const unreadable = rows.filter((row) => row.status === 'unreadable').map((row) => `${row.path}: ${row.detail}`);
     if (breaking.length || unreadable.length) {
       const hint = breaking.length ? `; keep the old behaviour, or have a person accept it in gates["${definition.id}"].allow` : '';
-      return result('FAIL', `${[...unreadable, ...breaking.slice(0, LISTED)].join('; ')}${breaking.length > LISTED ? `; … ${breaking.length - LISTED} more` : ''}${hint} (compared with ${against})`, command, evidence, stored.checksum);
+      return gateOutcome({ status: 'FAIL', reason: `${[...unreadable, ...breaking.slice(0, LISTED)].join('; ')}${breaking.length > LISTED ? `; … ${breaking.length - LISTED} more` : ''}${hint} (compared with ${against})`, command, evidence, checksum: stored.checksum });
     }
     const notCompared = rows.filter((row) => row.status === 'not-compared');
-    if (notCompared.length) return result('NOT_VERIFIED', `${notCompared.map((row) => `${row.path}: ${row.detail}`).join('; ')}; remove them from the gate's files or check them another way`, command, evidence, stored.checksum);
+    if (notCompared.length) return gateOutcome({ status: 'NOT_VERIFIED', reason: `${notCompared.map((row) => `${row.path}: ${row.detail}`).join('; ')}; remove them from the gate's files or check them another way`, command, evidence, checksum: stored.checksum });
     const warnings = rows.flatMap((row) => row.warnings);
     const acceptedCount = rows.reduce((sum, row) => sum + row.accepted.length, 0);
     const compared = rows.filter((row) => row.status === 'compared').length;
     const fresh = rows.length - compared;
     const notes = [warnings.length ? `${warnings.length} warning(s): ${list(warnings)}` : '', acceptedCount ? `${acceptedCount} breaking change(s) accepted in gates.json` : '', fresh ? `${fresh} new contract(s) without a base version` : ''].filter(Boolean);
-    return result('PASS', `${compared} contract(s) compared with ${against}: no breaking change${notes.length ? `; ${notes.join('; ')}` : ''}`, command, evidence, stored.checksum);
+    return gateOutcome({ status: 'PASS', reason: `${compared} contract(s) compared with ${against}: no breaking change${notes.length ? `; ${notes.join('; ')}` : ''}`, command, evidence, checksum: stored.checksum });
   }
 
   /** Valid journeys and the problems of the files that are not. */
@@ -238,14 +238,14 @@ export class RuntimeGates {
     const deadline = Date.now() + timeoutMs;
     const { journeys, problems } = this.readJourneys();
     const command = `built-in: ${journeys.length} journey(s) in a headless browser${entry?.command ? ` against ${entry.url ?? '?'} started with the configured command` : ''}`;
-    if (!journeys.length) return result('NOT_VERIFIED', problems.length ? `no valid journey: ${list(problems)}` : `no journey in ${JOURNEYS_DIR}/ (a person writes them: see docs/guides/runtime-verification.md)`, command);
-    if (entry?.command && !entry.url) return result('NOT_VERIFIED', `gates["${definition.id}"] starts a server but names no url to wait for`, command);
+    if (!journeys.length) return gateOutcome({ status: 'NOT_VERIFIED', reason: problems.length ? `no valid journey: ${list(problems)}` : `no journey in ${JOURNEYS_DIR}/ (a person writes them: see docs/guides/runtime-verification.md)`, command });
+    if (entry?.command && !entry.url) return gateOutcome({ status: 'NOT_VERIFIED', reason: `gates["${definition.id}"] starts a server but names no url to wait for`, command });
     const env = this.ctx.env ?? process.env;
     const needs = new Map(journeys.map((journey) => [journey.id, missingEnv(journey, env)]));
     const runnable = journeys.filter((journey) => !needs.get(journey.id)!.length);
     const skipped = journeys.filter((journey) => needs.get(journey.id)!.length).map((journey) => `${journey.id} needs ${needs.get(journey.id)!.join(', ')}`);
     const browser = this.ctx.browser === undefined ? findBrowser(this.ctx.root) : this.ctx.browser;
-    if (!browser) return result('NOT_VERIFIED', 'no Chrome or Chromium found; install one or set CHROME_PATH', command);
+    if (!browser) return gateOutcome({ status: 'NOT_VERIFIED', reason: 'no Chrome or Chromium found; install one or set CHROME_PATH', command });
 
     const evidence: GateEvidenceItem[] = [];
     const server = entry?.command ? await this.startServer(definition, entry.command, entry.url!, Math.min(SERVER_READY_MS, timeoutMs), evidence) : null;
@@ -277,12 +277,12 @@ export class RuntimeGates {
 
     evidence.push(...this.storeJourneys(definition, results));
     const failures = results.filter((journey) => journey.status === 'FAIL').map(journeyFailure);
-    if (failures.length) return result('FAIL', failures.join(' | '), command, evidence);
+    if (failures.length) return gateOutcome({ status: 'FAIL', reason: failures.join(' | '), command, evidence });
     const unverified = [...problems, ...skipped, ...errors];
-    if (unverified.length) return result('NOT_VERIFIED', `${list(unverified)}${results.length ? `; ${results.length} other journey(s) passed` : ''}`, command, evidence);
+    if (unverified.length) return gateOutcome({ status: 'NOT_VERIFIED', reason: `${list(unverified)}${results.length ? `; ${results.length} other journey(s) passed` : ''}`, command, evidence });
     const steps = results.reduce((sum, journey) => sum + journey.steps.length, 0);
     const allowed = results.reduce((sum, journey) => sum + journey.allowed.length, 0);
-    return result('PASS', `${results.length} journey(s), ${steps} step(s) passed in ${browser.split(/[\\/]/).pop()}; no console error, uncaught exception or failed request${allowed ? ` (${allowed} accepted by allow patterns)` : ''}`, command, evidence);
+    return gateOutcome({ status: 'PASS', reason: `${results.length} journey(s), ${steps} step(s) passed in ${browser.split(/[\\/]/).pop()}; no console error, uncaught exception or failed request${allowed ? ` (${allowed} accepted by allow patterns)` : ''}`, command, evidence });
   }
 
   /** Each journey's summary as evidence, and its screenshots in the report folder. */
@@ -312,7 +312,7 @@ export class RuntimeGates {
         return false;
       }
     };
-    if (await answers()) return { outcome: result('NOT_VERIFIED', `something already answers at ${url} before the server was started; stop it, or use another port, so the journey tests this code`, command) };
+    if (await answers()) return { outcome: gateOutcome({ status: 'NOT_VERIFIED', reason: `something already answers at ${url} before the server was started; stop it, or use another port, so the journey tests this code`, command }) };
     const child = spawn(command, { cwd: this.ctx.root, shell: true, detached: process.platform !== 'win32', stdio: ['ignore', 'pipe', 'pipe'] });
     let log = '';
     const collect = (chunk: Buffer) => void (log.length < SERVER_LOG_BYTES && (log += chunk.toString('utf8')));
@@ -340,7 +340,7 @@ export class RuntimeGates {
     }
     const stoppedBy = exit;
     await stop();
-    if (stoppedBy !== null) return { outcome: result('FAIL', `the server stopped before it answered at ${url} (${stoppedBy}); see server.log`, command) };
-    return { outcome: result('NOT_VERIFIED', this.ctx.signal?.aborted ? 'cancelled' : `the server did not answer at ${url} within ${readyMs} ms`, command) };
+    if (stoppedBy !== null) return { outcome: gateOutcome({ status: 'FAIL', reason: `the server stopped before it answered at ${url} (${stoppedBy}); see server.log`, command }) };
+    return { outcome: gateOutcome({ status: 'NOT_VERIFIED', reason: this.ctx.signal?.aborted ? 'cancelled' : `the server did not answer at ${url} within ${readyMs} ms`, command }) };
   }
 }

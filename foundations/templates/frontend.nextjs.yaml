@@ -90,4 +90,4 @@ create:
 docs: frontend.nextjs.md
 test:
   toolchain: node
-  command: npm install --ignore-scripts --no-audit --no-fund && npm run typecheck && npm run build
+  command: npm install --ignore-scripts --no-audit --no-fund && npm run typecheck && npm run lint && npm run build

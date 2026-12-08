@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import type { GateStatus } from '../core/contracts';
 import type { SpecProblem } from '../core/spec';
-import { HOST_IDS, isHostId } from '../adapters/common/host-matrix';
+import { HOST_IDS, isHostId } from '../app/hosts';
 import { applyProjectChange, archiveChange, proposeChange, reviewProjectChange, verifyProjectChange } from '../app/spec-change';
 import { analyzeProjectSpec, baseline, buildTaskContext, checkpointTask, discover, installAgents, resume, specImpact, workflow, writeConstitution, type WorkflowMode } from '../app/spec-intel';
 import { single, UsageError, type ParsedArgs } from './args';

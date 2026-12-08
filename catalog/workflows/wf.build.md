@@ -86,6 +86,18 @@ Update `tasks/todo.md`:
 - [x] Task 1.1: Create task endpoint
 ```
 
+### Engineering Integrity Protocol
+
+Follow `rule.engineering-integrity` around every task:
+
+- **Before:** read the code you will touch, say in one line what will and will not change, and measure where configured:
+  `npx create-syntra foundation maintainability`.
+- **During:** fix causes, not symptoms. Never weaken a test, an assertion, a type or a lint rule to get to green.
+  Treat existing comments and docs as claims to verify against the code.
+- **After:** `npx create-syntra gates run --gate gate.maintainability` must show no new or worsened finding.
+  Fix it; accept debt only with a reason the user agrees with (`--accept --reason "…" --ref TD-n`).
+  When findings improved, run `foundation maintainability --tighten`.
+
 ### Rules
 
 | Rule | Why |

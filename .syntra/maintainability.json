@@ -1,0 +1,1528 @@
+{
+  "files": [
+    "bin/**/*.js",
+    "src/**/*.ts",
+    "tests/**/*.ts",
+    "scripts/**/*.cjs",
+    "scripts/**/*.mjs",
+    "scripts/**/*.js",
+    "foundations/source/**/*.ts",
+    "foundations/source/**/*.tsx",
+    "tests/**/*.cjs",
+    "benchmarks/**/*.js",
+    "benchmarks/**/*.cjs",
+    "benchmarks/**/*.ts",
+    "templates/**/*.ts",
+    "templates/**/*.tsx",
+    "templates/**/*.js",
+    "templates/**/*.mjs"
+  ],
+  "exclude": [
+    "**/*.d.ts",
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "tests/fixtures/**",
+    "benchmarks/suite/fixtures/**",
+    "benchmarks/suite/solutions/**",
+    "benchmarks/suite/hidden/**/mutants/**"
+  ],
+  "tests": [
+    "**/*.test.*",
+    "**/*.spec.*",
+    "**/__tests__/**"
+  ],
+  "thresholds": {
+    "functionLines": 60,
+    "cyclomaticComplexity": 15,
+    "nestingDepth": 4,
+    "parameters": 4,
+    "fileLines": 500,
+    "duplicateMinLines": 8
+  },
+  "overrides": [
+    {
+      "files": [
+        "tests/**"
+      ],
+      "thresholds": {
+        "functionLines": 300,
+        "fileLines": 1200
+      }
+    }
+  ],
+  "genericNames": [
+    "utils",
+    "util",
+    "helpers",
+    "helper",
+    "misc",
+    "common",
+    "shared",
+    "temp",
+    "tmp",
+    "stuff",
+    "manager",
+    "managers"
+  ],
+  "entryPoints": [
+    "**/index.*",
+    "**/main.*",
+    "**/*.config.*",
+    "**/page.*",
+    "**/layout.*",
+    "**/route.*",
+    "**/middleware.*",
+    "**/bin/**"
+  ],
+  "protected": [
+    ".github/workflows/**",
+    ".github/CODEOWNERS",
+    "catalog/policies/**",
+    "scripts/trust-root.cjs",
+    "src/core/maintainability/**",
+    "src/quality/maintainability-gate.ts",
+    "src/app/maintainability.ts",
+    "src/cli/maintainability-commands.ts",
+    "src/shared/git-revision.ts",
+    "src/shared/ssh-signature.ts",
+    "tests/security/**",
+    "tests/architecture/**"
+  ],
+  "accepted": [
+    {
+      "rule": "parameter-count",
+      "file": "foundations/source/backend.ts.idempotency/idempotency.ts",
+      "symbol": "runIdempotent",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "function-length",
+      "file": "scripts/import-design-knowledge.cjs",
+      "symbol": "main",
+      "value": 142,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-07"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/adapters/claude-code/delivery.ts",
+      "symbol": "parseUsage",
+      "value": 18,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "generic-name",
+      "file": "src/adapters/common",
+      "symbol": "(file)",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "Documented in docs/v2/06 §2: code the host adapters share (host matrix, delivery, instructions); host-specific code stays in claude-code/ and codex/."
+    },
+    {
+      "rule": "generic-name",
+      "file": "src/adapters/common/generation-context.ts",
+      "symbol": "GenerationContext.result",
+      "value": 1,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-06"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/adapters/common/generation-context.ts",
+      "symbol": "writeAgentSkill",
+      "value": 7,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/adapters/hook-runtime/policy-check.ts",
+      "symbol": "actionsFromHookInput",
+      "value": 17,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/app/benchmark/run.ts",
+      "symbol": "runHostProcess",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/app/context/graphify.ts",
+      "symbol": "readEdges",
+      "value": 19,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/app/context/graphify.ts",
+      "symbol": "readGraphify",
+      "value": 22,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "generic-name",
+      "file": "src/app/explore.ts",
+      "symbol": "CatalogExplorer.item",
+      "value": 1,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-06"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/app/foundation-registry.ts",
+      "symbol": "loadFoundations",
+      "value": 20,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/app/foundation.ts",
+      "symbol": "planApply",
+      "value": 20,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/app/gates.ts",
+      "symbol": "stackEcosystems",
+      "value": 19,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/app/handoff.ts",
+      "symbol": "nextSteps",
+      "value": 17,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/app/host-smoke.ts",
+      "symbol": "parseSmokeArgs",
+      "value": 16,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "generic-name",
+      "file": "src/app/memory.ts",
+      "symbol": "checkEvidence.result",
+      "value": 1,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-06"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/app/memory.ts",
+      "symbol": "reviseMemory",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/app/memory.ts",
+      "symbol": "rollbackMemory",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/app/packs.ts",
+      "symbol": "previewPack",
+      "value": 34,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "file-length",
+      "file": "src/app/packs.ts",
+      "symbol": "(file)",
+      "value": 527,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-04"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/app/packs.ts",
+      "symbol": "approvePack",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/app/release-approval.ts",
+      "symbol": "checkApprovals",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/app/release-approval.ts",
+      "symbol": "workflowEvidence",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/app/release-check.ts",
+      "symbol": "commandGate",
+      "value": 6,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "nesting-depth",
+      "file": "src/app/repo-index.ts",
+      "symbol": "readResolveConfig",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/app/repo-index.ts",
+      "symbol": "indexFile",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/app/runs.ts",
+      "symbol": "runHost",
+      "value": 22,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "file-length",
+      "file": "src/app/runs.ts",
+      "symbol": "(file)",
+      "value": 624,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-04"
+    },
+    {
+      "rule": "function-length",
+      "file": "src/app/runs.ts",
+      "symbol": "runHost",
+      "value": 137,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/app/runs.ts",
+      "symbol": "appendSignature",
+      "value": 7,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/app/runs.ts",
+      "symbol": "recordEvent",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/app/runs.ts",
+      "symbol": "runHost",
+      "value": 8,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/app/spec-change.ts",
+      "symbol": "proposeChange",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/app/spec-intel.ts",
+      "symbol": "workflow",
+      "value": 18,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/app/spec-intel.ts",
+      "symbol": "checkpointTask",
+      "value": 6,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/args.ts",
+      "symbol": "parseArgs",
+      "value": 25,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/create-config.ts",
+      "symbol": "resolveCreateConfig",
+      "value": 27,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/explore-commands.ts",
+      "symbol": "commandExplore",
+      "value": 20,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/foundation-commands.ts",
+      "symbol": "show",
+      "value": 17,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/hosts-commands.ts",
+      "symbol": "commandHosts",
+      "value": 21,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/main.ts",
+      "symbol": "commandSetup",
+      "value": 16,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/main.ts",
+      "symbol": "main",
+      "value": 39,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "function-length",
+      "file": "src/cli/main.ts",
+      "symbol": "main",
+      "value": 83,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/memory-commands.ts",
+      "symbol": "commandMemory",
+      "value": 57,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "function-length",
+      "file": "src/cli/memory-commands.ts",
+      "symbol": "commandMemory",
+      "value": 120,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/pack-commands.ts",
+      "symbol": "commandPack",
+      "value": 34,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "function-length",
+      "file": "src/cli/pack-commands.ts",
+      "symbol": "commandPack",
+      "value": 64,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/repo-commands.ts",
+      "symbol": "commandRepo",
+      "value": 29,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/run-commands.ts",
+      "symbol": "commandGates",
+      "value": 17,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/run-commands.ts",
+      "symbol": "commandRun",
+      "value": 49,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "function-length",
+      "file": "src/cli/run-commands.ts",
+      "symbol": "commandRun",
+      "value": 109,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/spec-commands.ts",
+      "symbol": "commandDesign",
+      "value": 34,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/spec-commands.ts",
+      "symbol": "commandSpec",
+      "value": 27,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "function-length",
+      "file": "src/cli/spec-commands.ts",
+      "symbol": "commandDesign",
+      "value": 69,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/spec-intel-commands.ts",
+      "symbol": "commandChange",
+      "value": 22,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/spec-intel-commands.ts",
+      "symbol": "commandSpecIntel",
+      "value": 64,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "function-length",
+      "file": "src/cli/spec-intel-commands.ts",
+      "symbol": "commandSpecIntel",
+      "value": 99,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/cli/team-commands.ts",
+      "symbol": "commandTeam",
+      "value": 26,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-01"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/context-intel/assemble.ts",
+      "symbol": "assembleContext",
+      "value": 24,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/contract/compat.ts",
+      "symbol": "diffGraphql",
+      "value": 32,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/contract/compat.ts",
+      "symbol": "diffOpenApi",
+      "value": 27,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/contract/compat.ts",
+      "symbol": "SchemaDiff.compare",
+      "value": 30,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/contract/compat.ts",
+      "symbol": "SchemaDiff.compare",
+      "value": 6,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/contract/compat.ts",
+      "symbol": "SchemaDiff.emit",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/design/catalog.ts",
+      "symbol": "catalogDocuments.push",
+      "value": 7,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/design/recommend.ts",
+      "symbol": "recommendDesign",
+      "value": 31,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/design/slop.ts",
+      "symbol": "near",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/design/tokens.ts",
+      "symbol": "checkTokens",
+      "value": 18,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/design/visual.ts",
+      "symbol": "decodePng",
+      "value": 33,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/evaluation/routing-eval.ts",
+      "symbol": "evaluateRouting",
+      "value": 17,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "function-length",
+      "file": "src/core/evaluation/routing-eval.ts",
+      "symbol": "evaluateRouting",
+      "value": 61,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "generic-name",
+      "file": "src/core/evaluation/usage.ts",
+      "symbol": "UsageMeter.result",
+      "value": 1,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-06"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/execution/state.ts",
+      "symbol": "reconcile",
+      "value": 18,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "function-length",
+      "file": "src/core/execution/state.ts",
+      "symbol": "reconcile",
+      "value": 64,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "function-length",
+      "file": "src/core/execution/state.ts",
+      "symbol": "stepHandler",
+      "value": 73,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/foundation/compat.ts",
+      "symbol": "checkCompatibility",
+      "value": 16,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/foundation/project-facts.ts",
+      "symbol": "detectArchitecture",
+      "value": 17,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "nesting-depth",
+      "file": "src/core/foundation/project-facts.ts",
+      "symbol": "detectArchitecture",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/foundation/registry.ts",
+      "symbol": "FoundationRegistry.validate",
+      "value": 23,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "nesting-depth",
+      "file": "src/core/foundation/registry.ts",
+      "symbol": "checkProblems",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/foundation/select.ts",
+      "symbol": "judge",
+      "value": 20,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/foundation/select.ts",
+      "symbol": "selectFoundations",
+      "value": 19,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/foundation/select.ts",
+      "symbol": "judge",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/project-intelligence/resolve.ts",
+      "symbol": "resolveJavascript",
+      "value": 17,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/project-intelligence/resolve.ts",
+      "symbol": "resolveImports",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/project-intelligence/resolve.ts",
+      "symbol": "resolveJavascript",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/routing/router.ts",
+      "symbol": "selectSkills",
+      "value": 18,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "file-length",
+      "file": "src/core/routing/router.ts",
+      "symbol": "(file)",
+      "value": 543,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-04"
+    },
+    {
+      "rule": "function-length",
+      "file": "src/core/routing/router.ts",
+      "symbol": "routeTask",
+      "value": 67,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/routing/router.ts",
+      "symbol": "applyBudget",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/routing/router.ts",
+      "symbol": "buildSteps",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/routing/router.ts",
+      "symbol": "estimateCost",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/routing/router.ts",
+      "symbol": "explainAgents",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/routing/router.ts",
+      "symbol": "guardMandatoryReviews",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/routing/router.ts",
+      "symbol": "rankContext",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/routing/router.ts",
+      "symbol": "stepApproval",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/spec/analyze.ts",
+      "symbol": "analyzeSpec",
+      "value": 32,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/spec/analyze.ts",
+      "symbol": "contradictions",
+      "value": 16,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/spec/analyze.ts",
+      "symbol": "findings",
+      "value": 23,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/spec/analyze.ts",
+      "symbol": "analyzeSpec.check",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/spec/change.ts",
+      "symbol": "reviewChange",
+      "value": 28,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/spec/change.ts",
+      "symbol": "draftChange",
+      "value": 6,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/spec/context.ts",
+      "symbol": "buildContextPackage",
+      "value": 37,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/spec/context.ts",
+      "symbol": "contextDigest",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/spec/lock.ts",
+      "symbol": "lockSpec",
+      "value": 6,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/core/spec/roles.ts",
+      "symbol": "selectRoles",
+      "value": 22,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "generic-name",
+      "file": "src/core/spec/trace.ts",
+      "symbol": "scenarioTrace.result",
+      "value": 1,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-06"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/core/team/workflow.ts",
+      "symbol": "stage",
+      "value": 7,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/installer/transaction.ts",
+      "symbol": "runTransaction",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "generic-name",
+      "file": "src/quality/base-gates.ts",
+      "symbol": "BaseGates.result",
+      "value": 1,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-06"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/quality/base-gates.ts",
+      "symbol": "BaseGates.unmeasured",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/quality/base-gates.ts",
+      "symbol": "outcome",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/quality/engine.ts",
+      "symbol": "GateRunner.run",
+      "value": 24,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/quality/foundation-gates.ts",
+      "symbol": "FoundationGates.licenses",
+      "value": 16,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/quality/resolve.ts",
+      "symbol": "resolveCommand",
+      "value": 16,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/quality/resolve.ts",
+      "symbol": "validateGateConfig",
+      "value": 35,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/quality/runtime-gates.ts",
+      "symbol": "RuntimeGates.journeys",
+      "value": 26,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "function-length",
+      "file": "src/quality/runtime-gates.ts",
+      "symbol": "RuntimeGates.contracts",
+      "value": 61,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/quality/runtime-gates.ts",
+      "symbol": "RuntimeGates.startServer",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/quality/spec-design-gates.ts",
+      "symbol": "SpecDesignGates.designRender",
+      "value": 16,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/quality/spec-gates.ts",
+      "symbol": "contractProblem",
+      "value": 17,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/quality/test-results.ts",
+      "symbol": "json",
+      "value": 17,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "src/registry/packs.ts",
+      "symbol": "walk",
+      "value": 19,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/registry/packs.ts",
+      "symbol": "entryProblems",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/registry/packs.ts",
+      "symbol": "walkCopy",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "generic-name",
+      "file": "src/shared",
+      "symbol": "(file)",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "Documented module (docs/v2/06 §2-3): file-system, glob and path primitives every layer may use; nothing domain-specific goes there."
+    },
+    {
+      "rule": "nesting-depth",
+      "file": "src/shared/project-fs.ts",
+      "symbol": "inDirectory",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-03"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/shared/project-fs.ts",
+      "symbol": "inDirectory",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "src/shared/project-fs.ts",
+      "symbol": "writeProjectFile",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "generic-name",
+      "file": "templates/backend-nestjs/src/common",
+      "symbol": "(file)",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "NestJS layout convention (common/decorators, filters, guards) that the starter follows so Nest documentation and CLI output match. Register: Template exemptions."
+    },
+    {
+      "rule": "unused-export",
+      "file": "templates/backend/src/config/redis.ts",
+      "symbol": "getOrSet",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "Starter API the generated project calls from its own code (auth middleware, cache helpers, theme tokens, UI provider); the template itself has no caller. Register: Template exemptions."
+    },
+    {
+      "rule": "unused-export",
+      "file": "templates/backend/src/config/redis.ts",
+      "symbol": "invalidate",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "Starter API the generated project calls from its own code (auth middleware, cache helpers, theme tokens, UI provider); the template itself has no caller. Register: Template exemptions."
+    },
+    {
+      "rule": "unused-export",
+      "file": "templates/backend/src/middleware/auth.ts",
+      "symbol": "authenticate",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "Starter API the generated project calls from its own code (auth middleware, cache helpers, theme tokens, UI provider); the template itself has no caller. Register: Template exemptions."
+    },
+    {
+      "rule": "unused-export",
+      "file": "templates/backend/src/middleware/auth.ts",
+      "symbol": "authorize",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "Starter API the generated project calls from its own code (auth middleware, cache helpers, theme tokens, UI provider); the template itself has no caller. Register: Template exemptions."
+    },
+    {
+      "rule": "generic-name",
+      "file": "templates/frontend-nextjs/src/lib/utils.ts",
+      "symbol": "(file)",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "shadcn/ui and NativeWind convention: lib/utils.ts holds only cn(), and generated component code imports it from that path. Register: Template exemptions."
+    },
+    {
+      "rule": "generic-name",
+      "file": "templates/frontend-vite/src/lib/utils.ts",
+      "symbol": "(file)",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "shadcn/ui and NativeWind convention: lib/utils.ts holds only cn(), and generated component code imports it from that path. Register: Template exemptions."
+    },
+    {
+      "rule": "duplicate-function",
+      "file": "templates/mobile-cli/src/screens/HomeScreen.tsx",
+      "symbol": "HomeScreen",
+      "value": 2,
+      "kind": "exemption",
+      "reason": "The Expo and React Native CLI starters are generated into separate projects; a placeholder screen cannot be shared between them. Register: Template exemptions."
+    },
+    {
+      "rule": "duplicate-function",
+      "file": "templates/mobile-cli/src/screens/ProfileScreen.tsx",
+      "symbol": "ProfileScreen",
+      "value": 2,
+      "kind": "exemption",
+      "reason": "The Expo and React Native CLI starters are generated into separate projects; a placeholder screen cannot be shared between them. Register: Template exemptions."
+    },
+    {
+      "rule": "duplicate-function",
+      "file": "templates/mobile-cli/src/screens/SettingsScreen.tsx",
+      "symbol": "SettingsScreen",
+      "value": 2,
+      "kind": "exemption",
+      "reason": "The Expo and React Native CLI starters are generated into separate projects; a placeholder screen cannot be shared between them. Register: Template exemptions."
+    },
+    {
+      "rule": "duplicate-function",
+      "file": "templates/mobile-expo/src/app/(tabs)/index.tsx",
+      "symbol": "HomeScreen",
+      "value": 2,
+      "kind": "exemption",
+      "reason": "The Expo and React Native CLI starters are generated into separate projects; a placeholder screen cannot be shared between them. Register: Template exemptions."
+    },
+    {
+      "rule": "duplicate-function",
+      "file": "templates/mobile-expo/src/app/(tabs)/profile.tsx",
+      "symbol": "ProfileScreen",
+      "value": 2,
+      "kind": "exemption",
+      "reason": "The Expo and React Native CLI starters are generated into separate projects; a placeholder screen cannot be shared between them. Register: Template exemptions."
+    },
+    {
+      "rule": "duplicate-function",
+      "file": "templates/mobile-expo/src/app/(tabs)/settings.tsx",
+      "symbol": "SettingsScreen",
+      "value": 2,
+      "kind": "exemption",
+      "reason": "The Expo and React Native CLI starters are generated into separate projects; a placeholder screen cannot be shared between them. Register: Template exemptions."
+    },
+    {
+      "rule": "unused-export",
+      "file": "templates/mobile-expo/src/constants/theme.ts",
+      "symbol": "fontSize",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "Starter API the generated project calls from its own code (auth middleware, cache helpers, theme tokens, UI provider); the template itself has no caller. Register: Template exemptions."
+    },
+    {
+      "rule": "unused-export",
+      "file": "templates/mobile-expo/src/constants/theme.ts",
+      "symbol": "spacing",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "Starter API the generated project calls from its own code (auth middleware, cache helpers, theme tokens, UI provider); the template itself has no caller. Register: Template exemptions."
+    },
+    {
+      "rule": "unused-export",
+      "file": "templates/mobile-expo/src/lib/format.ts",
+      "symbol": "formatDate",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "Starter API the generated project calls from its own code (auth middleware, cache helpers, theme tokens, UI provider); the template itself has no caller. Register: Template exemptions."
+    },
+    {
+      "rule": "generic-name",
+      "file": "templates/mobile-expo/src/lib/utils.ts",
+      "symbol": "(file)",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "shadcn/ui and NativeWind convention: lib/utils.ts holds only cn(), and generated component code imports it from that path. Register: Template exemptions."
+    },
+    {
+      "rule": "unused-export",
+      "file": "templates/ui-configs/antd/provider.tsx",
+      "symbol": "AntdProvider",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "Starter API the generated project calls from its own code (auth middleware, cache helpers, theme tokens, UI provider); the template itself has no caller. Register: Template exemptions."
+    },
+    {
+      "rule": "unused-export",
+      "file": "templates/ui-configs/semantic/setup.ts",
+      "symbol": "semanticUISetup",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "Starter API the generated project calls from its own code (auth middleware, cache helpers, theme tokens, UI provider); the template itself has no caller. Register: Template exemptions."
+    },
+    {
+      "rule": "generic-name",
+      "file": "templates/ui-configs/shadcn/lib/utils.ts",
+      "symbol": "(file)",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "shadcn/ui and NativeWind convention: lib/utils.ts holds only cn(), and generated component code imports it from that path. Register: Template exemptions."
+    },
+    {
+      "rule": "parameter-count",
+      "file": "tests/benchmark/context-intelligence/oracle.ts",
+      "symbol": "referenceFinder.readDirectory",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "generic-name",
+      "file": "tests/benchmark/context-intelligence/run.ts",
+      "symbol": "value",
+      "value": 1,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-06"
+    },
+    {
+      "rule": "cyclomatic-complexity",
+      "file": "tests/benchmark/spec-intelligence/measure.ts",
+      "symbol": "measure",
+      "value": 26,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-07"
+    },
+    {
+      "rule": "generic-name",
+      "file": "tests/benchmark/spec-intelligence/run.ts",
+      "symbol": "main.value",
+      "value": 1,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-06"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "tests/e2e/host-flow.test.ts",
+      "symbol": "deliver",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "tests/e2e/spec-design-workflows.test.ts",
+      "symbol": "deliver",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "generic-name",
+      "file": "tests/helpers",
+      "symbol": "(file)",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "Test support directory by convention; each file is named for what it provides (fs-tree, fake-hosts, cli-runner)."
+    },
+    {
+      "rule": "parameter-count",
+      "file": "tests/unit/app/release-approval.test.ts",
+      "symbol": "runner",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "parameter-count",
+      "file": "tests/unit/app/usage-report.test.ts",
+      "symbol": "delivery",
+      "value": 5,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-02"
+    },
+    {
+      "rule": "generic-name",
+      "file": "tests/unit/core/execution-adr015.test.ts",
+      "symbol": "result",
+      "value": 1,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-06"
+    },
+    {
+      "rule": "generic-name",
+      "file": "tests/unit/foundation/standard-checks.test.ts",
+      "symbol": "(anonymous 4).result",
+      "value": 1,
+      "kind": "debt",
+      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
+      "ref": "TD-06"
+    },
+    {
+      "rule": "generic-name",
+      "file": "tests/unit/shared",
+      "symbol": "(file)",
+      "value": 1,
+      "kind": "exemption",
+      "reason": "Mirrors src/shared, so the tests sit next to the module they cover."
+    }
+  ]
+}

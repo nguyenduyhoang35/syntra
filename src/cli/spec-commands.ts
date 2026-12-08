@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 import type { GateStatus } from '../core/contracts';
-import { HOST_IDS, type HostId } from '../adapters/common/host-matrix';
+import { HOST_IDS, type HostId } from '../app/hosts';
 import { AGENT_IDS, type DesignRecommendation, type KnowledgeDomain, type RecommendOptions } from '../core/design';
 import { renderTrace, type SpecProblem } from '../core/spec';
 import { approveBaseline, checkDesign, critiqueDesign, exportAgentInstructions, extractDesign, initDesign, recommend, searchDesign } from '../app/design';

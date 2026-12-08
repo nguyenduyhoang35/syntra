@@ -1,7 +1,7 @@
 name: Templates
 
 # Creates a project from each registry template the way `create` does, installs its dependencies from
-# the npm registry and runs the template's check (typecheck, and build where the template has one).
+# the npm registry and runs the template's check: typecheck, lint, test and build, those it declares.
 # It is separate from CI because it downloads every template's dependencies: it runs when a template
 # or the code that copies it changes, and weekly, since the templates use version ranges.
 on:

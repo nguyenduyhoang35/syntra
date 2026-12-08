@@ -1,0 +1,24 @@
+apiVersion: catalog.syntra/v1
+kind: Rule
+id: rule.engineering-integrity
+name: Engineering integrity
+description: Readable, explicit, honestly verified code; comments are claims to check; measured maintainability must not get worse.
+version: 1.6.1
+category: architecture-leadership
+status: experimental
+dependencies: []
+requiredContext:
+  projectSignals: []
+  files: []
+supportedAdapters:
+  claude-code: native
+  codex: native
+requiredPermissions:
+  - fs.read
+inputSchema: null
+outputSchema: null
+validation: null
+body: rule.engineering-integrity.md
+scope:
+  always: true
+enforcement: advisory

@@ -23,7 +23,10 @@ Files you edited are kept. When the new version of such a file differs, it is wr
 
 Verified: installing 2.1.1, then `update` with 2.2.0-preview.1, then `rollback` (back to 2.1.1,
 healthy), then `uninstall` (project identical to before the first setup), from the packed tarballs
-(`scripts/verify-package.cjs --previous`).
+(`scripts/verify-package.cjs --previous`). For 2.2.0-preview.2: setup with the published
+2.2.0-preview.1, `update` (it lists the 7 changes and applies them only with `--yes`), `doctor` healthy,
+`rollback` (2.2.0-preview.1's own `doctor` healthy again), `uninstall`, on macOS from the release
+tarball ([release report](TECHNICAL-PREVIEW-RELEASE-REPORT.md)).
 
 ## Roll back
 

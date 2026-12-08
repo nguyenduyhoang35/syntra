@@ -1,11 +1,12 @@
 import { spawn, spawnSync } from 'node:child_process';
-import { chmodSync, copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs';
-import { delimiter, join } from 'node:path';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { buildKpiReport } from '../../src/app/kpi-report';
 import { buildExecutionReport } from '../../src/app/reports';
 import { approveRun, createRun, deliverRun, loadRun, recordEvent, reportRun, signedEvidence, verifyStep } from '../../src/app/runs';
 import { renderExecutionPlan, type ExecutionPlan } from '../../src/core/execution';
+import { installFakeHosts } from '../helpers/fake-hosts';
 import { snapshotTree, writeTree } from '../helpers/fs-tree';
 import { PLAN_ID, projectWithPlan } from '../helpers/run-project';
 import { REPO_ROOT } from '../helpers/repo-root';
@@ -18,15 +19,6 @@ import { REPO_ROOT } from '../helpers/repo-root';
  */
 const CLI = join(REPO_ROOT, 'bin', 'cli.js');
 const originalPath = process.env.PATH;
-
-function installFakeHosts(): void {
-  const bin = writeTree({});
-  for (const name of ['codex', 'claude']) {
-    copyFileSync(join(REPO_ROOT, 'tests', 'helpers', 'fake-host.cjs'), join(bin, name));
-    chmodSync(join(bin, name), 0o755);
-  }
-  process.env.PATH = `${bin}${delimiter}${originalPath}`;
-}
 
 function approvedRun(): { root: string; plan: ExecutionPlan } {
   const root = projectWithPlan();
@@ -46,7 +38,7 @@ async function verifyAll(root: string, plan: ExecutionPlan): Promise<void> {
 }
 
 describe.skipIf(process.platform === 'win32')('host delivery end to end (fake host)', () => {
-  beforeEach(installFakeHosts);
+  beforeEach(() => installFakeHosts(originalPath));
   afterEach(() => {
     process.env.PATH = originalPath;
     delete process.env.FAKE_HOST_MODE;
