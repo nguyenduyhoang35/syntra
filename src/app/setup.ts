@@ -23,6 +23,7 @@ import {
   type ProfileEntry,
 } from '../registry';
 import { projectCatalog } from './packs';
+import { digestWithProjectPolicy, effectivePolicies } from './policy-tightening';
 import { loadPolicyHookAssets } from './policy-hook-assets';
 
 const ADAPTERS: Record<AdapterId, Adapter> = { 'claude-code': claudeCodeAdapter, codex: codexAdapter };
@@ -111,7 +112,7 @@ export function runSetup(options: SetupOptions): SetupOutcome {
       registry,
       knowledge: new KnowledgeIndex(report.loaded),
       profile,
-      policies: report.policies,
+      policies: effectivePolicies(options.root, report.policies),
       hookFiles,
       toolkitVersion,
       packEntries: new Set(report.loaded.filter((item) => item.pack).map((item) => item.entry.id)),
@@ -125,7 +126,7 @@ export function runSetup(options: SetupOptions): SetupOutcome {
 
   const meta: ManifestMeta = {
     toolkitVersion,
-    catalogDigest: digest,
+    catalogDigest: digestWithProjectPolicy(options.root, digest),
     adapters: Object.fromEntries(
       adapters.map((id) => [id, { version: ADAPTERS[id].version, hostCompat: 'unverified' as const, ...(id === 'codex' ? { trustRequired: true } : {}) }]),
     ),

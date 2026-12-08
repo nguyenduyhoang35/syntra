@@ -30,6 +30,10 @@
         "adapters": { "type": "array", "items": { "enum": ["claude-code", "codex"] }, "uniqueItems": true }
       }
     },
+    "policy": {
+      "description": "Restrictions the pack adds to the command policy (protectedBranches, productionHosts, databaseWriteCommands, databaseClients, secretFiles). Checked by the toolkit; they can only ask for approval, never allow.",
+      "type": "object"
+    },
     "dependencies": {
       "type": "array",
       "items": {

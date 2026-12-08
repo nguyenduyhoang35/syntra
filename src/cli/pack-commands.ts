@@ -1,5 +1,6 @@
 import { resolve } from 'node:path';
 import { approvePack, installedPackFiles, installPack, lockEntryApproved, previewPack, readPacksLock, removePack, searchRegistry, updateSpec, verifyPacks, type PackPreview } from '../app/packs';
+import { withPackPolicy } from '../app/policy-tightening';
 import { oneLine, printable } from '../shared/printable';
 import { single, UsageError, type ParsedArgs } from './args';
 import type { Ask } from './create-config';
@@ -66,7 +67,7 @@ export async function commandPack(args: ParsedArgs, terminal: IO): Promise<numbe
     case 'add': {
       if (!target) throw new UsageError(`Usage: ${PACK_USAGE}`);
       const digest = single(args, 'digest');
-      return install(io, root, args, await previewPack(root, target, { grants, ...(digest ? { digest } : {}) }));
+      return install(io, root, args, withPackPolicy(await previewPack(root, target, { grants, ...(digest ? { digest } : {}) })));
     }
     case 'update': {
       const locked = readPacksLock(root).packs.find((pack) => pack.id === target);
@@ -74,7 +75,7 @@ export async function commandPack(args: ParsedArgs, terminal: IO): Promise<numbe
       // An edited lock could name any source: fetch again only from an entry a person approved here.
       const from = single(args, 'from');
       if (!from && !lockEntryApproved(root, locked)) throw new UsageError(`The lock entry of ${locked.id} (source ${JSON.stringify(locked.source)}) is not approved on this machine, so its source is not used. Read it, then pack approve ${locked.id}, or give the source yourself: pack update ${locked.id} --from <source>`);
-      return install(io, root, args, await previewPack(root, from ?? updateSpec(locked), { grants, update: locked.id }));
+      return install(io, root, args, withPackPolicy(await previewPack(root, from ?? updateSpec(locked), { grants, update: locked.id })));
     }
     case 'approve': {
       if (!target) throw new UsageError(`Usage: ${PACK_USAGE}`);
