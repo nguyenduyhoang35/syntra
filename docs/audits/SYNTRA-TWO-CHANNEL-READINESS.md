@@ -146,8 +146,12 @@ The tarball hashes change with any change to the tree; regenerate them with
 3. **npm**: trusted publishing for `create-syntra` from `release.yml`, tokens disallowed (PB-6).
 4. **Release approval** file `releases/2.2.0-preview.1.json` for the release commit (TP-9);
    `release:check` cannot be READY without it.
-5. **Publish** with the release workflow, `channel: preview`; then check `npm dist-tag ls
-   create-syntra` and move `latest` back if npm pointed it at the preview ([KI-10](../releases/KNOWN-ISSUES.md)).
+5. **Publish**: `create-syntra` is not on npm yet, so the first version is published from the
+   maintainer's machine with the workflow's steps
+   ([checklist §3, First publish](../v2/13-release-checklist.md#first-publish)); trusted publishing
+   (item 3) is set up after it, and later releases use the release workflow. Then record
+   `npm dist-tag ls create-syntra`: with no earlier version, `latest` probably points at the preview
+   ([KI-10](../releases/KNOWN-ISSUES.md)).
 6. For the Private Beta: an **independent security review** (PB-5); a **signed-in Codex run** if
    Codex is announced (PB-3, or announce Claude Code only); set the version to `2.2.0-beta.1` and run
    the criteria again on it.
