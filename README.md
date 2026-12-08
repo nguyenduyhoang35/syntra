@@ -43,12 +43,12 @@ reversible.
 ## Install
 
 Syntra ships in two channels from one codebase: the **Technical Preview** (`preview`, every command,
-experimental ones marked) and the **Private Beta** (`beta`, a smaller supported scope). Neither is on
-npm yet; use the tarball you were given, or run from source. Node.js 20 or later.
+experimental ones marked) and the **Private Beta** (`beta`, a smaller supported scope). The Technical
+Preview is on npm under the `preview` tag; the Private Beta is not published yet. Node.js 20 or later.
 
 ```bash
-npm install -g ./create-syntra-2.2.0-preview.1.tgz --ignore-scripts   # once published: create-syntra@preview
-syntra --version                                                      # create-syntra 2.2.0-preview.1 (preview channel)
+npm install -g create-syntra@preview --ignore-scripts   # or a tarball: npm install -g ./create-syntra-<version>.tgz --ignore-scripts
+syntra --version                                        # create-syntra 2.2.0-preview.1 (preview channel)
 ```
 
 From source:
