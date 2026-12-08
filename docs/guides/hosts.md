@@ -62,6 +62,8 @@ Every other host is unverified on a real installation.
    `bash -c`, `$(…)`, scripts the command runs, `npm run` scripts and git aliases. When part of a
    command cannot be checked, for example `bash "$SCRIPT"` or a script over 256 KB, the hook asks
    and says why (`syntra.command-unchecked`).
+6. A project can make the hook stricter in `.syntra/policy.json` (see below); run `update` after
+   changing it.
 
 Check: `syntra hosts check`, then in Claude Code `/hooks` lists the `PreToolUse` hook.
 
@@ -76,6 +78,39 @@ Check: `syntra hosts check`, then in Claude Code `/hooks` lists the `PreToolUse`
 
 Status: generated and covered by tests; no signed-in Codex session was recorded in this release
 ([KI-06](../releases/KNOWN-ISSUES.md)). Please report what you see ([Feedback](../getting-started/FEEDBACK.md)).
+
+## Project restrictions (`.syntra/policy.json`)
+
+A person can add restrictions for the project; agents cannot write under `.syntra/`. Each list only
+adds rules that ask for approval, so the file can make the policy stricter and never looser:
+
+```json
+{
+  "protectedBranches": ["release/*", "develop"],
+  "productionHosts": ["*.prod.example", "10.20.30.40"],
+  "databaseWriteCommands": ["npm run db:migrate *", "liquibase * update *"],
+  "databaseClients": ["psql", "mysql"],
+  "secretFiles": [".env*", "config/*.key"]
+}
+```
+
+| Key | Asks before |
+|---|---|
+| `protectedBranches` | pushing to the branch (also `HEAD:x`, `+x`, `:x`, `--delete x`), `push --mirror`/`--all`, and `branch -d/-D/-f/-m/-c`, `checkout -B`, `switch -C`, `update-ref refs/heads/x` on it |
+| `productionHosts` | any command that names the host, as a whole host name (`db.prod.example`, not `db.prod.example.org`) |
+| `databaseWriteCommands` | commands matching the token glob, also through wrappers, scripts and `npm run` |
+| `databaseClients` | the client with a statement that writes or runs code (`insert`, `update`, `delete`, `merge`, DDL, `grant`, `call`, `exec`, `begin` …), or with statements it reads from a file (`-f`, `@file`, `< file`) or a pipe; a statement the hook cannot see may write |
+| `secretFiles` | reading the file with the host's file tools, or naming it in a command (`cat`, `source`, `< .env` …) |
+
+Patterns use the same glob as policy rules: `*` matches within one path segment or token. `setup` and
+`update` stop when the file has a key other than these five (`allow`, `exclude`, `disable`, `override`
+and similar keys are refused as attempts to loosen the policy), a negated pattern such as `!main`, or a
+pattern that would match everything. Editing the file changes the recorded catalog digest, so `update`
+reports a change and writes the new hook policies.
+
+Limits: a host or branch that only a variable or a git remote name holds (`ssh "$HOST"`, `git push
+origin` with `origin` on a production host) is not recognised, and a secret file read by a program on
+its own (`grep -r KEY .`) is not seen.
 
 ## Rules for several hosts
 

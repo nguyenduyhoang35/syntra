@@ -11,6 +11,7 @@ import { routeTask } from '../core/routing';
 import { MANIFEST_PATH } from '../installer';
 import { KnowledgeIndex, Registry } from '../registry';
 import { projectCatalog } from './packs';
+import { effectivePolicies } from './policy-tightening';
 import { safeProjectPath } from '../shared/project-path';
 
 const PACKAGE_ROOT = join(__dirname, '..', '..');
@@ -70,7 +71,7 @@ export function runPlan(options: PlanOptions): PlanOutcome {
     registry,
     knowledge,
     profile,
-    policies: report.policies,
+    policies: effectivePolicies(options.root, report.policies),
     project: detectedProject(options.root),
     overrides: options.overrides ?? {},
     contextT0Bytes: measureContext(selectProfileEntries(registry, profile), knowledge).tiers.T0.bytes,
