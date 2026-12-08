@@ -41,6 +41,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A command that cannot be checked completely (a command or script only known at run time, an
   unreadable or oversized script, output of another program piped into a shell, an unclosed quote)
   now asks, with the built-in `syntra.command-unchecked` reason.
+- `secretFiles` in `.syntra/policy.json` or a pack's `policy` section also asks before an agent writes or
+  edits a matching file with the host's file tools (`Write`, `Edit`, `apply_patch` …). Before, only reading
+  one, or naming one in a command, asked.
 
 ### Changed
 - Stack-aware content: the mobile agent is installed only for Android, iOS, Flutter and React Native

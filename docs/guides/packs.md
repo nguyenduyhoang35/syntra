@@ -134,7 +134,7 @@ policy:
   productionHosts: ["*.prod.example"]     # any command that names one: ask
   databaseWriteCommands: ["npm run db:migrate *"]
   databaseClients: [psql]                 # writing statements, or statements from a file or a pipe: ask
-  secretFiles: [".env*"]                  # reading one, or naming it in a command: ask
+  secretFiles: [".env*"]                  # reading or writing one, or naming it in a command: ask
 ```
 
 `pack add` and `pack update` show these lists as a note before you confirm, and refuse a section with

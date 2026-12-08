@@ -158,6 +158,18 @@ describe('policy tightening — the added rules', () => {
     expect(secrets.evaluate({ type: 'read', path: 'src/environment.ts' }).effect).toBe('allow');
     expect(secrets.evaluate(command('cat src/environment.ts')).effect).toBe('allow');
   });
+
+  it('should ask before writing or editing secret files through tools or commands', () => {
+    const secrets = tightened({ secretFiles: ['.env*', 'config/*.key'] });
+    for (const path of ['.env', '.env.local', 'apps/web/.env.production', 'config/server.key']) {
+      expect(secrets.evaluate({ type: 'write', path, content: 'API_URL=http://localhost' }).effect, path).toBe('ask');
+    }
+    for (const text of ['echo "A=1" > .env', 'echo "A=1" >> apps/web/.env.local', 'cp .env.example .env', 'tee config/server.key < key']) {
+      expect(secrets.evaluate(command(text)).effect, text).toBe('ask');
+    }
+    expect(secrets.evaluate({ type: 'write', path: 'src/environment.ts', content: 'export {}' }).effect).toBe('allow');
+    expect(secrets.evaluate({ type: 'write', path: 'docs/env.md', content: 'text' }).effect).toBe('allow');
+  });
 });
 
 describe('policy tightening — only ever narrows', () => {
