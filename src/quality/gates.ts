@@ -39,6 +39,8 @@ export type Ecosystem =
   | 'swiftlint'
   | 'ktlint'
   | 'detekt'
+  | 'checkstyle-maven'
+  | 'checkstyle-gradle'
   | 'pytest-cov'
   | 'jacoco-gradle'
   | 'jacoco-maven'
@@ -172,6 +174,8 @@ export const GATES: readonly GateDefinition[] = [
       dart: 'dart analyze',
       ktlint: './gradlew ktlintCheck',
       detekt: './gradlew detekt',
+      'checkstyle-maven': 'mvn -q checkstyle:check',
+      'checkstyle-gradle': './gradlew checkstyleMain',
       android: './gradlew lint',
     },
   }),

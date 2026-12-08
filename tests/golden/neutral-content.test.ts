@@ -38,7 +38,9 @@ const paths = [...NEUTRAL.map((name) => `.claude/commands/${name}.md`), ...NEUTR
 describe('neutral content', () => {
   it.each([['java'], ['go'], ['python'], ['kotlin', 'android'], ['java', 'typescript']])('%s projects should get commands and agents that name no stack', (...stacks) => {
     const files = claude(stacks);
-    for (const path of paths) {
+    expect(files.has('.claude/agents/backend.md')).toBe(true);
+    // The mobile and web agents are installed only for the stacks they serve.
+    for (const path of paths.filter((candidate) => files.has(candidate))) {
       const line = files.get(path)!.split('\n').find((text) => JAVASCRIPT.test(text));
       // Mixed projects keep the JavaScript skills listed in the agent frontmatter.
       expect(line && /^ {2}- /.test(line) ? undefined : line, `${path} (${stacks.join()})`).toBeUndefined();
@@ -48,7 +50,7 @@ describe('neutral content', () => {
   it.each([[['typescript']], [['javascript']], [['typescript', 'ios', 'android']], [undefined]])('%s projects should keep the JavaScript text', (stacks) => {
     const files = claude(stacks);
     for (const name of NEUTRAL) expect(files.get(`.claude/commands/${name}.md`)).toContain(readFileSync(join(REPO_ROOT, 'catalog/workflows', `wf.${name}.md`), 'utf8'));
-    for (const name of NEUTRAL_AGENTS) expect(files.get(`.claude/agents/${name}.md`)).toContain(readFileSync(join(REPO_ROOT, 'catalog/agents', `agent.${name}.md`), 'utf8'));
+    for (const name of NEUTRAL_AGENTS.filter((agent) => files.has(`.claude/agents/${agent}.md`))) expect(files.get(`.claude/agents/${name}.md`)).toContain(readFileSync(join(REPO_ROOT, 'catalog/agents', `agent.${name}.md`), 'utf8'));
     expect(files.get('.claude/agents/backend.md')).toContain('Node.js, Express');
   });
 
@@ -72,8 +74,9 @@ describe('neutral content', () => {
 
   it('every neutral file should exist, and differ from the text it replaces', () => {
     const entries = report.loaded.filter(({ entry }) => entry.neutral);
-    // skill.deploy takes precedence over the /deploy command in Claude Code.
-    expect(entries.length).toBe(NEUTRAL.length + NEUTRAL_AGENTS.length + 1);
+    // skill.deploy (it takes precedence over the /deploy command in Claude Code) and five rules:
+    // database, SQL, error handling, monitoring and security.
+    expect(entries.length).toBe(NEUTRAL.length + NEUTRAL_AGENTS.length + 6);
     const knowledge = new KnowledgeIndex(report.loaded);
     for (const { entry } of entries) expect(knowledge.read(knowledge.neutralBody(entry.id)!)).not.toBe(knowledge.read(knowledge.body(entry.id)!));
   });
