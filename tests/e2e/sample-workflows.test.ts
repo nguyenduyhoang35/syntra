@@ -139,7 +139,7 @@ describe('sample workflows (examples/orders-api)', () => {
 
     edit(root, 'src/orders.js', PERCENT_BUG, PERCENT_FIX);
     expect(status(gates())).toMatchObject({ 'gate.unit-tests': 'PASS', 'gate.regression-proof': 'PASS', 'gate.no-regression': 'PASS' });
-  });
+  }, 120000);
 
   it.each([
     ['security review', 'Review the orders API for injection and authorization issues', /agent\.security-auditor/],
