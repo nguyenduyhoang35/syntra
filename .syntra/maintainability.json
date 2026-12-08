@@ -469,24 +469,6 @@
     },
     {
       "rule": "cyclomatic-complexity",
-      "file": "src/cli/main.ts",
-      "symbol": "main",
-      "value": 39,
-      "kind": "debt",
-      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
-      "ref": "TD-01"
-    },
-    {
-      "rule": "function-length",
-      "file": "src/cli/main.ts",
-      "symbol": "main",
-      "value": 83,
-      "kind": "debt",
-      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
-      "ref": "TD-01"
-    },
-    {
-      "rule": "cyclomatic-complexity",
       "file": "src/cli/memory-commands.ts",
       "symbol": "commandMemory",
       "value": 57,

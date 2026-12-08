@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reasons, and list what is left out.
 - Gates: Checkstyle declared in a Maven or Gradle build is the lint command (`mvn -q checkstyle:check`,
   `./gradlew checkstyleMain`).
+- `workspace list|setup|diff|update|doctor|rollback [dir]` (experimental): the install lifecycle on every
+  git repository one level down, or on those listed in `.syntra/workspace.json`. Each repository keeps
+  its own stack, selection, gates, manifest, rollback history and pack approvals; setup asks once for
+  all, one failing repository does not stop the others, and the summary lists each with its status.
 
 ### Security
 

@@ -87,6 +87,19 @@ syntra rollback            # the last setup or update
 syntra uninstall           # everything: the project as it was before the first setup
 ```
 
+## Several repositories in one folder
+
+If your repositories sit side by side (`api-service/`, `web-app/`), run the same steps once from the
+folder that holds them (experimental):
+
+```bash
+syntra workspace diff      # each repository's plan
+syntra workspace setup     # asks once, then sets up each repository on its own
+syntra workspace doctor
+```
+
+Each repository stays its own project; see [Workspaces](../guides/cli-reference.md#workspaces-many-repositories-in-one-folder-experimental).
+
 ## Try it on the sample project
 
 The repository has a small orders API with a real bug to fix: [examples/orders-api](../../examples/orders-api/README.md).
