@@ -22,6 +22,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the test classes the change adds or modifies (`-Dtest=…` / `--tests …`), on the base and in the working
   tree. No changed test class, a file name that is not a plain class name, or a chained command is
   NOT_VERIFIED. Regression gate evidence records each run's duration.
+- `.syntra/policy.json` and a pack manifest's `policy` section add restrictions to the command
+  policy: protected branches (guarded like `main`), production hosts, database write commands,
+  database clients (writing statements, or statements from a file or a pipe) and secret files. They
+  only add rules that ask; the file or pack is refused when it has any other key, so `allow`,
+  `exclude`, `disable`, `override` and similar attempts to loosen the policy fail with a message
+  instead of being ignored. `pack add` shows the restrictions a pack adds before you confirm.
 
 ### Security
 
