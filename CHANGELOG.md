@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   reasons, and list what is left out.
 - Gates: Checkstyle declared in a Maven or Gradle build is the lint command (`mvn -q checkstyle:check`,
   `./gradlew checkstyleMain`).
+- `gate.regression-proof` with `"select": "changed-tests"` in `gates.json`: for Maven and Gradle, runs only
+  the test classes the change adds or modifies (`-Dtest=…` / `--tests …`), on the base and in the working
+  tree. No changed test class, a file name that is not a plain class name, or a chained command is
+  NOT_VERIFIED. Regression gate evidence records each run's duration.
 
 ### Security
 

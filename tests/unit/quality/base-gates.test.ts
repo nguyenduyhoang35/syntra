@@ -1,10 +1,10 @@
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { requiredGates } from '../../../src/app/gates';
-import { runGates, type BaselineCache, type GateRecord, type GateRunContext } from '../../../src/quality';
+import { runCommand, runGates, validateGateConfig, type BaselineCache, type GateRecord, type GateRunContext } from '../../../src/quality';
 import { SchemaValidator } from '../../../src/registry';
 import { writeTree } from '../../helpers/fs-tree';
 import { REPO_ROOT } from '../../helpers/repo-root';
@@ -249,5 +249,121 @@ describe('profiles', () => {
     for (const profile of ['profile.starter', 'profile.standard']) {
       expect(requiredGates(root, profile, {}).gates.filter((id) => regression.includes(id)), profile).toEqual([]);
     }
+  });
+});
+
+describe('gate.regression-proof with select "changed-tests"', () => {
+  const SUREFIRE = 'target/surefire-reports/TEST-*.xml';
+  /**
+   * Stands in for Maven: every test source under src/test/java must load ("compile"), then the classes
+   * named in -Dtest run and each writes a Surefire report. Test sources are small CommonJS modules.
+   */
+  const FAKE_MAVEN = `const fs = require('fs'), path = require('path');
+const files = [];
+(function walk(dir) { if (!fs.existsSync(dir)) return; for (const name of fs.readdirSync(dir)) { const p = path.join(dir, name); if (fs.statSync(p).isDirectory()) walk(p); else if (name.endsWith('.java')) files.push(p); } })(path.join(__dirname, 'src', 'test', 'java'));
+const loaded = [];
+for (const file of files) { try { loaded.push([path.basename(file, '.java'), require(file)]); } catch { console.error('COMPILATION ERROR ' + file); process.exit(1); } }
+const wanted = process.argv[2] ? process.argv[2].split(',') : null;
+for (const [cls, tests] of loaded.filter(([cls]) => !wanted || wanted.includes(cls))) {
+  let xml = '<testsuite name="' + cls + '">';
+  for (const [name, test] of Object.entries(tests)) { let ok = true; try { test(); } catch { ok = false; } xml += '<testcase classname="' + cls + '" name="' + name + '">' + (ok ? '' : '<failure message="failed"/>') + '</testcase>'; }
+  fs.mkdirSync('target/surefire-reports', { recursive: true });
+  fs.writeFileSync('target/surefire-reports/TEST-' + cls + '.xml', xml + '</testsuite>');
+}
+`;
+  const ADD = "const assert = require('assert'); const calc = require('../../../../lib/calc');\nexports.adds = () => assert.strictEqual(calc.add(2, 3), 5);\n";
+  const MUL = "const assert = require('assert'); const calc = require('../../../../lib/calc');\nexports.multiplies = () => assert.strictEqual(calc.mul(2, 3), 6);\n";
+  const SELECTED = { gates: { 'gate.regression-proof': { command: 'mvn -q test -Dmaven.test.failure.ignore=true', artifact: SUREFIRE, select: 'changed-tests' as const } } };
+
+  function mavenProject() {
+    const project = repository();
+    project.write('fake-mvn.js', FAKE_MAVEN);
+    project.write('.gitignore', 'node_modules/\ncoverage/\ntarget/\n');
+    mkdirSync(join(project.root, 'lib'));
+    mkdirSync(join(project.root, 'src/test/java/demo'), { recursive: true });
+    project.write('lib/calc.js', "exports.add = (a, b) => a + b;\nexports.mul = (a, b) => a + b; // bug\n");
+    project.write('src/test/java/demo/AddTest.java', ADD);
+    project.git('add', '.');
+    project.git('commit', '-qm', 'maven project');
+    return project;
+  }
+
+  /** Runs the gate with "mvn …" handed to the stand-in, keeping every command the gate ran. */
+  async function selectedGate(root: string) {
+    const commands: string[] = [];
+    const ctx = context(root);
+    ctx.config = SELECTED;
+    ctx.exec = (command, options) => {
+      commands.push(command);
+      if (!command.startsWith('mvn ')) return runCommand(command, options);
+      const classes = /-Dtest=(\S+)/.exec(command)?.[1];
+      return runCommand(`node fake-mvn.js${classes ? ` ${classes}` : ''}`, options);
+    };
+    const record = (await runGates({ gates: [], required: ['gate.regression-proof'] }, ctx)).records[0]!;
+    return { record, maven: commands.filter((command) => command.startsWith('mvn ')) };
+  }
+
+  it('should run only the changed test classes, on the base and with the fix, and PASS on proof', async () => {
+    const { root, write } = mavenProject();
+    write('lib/calc.js', "exports.add = (a, b) => a + b;\nexports.mul = (a, b) => a * b;\n");
+    write('src/test/java/demo/MulTest.java', MUL);
+    write('src/test/java/demo/AddTest.java', `${ADD}exports['adds zero'] = () => assert.strictEqual(calc.add(2, 0), 2);\n`);
+    // A report an earlier run left in the project, of a class this run does not select.
+    mkdirSync(join(root, 'target/surefire-reports'), { recursive: true });
+    write('target/surefire-reports/TEST-OtherTest.xml', '<testsuite name="OtherTest"><testcase classname="OtherTest" name="stale"><failure/></testcase></testsuite>');
+
+    const { record, maven } = await selectedGate(root);
+    expectGate(record, 'PASS', '1 test(s) fail on main');
+    expect(record.reason).toContain('MulTest::multiplies');
+    const selection = ' -Dsurefire.failIfNoSpecifiedTests=false -DfailIfNoTests=false';
+    // Working tree and base with the changed tests: both classes; unmodified base: only the class it has.
+    expect(maven.filter((command) => command.endsWith(`-Dtest=MulTest,AddTest${selection}`))).toHaveLength(2);
+    expect(maven.filter((command) => command.endsWith(`-Dtest=AddTest${selection}`))).toHaveLength(1);
+    expect(maven).toHaveLength(3);
+    const runs = record.evidence.filter((item) => item.summary?.checkout);
+    expect(runs.map((item) => item.summary?.checkout).sort()).toEqual(['base', 'base-with-new-tests', 'current']);
+    expect(runs.every((item) => typeof item.summary?.durationMs === 'number')).toBe(true);
+    expect(JSON.stringify(record.evidence)).not.toContain('OtherTest::stale');
+  });
+
+  it('should be NOT_VERIFIED, never PASS, when the change has no test class, a name unfit for a command line, or a command it cannot narrow', async () => {
+    const { root, write } = mavenProject();
+    write('lib/calc.js', "exports.add = (a, b) => a + b;\nexports.mul = (a, b) => a * b;\n");
+    const none = await selectedGate(root);
+    expectGate(none.record, 'NOT_VERIFIED', 'no JVM test class changed since the base');
+    expect(none.maven).toEqual([]);
+
+    write('src/test/java/demo/Odd-NameTest.java', MUL);
+    const unsafe = await selectedGate(root);
+    expectGate(unsafe.record, 'NOT_VERIFIED', 'not plain class names were not run: src/test/java/demo/Odd-NameTest.java');
+    expect(unsafe.maven).toEqual([]);
+
+    const ctx = context(root);
+    ctx.config = { gates: { 'gate.regression-proof': { command: 'node run-tests.js', artifact: REPORT, select: 'changed-tests' } } };
+    expectGate((await runGates({ gates: [], required: ['gate.regression-proof'] }, ctx)).records[0]!, 'NOT_VERIFIED', 'a single Maven or Gradle command');
+  });
+
+  it('should be NOT_VERIFIED when the new test does not compile on the code before the fix', async () => {
+    const { root, write } = mavenProject();
+    write('lib/sub.js', 'exports.sub = (a, b) => a - b;\n');
+    write('src/test/java/demo/SubTest.java', "const assert = require('assert'); const { sub } = require('../../../../lib/sub');\nexports.subtracts = () => assert.strictEqual(sub(3, 1), 2);\n");
+
+    const { record } = await selectedGate(root);
+    expectGate(record, 'NOT_VERIFIED', 'with the changed test files');
+    expect(record.reason).toContain('was not written by the run (exit code 1)');
+    // The base already has AddTest, which runs there first: its report must not be read as this run's.
+    write('src/test/java/demo/AddTest.java', `${ADD}exports.again = () => {};\n`);
+    const both = await selectedGate(root);
+    expect(both.maven).toHaveLength(3);
+    expectGate(both.record, 'NOT_VERIFIED', 'was not written by the run (exit code 1)');
+  });
+});
+
+describe('gates.json select', () => {
+  it('should accept "all" or "changed-tests" for gate.regression-proof only', () => {
+    expect(validateGateConfig({ gates: { 'gate.regression-proof': { select: 'changed-tests' } } }).problems).toEqual([]);
+    expect(validateGateConfig({ gates: { 'gate.regression-proof': { select: 'all' } } }).problems).toEqual([]);
+    expect(validateGateConfig({ gates: { 'gate.regression-proof': { select: 'changed' } } }).problems[0]).toContain('select must be "all" or "changed-tests"');
+    expect(validateGateConfig({ gates: { 'gate.no-regression': { select: 'changed-tests' } } }).problems[0]).toContain('only gate.regression-proof reads "select"');
   });
 });

@@ -90,6 +90,41 @@ exact setting, for example:
 `gate.regression-proof` uses the same command unless it has its own entry. `gate.coverage-no-drop`
 uses the coverage command and report of `gate.coverage-80`.
 
+### Only the changed test classes (Maven, Gradle)
+
+A large JVM suite runs for minutes, and the proof runs it on the base too. With
+
+```json
+{
+  "gates": {
+    "gate.regression-proof": {
+      "command": "mvn -q test -Dmaven.test.failure.ignore=true",
+      "artifact": "target/surefire-reports/TEST-*.xml",
+      "select": "changed-tests"
+    }
+  }
+}
+```
+
+the gate runs only the test classes the change adds or modifies: files under a JVM test folder
+(`src/test/java`, `src/integrationTest/kotlin`, …) named like a test class (`Test*`, `*Test`, `*Tests`,
+`*TestCase`, `*IT`, `*ITCase`, `*Spec`). Maven gets `-Dtest=A,B -Dsurefire.failIfNoSpecifiedTests=false
+-DfailIfNoTests=false`; Gradle gets `--tests A --tests B` (the test task must be the last task of the
+command). One base checkout runs the classes the base already has, then all of them with the changed
+test files applied. Each run's duration is in the evidence.
+
+| Case | Status |
+|---|---|
+| No test class changed | NOT_VERIFIED: nothing runs, so nothing is proven; add a test, or remove `select` to run the whole suite |
+| A changed test file whose name is not a plain class name (`[A-Za-z_][A-Za-z0-9_]*`) | NOT_VERIFIED: names are never put on a command line otherwise |
+| The command is not one `mvn`, `mvnw`, `gradle` or `gradlew` call (`&&`, `;`, pipes, `$(…)`) | NOT_VERIFIED, with the reason |
+| The changed tests do not compile on the base | NOT_VERIFIED: no report is written there |
+
+`select` is read by `gate.regression-proof` only (`"all"`, the default, or `"changed-tests"`);
+`gate.no-regression` keeps running the whole suite, since its point is the tests the change did not touch.
+Multi-module Maven builds need an artifact glob that reaches every module, for example
+`*/target/surefire-reports/TEST-*.xml`.
+
 ## 4. Fix workflow
 
 `/fix-issue` is rewritten around the rule "fix at the root, prove it, sweep for the same defect":

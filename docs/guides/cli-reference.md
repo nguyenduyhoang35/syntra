@@ -97,7 +97,9 @@ Regression gates compare the working tree with the commit it starts from (merge 
 `origin/HEAD`, `main` or `master`; `gates["<id>"].base` to change): `gate.no-regression` (no test that
 passed there fails, is skipped or disappears), `gate.regression-proof` (a test fails before the
 change and passes after it) and `gate.coverage-no-drop`. `profile.strict` requires them; with the other
-profiles run them with `--gate`, or add them to `required` in `gates.json`. See [docs/v2/17](../v2/17-regression-gates.md).
+profiles run them with `--gate`, or add them to `required` in `gates.json`. For Maven and Gradle,
+`gates["gate.regression-proof"].select = "changed-tests"` runs only the test classes the change adds or
+modifies. See [docs/v2/17](../v2/17-regression-gates.md).
 
 External findings (opt-in): `gate.findings` reads a SARIF 2.1.0 report from any linter, static analyser or
 project checker and fails only on results that are new or more severe than `.syntra/findings-baseline.json`.

@@ -1128,7 +1128,7 @@
       "rule": "cyclomatic-complexity",
       "file": "src/quality/resolve.ts",
       "symbol": "validateGateConfig",
-      "value": 35,
+      "value": 16,
       "kind": "debt",
       "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
       "ref": "TD-03"

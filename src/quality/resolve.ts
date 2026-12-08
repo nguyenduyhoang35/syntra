@@ -2,6 +2,7 @@ import { AUDIT_TOOLS } from './audits';
 import { GIT_REF } from './base-tree';
 import { COVERAGE_ARTIFACTS, NODE_COVERAGE_ARTIFACT, TEST_REPORT_DEFAULTS, type Ecosystem, type GateDefinition } from './gates';
 import { REPORT_DIR } from './report-files';
+import { TEST_SELECTIONS, type TestSelection } from './selected-tests';
 
 /** gate.design-render's command when no browser is configured: the browser is looked for when the gate runs. */
 export const FIND_BROWSER = 'headless-browser';
@@ -35,6 +36,8 @@ export interface GateEntryConfig {
   files?: string[];
   /** gate.runtime-journey: the address the journeys run against (and that `command` serves). */
   url?: string;
+  /** gate.regression-proof: run the whole suite (default) or only the changed JVM test classes. */
+  select?: TestSelection;
 }
 
 export interface GateConfig {
@@ -136,6 +139,31 @@ export function missingCommandReason(definition: GateDefinition, facts?: Project
   return `no command found; ${scripts}set gates["${definition.id}"].command in .syntra/gates.json`;
 }
 
+const stringList = (value: unknown) => Array.isArray(value) && value.every((entry) => typeof entry === 'string' && entry !== '');
+
+/** Each gate entry field and what it must be; a field left out is always fine. */
+const ENTRY_FIELDS: Record<string, (value: unknown) => boolean> = {
+  command: (value) => typeof value === 'string' && value.trim() !== '',
+  timeoutMs: (value) => Number.isInteger(value) && (value as number) > 0,
+  artifact: (value) => typeof value === 'string',
+  base: (value) => typeof value === 'string' && GIT_REF.test(value),
+  allow: stringList,
+  files: stringList,
+  url: (value) => typeof value === 'string' && /^https?:\/\/[^\s]+$/i.test(value),
+};
+
+function selectProblem(id: string, select: unknown): string | null {
+  if (select === undefined) return null;
+  if (id !== 'gate.regression-proof') return `gates["${id}"]: only gate.regression-proof reads "select"`;
+  return TEST_SELECTIONS.includes(select as TestSelection) ? null : `gates["${id}"]: select must be "all" or "changed-tests"`;
+}
+
+function entryProblem(id: string, item: Record<string, unknown>): string | null {
+  const ok = Object.entries(ENTRY_FIELDS).every(([key, valid]) => item[key] === undefined || valid(item[key]));
+  if (!ok) return `gates["${id}"]: command must be a non-empty string, timeoutMs a positive integer, artifact a path, base a git ref, allow a list of ids, files a list of paths, url an http(s) address`;
+  return selectProblem(id, item.select);
+}
+
 /** Validates the shape of gates.json; returns problems instead of guessing. */
 export function validateGateConfig(value: unknown): { config: GateConfig; problems: string[] } {
   const problems: string[] = [];
@@ -153,15 +181,8 @@ export function validateGateConfig(value: unknown): { config: GateConfig; proble
       config.gates = {};
       for (const [id, entry] of Object.entries(raw.gates as Record<string, unknown>)) {
         const item = (entry ?? {}) as Record<string, unknown>;
-        const ok =
-          (item.command === undefined || (typeof item.command === 'string' && item.command.trim() !== '')) &&
-          (item.timeoutMs === undefined || (Number.isInteger(item.timeoutMs) && (item.timeoutMs as number) > 0)) &&
-          (item.artifact === undefined || typeof item.artifact === 'string') &&
-          (item.base === undefined || (typeof item.base === 'string' && GIT_REF.test(item.base))) &&
-          (item.allow === undefined || (Array.isArray(item.allow) && item.allow.every((entry) => typeof entry === 'string' && entry !== ''))) &&
-          (item.files === undefined || (Array.isArray(item.files) && item.files.every((entry) => typeof entry === 'string' && entry !== ''))) &&
-          (item.url === undefined || (typeof item.url === 'string' && /^https?:\/\/[^\s]+$/i.test(item.url)));
-        if (!ok) problems.push(`gates["${id}"]: command must be a non-empty string, timeoutMs a positive integer, artifact a path, base a git ref, allow a list of ids, files a list of paths, url an http(s) address`);
+        const problem = entryProblem(id, item);
+        if (problem) problems.push(problem);
         else config.gates[id] = item;
       }
     }
