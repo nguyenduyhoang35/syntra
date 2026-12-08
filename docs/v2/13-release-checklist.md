@@ -104,15 +104,33 @@ in the environment `npm-release`, it installs without scripts, runs `npm run rel
 | Publishing only from the workflow | npm: trusted publisher bound to this repository, `release.yml` and `npm-release`; publishing access "require 2FA and disallow tokens" | Change the npm settings (npm account owner) |
 | Approvals name real people who checked what they say | Honesty of the people named, and the pull request review | Write any name |
 
+### First publish
+
+`create-syntra` has no version on npm before 2.2.0-preview.1. Trusted publishing is set up on the
+package's settings page, which exists only after a first publish, so the first version is published
+from the maintainer's machine, on a clean checkout of the merged release commit on `main`:
+
+```bash
+npm ci --ignore-scripts
+npm run release:check -- --channel preview
+npm publish --ignore-scripts --tag preview
+```
+
+These are the workflow's steps. A plain `npm publish --tag preview` is refused, because
+`prepublishOnly` runs the check without the channel ([KI-13](../releases/KNOWN-ISSUES.md)). Then
+record `npm dist-tag ls create-syntra`. For 2.2.0-preview.1 (2026-12-08) npm set both `preview`
+and `latest` to it, and added a placeholder `0.0.0-stage` ([KI-10](../releases/KNOWN-ISSUES.md)).
+
 ### Owner steps to make the workflow the only publish path
 
 1. GitHub, Settings › Environments: create `npm-release`, add required reviewers, enable "prevent
    self-review" once a second reviewer exists, and limit deployment branches to `main`.
-2. npmjs.com, package `create-syntra` › Settings › Trusted publishing: add GitHub Actions with owner
-   `nguyenduyhoang35`, repository `syntra`, workflow `release.yml`, environment `npm-release`.
+2. After the first publish: npmjs.com, package `create-syntra` › Settings › Trusted publishing: add
+   GitHub Actions with owner `nguyenduyhoang35`, repository `syntra`, workflow `release.yml`,
+   environment `npm-release`.
 3. Same page, Publishing access: "Require two-factor authentication and disallow tokens". Revoke any
    automation tokens that can publish this package.
-4. Release: merge the record (§2), then Actions › Release › Run workflow on `main`.
+4. Later releases: merge the record (§2), then Actions › Release › Run workflow on `main`.
 
 ## 4. Sign-off of earlier releases (history, not approval)
 

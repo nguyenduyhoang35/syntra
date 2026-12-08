@@ -144,10 +144,14 @@ The tarball hashes change with any change to the tree; regenerate them with
 2. **Require the CI checks on `main`** before merge (PB-6, [KI-12](../releases/KNOWN-ISSUES.md)): PR
    #5 and #6 were merged while CI was still running.
 3. **npm**: trusted publishing for `create-syntra` from `release.yml`, tokens disallowed (PB-6).
-4. **Release approval** file `releases/2.2.0-preview.1.json` for the release commit (TP-9);
-   `release:check` cannot be READY without it.
-5. **Publish** with the release workflow, `channel: preview`; then check `npm dist-tag ls
-   create-syntra` and move `latest` back if npm pointed it at the preview ([KI-10](../releases/KNOWN-ISSUES.md)).
+4. ~~**Release approval** file `releases/2.2.0-preview.1.json` for the release commit (TP-9)~~: done,
+   PR #10 merged as `d18431d`; `release:check -- --channel preview` READY on it.
+5. ~~**Publish**~~: done 2026-12-08 from the maintainer's machine with the workflow's steps
+   ([checklist §3, First publish](../v2/13-release-checklist.md#first-publish)), from `d18431d`
+   (PR #10 merged; same tree as the approved release commit). npm shasum
+   `6b1d7a1feee3238624c8b8f009d4a660d9b9de20`; `preview` and `latest` both point at 2.2.0-preview.1
+   ([KI-10](../releases/KNOWN-ISSUES.md)). Trusted publishing (item 3) is set up next; later releases
+   use the release workflow.
 6. For the Private Beta: an **independent security review** (PB-5); a **signed-in Codex run** if
    Codex is announced (PB-3, or announce Claude Code only); set the version to `2.2.0-beta.1` and run
    the criteria again on it.
