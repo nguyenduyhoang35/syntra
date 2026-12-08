@@ -11,7 +11,10 @@ machine that built the candidate (macOS 26.2 arm64, Node 24.21.0, npm 11.19.0) u
 | Engineering Integrity | **NOT READY** | The mechanism is built and tested (signed approvals, trusted CI, 38 bypass scenarios), but it protects nothing until the owner signs the first baseline and applies the GitHub settings ([owner actions](#owner-actions) 1–6). |
 | Technical Preview | **READY** (as a candidate) | Installs from the release tarball; the eleven product workflows behave as documented (31 steps; see C); every template script passes; the full suite passes. Open items are known issues with workarounds. |
 | Private Beta | **NOT ASSESSED** | Not in scope of this round. |
-| Release | **RELEASE CANDIDATE** | Not published. Publishing needs the owner: trusted publishing is not verified, the `npm-release` environment does not exist, and the release approval record for 2.2.0-preview.2 is missing (CI is green on the candidate) ([E](#e-release)). |
+| Release | **PUBLISHED_AND_VERIFIED** | Published to npm on 2026-12-08 by the release workflow through trusted publishing (no token), dist-tag `preview` only. The registry tarball is byte-identical to the one built from the candidate, its provenance names `release.yml` on `main` at `257486a`, and a clean install from npm passes the product workflows ([F](#f-published)). |
+
+Release status: **PUBLISHED_AND_VERIFIED**. Engineering Integrity stays NOT READY: the owner has not
+signed the first baseline (owner actions 1–4) and the ruleset still requires a pull request only (step 5).
 
 ## A. What this candidate changes
 
@@ -164,7 +167,7 @@ signed-in Codex.
 
 | Requirement | State |
 |---|---|
-| Version and changelog | `2.2.0-preview.2`, changelog section "release candidate, not published" |
+| Version and changelog | `2.2.0-preview.2`; the changelog section read "release candidate, not published" until publication |
 | Channel | Technical Preview, dist-tag `preview`; not Stable |
 | Package checks | PASS (contents, no private files); SHA-256 above |
 | Committed release commit | `da28d36` on `engineering/integrity-system`; `release:check` confirms every published file is tracked |
@@ -174,7 +177,62 @@ signed-in Codex.
 | `npm-release` environment | **Does not exist** (read 2026-12-08): the first release run would create it without reviewers |
 | Old npm token | Treated as exposed; must be revoked and never used |
 
-Result: **RELEASE CANDIDATE**. Nothing was published, tagged or approved by the agent.
+Result at the time of writing: **RELEASE CANDIDATE**. Nothing was published, tagged or approved by the
+agent. The rows above describe the candidate before the owner's actions; [F](#f-published) records the
+publication.
+
+## F. Published
+
+| Item | Value |
+|---|---|
+| Package | `create-syntra` |
+| Version | `2.2.0-preview.2` |
+| Registry | https://www.npmjs.com/package/create-syntra/v/2.2.0-preview.2 |
+| Dist-tags after publishing | `preview` → 2.2.0-preview.2; `latest` → 2.2.0-preview.1 (unchanged, see KI-10) |
+| Published | 2026-12-08T14:36:10.465Z (registry `time`) |
+| Source commit | `257486aa67d2b74c7ca15de74b59904756f52196` on `main` (merge of #13; differs from the candidate `0d25bb6` only by `releases/2.2.0-preview.2.json`) |
+| Release run | [48081854648](https://github.com/nguyenduyhoang35/syntra/actions/runs/48081854648), environment `npm-release` approved by the owner; `release:check` READY |
+| Tarball SHA-256 | `d43be64831ad6b434d9dc9ec4b75ae4b826be6eb6d42a68be4d79409e22812fc`, identical to the local build in C |
+| npm shasum / integrity | `ebc24a7fd1c5024b5220d449df882722419a5c3c` / `sha512-gUuNQgtKpL1OyqRnOCKsk/ULXlPTYL0tEdzv8rzYAnhixiACcWY9cKWBlnpjf5d2kvfZoPSVmqYGvO6tWkYGpw==` |
+| Files | 1,419; no install scripts |
+
+**How it was checked.** All reads were anonymous (an empty npm user config, no token in the
+environment). Publishing was not judged from the workflow's exit code: the version was read from the
+registry, and the tarball was downloaded and hashed once the registry served it (about five minutes
+after the publish step).
+
+- **Provenance:** the registry holds two attestations for `pkg:npm/create-syntra@2.2.0-preview.2`
+  (npm publish v0.1 and SLSA provenance v1). Their subject digest is the SHA-512 of the downloaded
+  tarball. The SLSA statement names workflow `.github/workflows/release.yml` of
+  `github.com/nguyenduyhoang35/syntra`, ref `refs/heads/main`, commit `257486a`. Sigstore log entry
+  [4299416045](https://search.sigstore.dev/?logIndex=4299416045).
+- **`npm audit signatures`** in a clean project with the package installed: 11 packages with verified
+  registry signatures, 3 with verified attestations, `create-syntra@2.2.0-preview.2` among them.
+- **Reinstall from npm** in an isolated `HOME`, npm prefix and cache, with `--ignore-scripts`:
+  `create-syntra --version` prints `create-syntra 2.2.0-preview.2 (preview channel)`. The workflow run of
+  C repeated against the registry install gives the same 31 results as against the local tarball: 28 as
+  expected, and the same 3 harness expectations that do not hold (W6 `plan --files`, KI-05; W9 doctor
+  and uninstall after a no-op second setup, whose rollback removes the first install as designed).
+  Upgrade from 2.2.0-preview.1 and its rollback (W10), and `create` with the `.gitignore` check (W11), pass.
+
+**First publish failure.** The first release run ([48079670938](https://github.com/nguyenduyhoang35/syntra/actions/runs/48079670938))
+failed with E404 at `npm publish`: the trusted publisher allowed only `npm stage publish`. The owner
+allowed `npm publish` (not `npm dist-tag`) and the workflow was run again unchanged. The failed run
+signed a provenance statement (Sigstore entry 4299365909) but published nothing.
+
+**Known limitations** are those of [KNOWN-ISSUES.md](KNOWN-ISSUES.md). The release record has a single
+approver, so separation of duties is NOT_MET, as declared in the record. No git tag was created.
+
+**Still with the owner**
+
+| Step | State |
+|---|---|
+| 1–4 Signing key, signer list, first signed baseline | Not done; Engineering Integrity stays NOT READY |
+| 5 Ruleset `bao-ve-main` | Not done: requires a pull request only, 0 approvals, no required checks |
+| 6 `npm-release` environment | Done: required reviewer `nguyenduyhoang35`, admins cannot bypass, branch `main` only, no secrets (read through the API) |
+| 7 Trusted publishing | Done and proven by this publish. "Disallow tokens" in Publishing access: not confirmed; when last seen it still allowed granular tokens with 2FA bypass |
+| 8 Revoke the old token | Reported done by the owner; cannot be checked without the owner's login |
+| 9 Release approval record | Done by the owner (#13) |
 
 ## Owner actions
 
@@ -195,15 +253,16 @@ One command or setting per blocker, in order. Steps 1–4 are on the candidate b
    baseline (trusted)` (source: GitHub Actions), the `test` and `package` jobs of CI and `template (…)`;
    require 1 approval and review from code owners. Today it requires a pull request only (KI-12).
 6. **Release environment**: create `npm-release` with yourself as required reviewer
-   (Settings → Environments), restricted to tags `v*`.
+   (Settings → Environments), restricted to the branch `main` (`release.yml` runs from `main`).
 7. **npm trusted publishing**: on npmjs.com, `create-syntra` → Settings → Trusted publishing → GitHub
-   Actions, repository `nguyenduyhoang35/syntra`, workflow `release.yml`, environment `npm-release`; then
-   "Require two-factor authentication and disallow tokens".
+   Actions, repository `nguyenduyhoang35/syntra`, workflow `release.yml`, environment `npm-release`, with
+   "Allow npm publish" (not "Allow npm dist-tag"); then "Require two-factor authentication and disallow
+   bypass 2fa tokens".
 8. **Revoke the old token**: `npm token list`, then `npm token revoke <id>` for the token used for
    2.2.0-preview.1.
 9. **Release approval**: after CI is green on the merged commit, record the eight items in
    `releases/2.2.0-preview.2.json` yourself (see `releases/2.2.0-preview.1.json`), then run the release
-   workflow for tag `v2.2.0-preview.2`.
+   workflow on `main` with channel `preview`.
 
 ## Debt roadmap
 
