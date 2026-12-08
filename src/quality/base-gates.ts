@@ -1,5 +1,7 @@
 import { createHash } from 'node:crypto';
-import { readFileSync, realpathSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
+import { isAbsolute, join, relative } from 'node:path';
+import { removeProjectFile } from '../shared/project-fs';
 import { redactText } from '../shared/redact';
 import { applyTestFiles, inBaseCheckout, isTestFile, resolveBase, workingChanges, type BaseCommit, type WorkingChanges } from './base-tree';
 import { COVERAGE_METRICS } from './checks';
@@ -9,6 +11,7 @@ import type { runCommand } from './execute';
 import type { GateDefinition } from './gates';
 import { matchFiles, prepareReportDir } from './report-files';
 import { coverageArtifact, gateEntry, type GateConfig, type ResolvedCommand } from './resolve';
+import { changedTestClasses, ofClasses, planChangedTests, withTestClasses, type ChangedTestsPlan } from './selected-tests';
 import { compareTestRuns, idMatcher, mergeTestResults, parseTestResults, provingTests, TEST_REPORT_FORMATS, type TestResults } from './test-results';
 
 /** Stores what the base commit measured, so repeated gate runs do not rerun the base. */
@@ -47,6 +50,19 @@ function readTests(texts: string[], checkout: string): TestResults | null {
   const checkouts = [checkout, realpathSync(checkout)];
   const parts = texts.map((text) => parseTestResults(text, checkouts));
   return parts.every((part): part is TestResults => part !== null) ? mergeTestResults(parts) : null;
+}
+
+/** A run whose report has none of the selected classes measured nothing. */
+function ranSome(run: Measured<TestResults>, classes: string[]): Measured<TestResults> {
+  if (!run.value || Object.keys(run.value.tests).length) return run;
+  return { ...run, value: null, reason: `none of the selected test classes ran (${list(classes)}); check that the command runs them and that the artifact matches their reports` };
+}
+
+function selectedReader(classes: string[]): Reader<TestResults> {
+  return (texts, checkout) => {
+    const results = readTests(texts, checkout);
+    return results && ofClasses(results, classes);
+  };
 }
 
 const readCoverage: Reader<CoverageReport> = (texts) => parseCoverageReport(texts[0]!);
@@ -88,7 +104,7 @@ export class BaseGates {
     }
     const spec = { definition, command, artifact, timeoutMs: resolved.timeoutMs, evidence };
     if (definition.check === 'no-regression') return this.noRegression(spec, base);
-    if (definition.check === 'regression-proof') return this.regressionProof(spec, base, changes);
+    if (definition.check === 'regression-proof') return entry?.select === 'changed-tests' ? this.selectedProof(spec, base, changes) : this.regressionProof(spec, base, changes);
     return this.coverageDrop(spec, base);
   }
 
@@ -139,6 +155,39 @@ export class BaseGates {
           return this.measure(spec, 'base-with-new-tests', dir, readTests);
         })
       : original;
+    return this.judgeProof(spec, base, testFiles, { current, before, original });
+  }
+
+  /** Runs only the changed JVM test classes: in the working tree, on the unmodified base, and on the base with the changed tests. */
+  private async selectedProof(spec: RunSpec, base: BaseCommit, changes: WorkingChanges): Promise<GateOutcome> {
+    const plan = planChangedTests(spec.command, changes.changed);
+    if ('reason' in plan) return outcome('NOT_VERIFIED', plan.reason, spec.command, spec.evidence);
+    spec.evidence.push({ type: 'review-note', summary: { select: 'changed-tests', tool: plan.tool, classes: plan.classes.slice(0, KEPT_IN_EVIDENCE) } });
+    const selected = { ...spec, command: plan.command };
+    const current = ranSome(await this.currentTests(selected, selectedReader(plan.classes)), plan.classes);
+    const { before, original } = await this.selectedOnBase(spec, base, changes, plan);
+    return this.judgeProof(selected, base, [...changes.changed, ...changes.deleted].filter(isTestFile), { current, before: ranSome(before, plan.classes), original });
+  }
+
+  /** One base checkout: the classes the base already has run first, then every changed class with the changed tests applied. */
+  private async selectedOnBase(spec: RunSpec, base: BaseCommit, changes: WorkingChanges, plan: Exclude<ChangedTestsPlan, { reason: string }>): Promise<{ before: Measured<TestResults>; original: Measured<TestResults> }> {
+    try {
+      return await inBaseCheckout(this.ctx.exec, this.ctx.root, base.sha, async (dir) => {
+        const existing = changedTestClasses(plan.files.filter((file) => existsSync(join(dir, file)))).classes;
+        const read = selectedReader(plan.classes);
+        const original = existing.length ? await this.measure({ ...spec, command: withTestClasses(spec.command, plan.tool, existing) }, 'base', dir, read) : NOTHING_RAN;
+        removeReports(dir, spec.artifact);
+        applyTestFiles(this.ctx.root, dir, changes);
+        return { original, before: await this.measure({ ...spec, command: plan.command }, 'base-with-new-tests', dir, read) };
+      });
+    } catch (error) {
+      const failed: Measured<TestResults> = { exitCode: null, value: null, reason: (error as Error).message, log: null };
+      return { before: failed, original: failed };
+    }
+  }
+
+  private judgeProof(spec: RunSpec, base: BaseCommit, testFiles: string[], runs: ProofRuns): GateOutcome {
+    const { current, before, original } = runs;
     const blocked = this.unmeasured(spec, base, current, before, testFiles.length ? ' with the changed test files' : '') ?? this.unmeasured(spec, base, current, original);
     if (blocked) return blocked;
     // A test that already fails on the unmodified base (often a difference of the base checkout) proves nothing.
@@ -195,11 +244,11 @@ export class BaseGates {
   }
 
   /** The working tree's test run, shared by the gates of one invocation. */
-  private currentTests(spec: RunSpec): Promise<Measured<TestResults>> {
+  private currentTests(spec: RunSpec, read: Reader<TestResults> = readTests): Promise<Measured<TestResults>> {
     const key = `${spec.command}\n${spec.artifact}`;
     let run = this.current.get(key);
     if (!run) {
-      run = this.measure(spec, 'current', this.ctx.root, readTests);
+      run = this.measure(spec, 'current', this.ctx.root, read);
       this.current.set(key, run);
     }
     return run;
@@ -233,7 +282,7 @@ export class BaseGates {
     const run = await this.ctx.exec(spec.command, { cwd: dir, timeoutMs: spec.timeoutMs, ...(this.ctx.signal ? { signal: this.ctx.signal } : {}) });
     const redacted = redactText(run.output);
     const log = this.ctx.evidence.write(spec.definition.id, `${label}.log`, `$ ${redactText(spec.command).text}\n# checkout: ${label}\n# exit code: ${run.exitCode ?? 'none'}${run.interrupted ? ` (${run.interrupted})` : ''}\n${redacted.text}`);
-    const item: GateEvidenceItem = { type: 'artifact', artifact: log.path, checksum: log.checksum, summary: { checkout: label, exitCode: run.exitCode, redactions: redacted.redactions } };
+    const item: GateEvidenceItem = { type: 'artifact', artifact: log.path, checksum: log.checksum, summary: { checkout: label, exitCode: run.exitCode, durationMs: Date.now() - started, redactions: redacted.redactions } };
     const failed = (reason: string): Measured<T> => ({ exitCode: run.exitCode, value: null, reason, log: item });
     if (run.exitCode === null) return failed(run.interrupted === 'timeout' ? `timed out after ${spec.timeoutMs} ms` : (run.interrupted ?? run.error ?? 'did not finish'));
     const files = matchFiles(dir, spec.artifact).filter((file) => statSync(file).mtimeMs >= started - 2000);
@@ -242,6 +291,23 @@ export class BaseGates {
     if (!value) return failed(`${spec.artifact} is not a report this gate reads (${spec.definition.check === 'coverage-drop' ? 'coverage formats of gate.coverage-80' : TEST_REPORT_FORMATS})`);
     return { exitCode: run.exitCode, value, reason: null, log: item };
   }
+}
+
+interface ProofRuns {
+  current: Measured<TestResults>;
+  /** The base with the changed test files applied. */
+  before: Measured<TestResults>;
+  /** The unmodified base. */
+  original: Measured<TestResults>;
+}
+
+/** The unmodified base has none of the selected classes: nothing ran, nothing failed. */
+const NOTHING_RAN: Measured<TestResults> = { exitCode: 0, value: { format: 'none', tests: {} }, reason: null, log: null };
+
+/** Removes the reports a first run in a checkout wrote, so the next run there is read alone. */
+function removeReports(dir: string, artifact: string): void {
+  if (isAbsolute(artifact)) return;
+  for (const file of matchFiles(dir, artifact)) removeProjectFile(dir, relative(dir, file).split('\\').join('/'));
 }
 
 interface RunSpec {
