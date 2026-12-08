@@ -58,7 +58,10 @@ Every other host is unverified on a real installation.
    `/review`, `/simplify`; `deploy` is a skill.
 5. The policy hook runs before each tool call. It asks you before destructive and publishing commands
    and denies writing credentials and Syntra's state. Your existing `allow` rules are kept, and
-   `setup` warns about broad ones.
+   `setup` warns about broad ones. Commands are checked through wrappers (`sudo`, `env`, `xargs` …),
+   `bash -c`, `$(…)`, scripts the command runs, `npm run` scripts and git aliases. When part of a
+   command cannot be checked, for example `bash "$SCRIPT"` or a script over 256 KB, the hook asks
+   and says why (`syntra.command-unchecked`).
 
 Check: `syntra hosts check`, then in Claude Code `/hooks` lists the `PreToolUse` hook.
 

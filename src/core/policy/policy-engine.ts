@@ -1,6 +1,6 @@
 import type { PolicyDocument, PolicyEffect, PolicyLayer, PolicyRule } from '../../registry';
 import { matchesGlob } from '../../shared/glob';
-import { commandSegments, matchesTokenGlob } from './command-matcher';
+import { analyzeCommand, matchesTokenGlob, type AnalysisContext, type CommandAnalysis } from './command-matcher';
 
 export type PolicyAction =
   | { type: 'command'; command: string }
@@ -29,6 +29,9 @@ export interface PolicyDecision {
   ignoredAllows: IgnoredAllow[];
 }
 
+/** Where an action runs; a command's scripts, package.json and git config are only read when `cwd` is given. */
+export type PolicyContext = AnalysisContext;
+
 const LAYER_RANK: Record<PolicyLayer, number> = { mandatory: 0, organization: 1, project: 2, user: 3 };
 const RESTRICTION: Record<PolicyEffect, number> = { allow: 0, ask: 1, deny: 2 };
 
@@ -52,6 +55,27 @@ function writeMatches(rule: PolicyRule, contentRegex: RegExp[], action: { path: 
   const pathOk = !paths || paths.some((glob) => matchesGlob(normalisePath(action.path), glob));
   const contentOk = contentRegex.length === 0 || contentRegex.some((regex) => regex.test(action.content));
   return pathOk && contentOk;
+}
+
+/** Built-in mandatory match for a command line that could not be followed completely. */
+function uncheckedMatch(reasons: readonly string[]): PolicyRuleMatch {
+  return {
+    policyId: 'policy.safety',
+    ruleId: 'syntra.command-unchecked',
+    layer: 'mandatory',
+    effect: 'ask',
+    description: `The command could not be checked completely (${reasons.join('; ')}). Approve it only if you know what it runs.`,
+  };
+}
+
+function commandMatches(rule: PolicyRule, commandRegex: RegExp[], command: string, analysis: CommandAnalysis): boolean {
+  const ignoreCase = rule.match.ignoreCase ?? false;
+  const byGlob = (rule.match.commands ?? []).some((pattern) =>
+    analysis.segments.some((tokens) => matchesTokenGlob(pattern, tokens, ignoreCase)),
+  );
+  if (byGlob || commandRegex.length === 0) return byGlob;
+  const texts = [command, ...analysis.texts, ...analysis.segments.map((tokens) => tokens.join(' '))];
+  return commandRegex.some((regex) => texts.some((text) => regex.test(text)));
 }
 
 interface CompiledRule {
@@ -81,9 +105,14 @@ export class PolicyEngine {
       );
   }
 
-  evaluate(action: PolicyAction): PolicyDecision {
-    const matches = this.rules
-      .filter((compiled) => this.ruleMatches(compiled, action))
+  /**
+   * A command is analysed once (see `analyzeCommand`); when part of it cannot be followed a built-in
+   * mandatory `ask` match (`syntra.command-unchecked`) is added, so unknown input is never allowed silently.
+   */
+  evaluate(action: PolicyAction, context: PolicyContext = {}): PolicyDecision {
+    const analysis = action.type === 'command' ? analyzeCommand(action.command, context) : undefined;
+    const matches: PolicyRuleMatch[] = this.rules
+      .filter((compiled) => this.ruleMatches(compiled, action, analysis))
       .map(({ policy, rule }) => ({
         policyId: policy.id,
         ruleId: rule.id,
@@ -91,6 +120,7 @@ export class PolicyEngine {
         effect: rule.effect,
         description: rule.description,
       }));
+    if (analysis && analysis.unchecked.length > 0) matches.push(uncheckedMatch(analysis.unchecked));
 
     const winner = matches.reduce<PolicyRuleMatch | undefined>(
       (strictest, match) => (!strictest || RESTRICTION[match.effect] > RESTRICTION[strictest.effect] ? match : strictest),
@@ -105,16 +135,10 @@ export class PolicyEngine {
     return { effect, matches, ignoredAllows };
   }
 
-  private ruleMatches({ rule, commandRegex, contentRegex }: CompiledRule, action: PolicyAction): boolean {
+  private ruleMatches({ rule, commandRegex, contentRegex }: CompiledRule, action: PolicyAction, analysis?: CommandAnalysis): boolean {
     switch (action.type) {
-      case 'command': {
-        const ignoreCase = rule.match.ignoreCase ?? false;
-        const segments = commandSegments(action.command);
-        const byGlob = (rule.match.commands ?? []).some((pattern) =>
-          segments.some((tokens) => matchesTokenGlob(pattern, tokens, ignoreCase)),
-        );
-        return byGlob || commandRegex.some((regex) => regex.test(action.command));
-      }
+      case 'command':
+        return commandMatches(rule, commandRegex, action.command, analysis!);
       case 'write':
         return writeMatches(rule, contentRegex, action);
       case 'read':

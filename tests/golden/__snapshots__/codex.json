@@ -321,11 +321,27 @@
   },
   {
     "path": ".codex/hooks/syntra/policy-check.cjs",
-    "sha256": "ae555c79f8538a6ae813b2cb329629ce341ad3cb42a2abd76606db62468ab58c"
+    "sha256": "fb46dfd8e62ee85b1eccf4725a044b99255fc358ff61f3805f8e8f7891e1d04a"
+  },
+  {
+    "path": ".codex/hooks/syntra/policy/command-expander.cjs",
+    "sha256": "f854c820ae101ee7799a6a951a308b81cc293a64d8239682fb10a87c4cfaf24b"
+  },
+  {
+    "path": ".codex/hooks/syntra/policy/command-files.cjs",
+    "sha256": "4ebc5040c71072209f3b3a1322a938832df7f33b7a6c890ecb9d267ea91ceea4"
   },
   {
     "path": ".codex/hooks/syntra/policy/command-matcher.cjs",
-    "sha256": "ea38e154674416b7e67362528ebe3a5fbf8e28c30fc021c8c13a0f72993f98de"
+    "sha256": "32401b5e2a04b129595220693530a34dd9de389bea28a317f1cdb37a8af78632"
+  },
+  {
+    "path": ".codex/hooks/syntra/policy/command-wrappers.cjs",
+    "sha256": "2eb767ea2646acfd4fe20433bc19a890f64092c762a19c42884b844d36183271"
+  },
+  {
+    "path": ".codex/hooks/syntra/policy/git-command.cjs",
+    "sha256": "895194371e0799b45f4e157741ad23639b61dc8119fc76930e8bc0017a54c211"
   },
   {
     "path": ".codex/hooks/syntra/policy/glob.cjs",
@@ -333,15 +349,27 @@
   },
   {
     "path": ".codex/hooks/syntra/policy/index.cjs",
-    "sha256": "7be2b47eb3b4360ff4184329ebb9faef5ed59afa100449577a240346ee08159e"
+    "sha256": "3386ff0d0cb0a04d7f42982f8e49685ff3d302f14060428fb473550c114eaa1a"
   },
   {
     "path": ".codex/hooks/syntra/policy/key-location.cjs",
     "sha256": "8d79c1947044dbd2592f38d8900dda7f878556962bac869eb0449276e5b12de3"
   },
   {
+    "path": ".codex/hooks/syntra/policy/package-scripts.cjs",
+    "sha256": "4a3f3b9791361f094408213faa23e66cc314967b8db23df31af1caf58dad1148"
+  },
+  {
     "path": ".codex/hooks/syntra/policy/policy-engine.cjs",
-    "sha256": "b430a3fea76a3f0028cf9204e03afc3486b241b66c7b2745f549a07f3554bd9d"
+    "sha256": "60d391f8a9581ac524b2fcc6f05490d128113ca67c44535cadc1f3f07b8a211d"
+  },
+  {
+    "path": ".codex/hooks/syntra/policy/shell-parser.cjs",
+    "sha256": "65341267f11f1e511750feae26c78a52c00a3f678cc530b8b8cac1fec941beb9"
+  },
+  {
+    "path": ".codex/hooks/syntra/policy/shell-text.cjs",
+    "sha256": "5a2fe6d5b1387cdb17cd299716de0662ebab8d8b9f032b07e20fea87b19777ca"
   },
   {
     "path": "AGENTS.md",

@@ -5,7 +5,21 @@ import { compiledDir, loadPolicyHookAssets } from '../../../src/app/policy-hook-
 import { writeTree } from '../../helpers/fs-tree';
 import { REPO_ROOT } from '../../helpers/repo-root';
 
-const RUNTIME = ['adapters/hook-runtime/policy-check', 'core/policy/index', 'core/policy/command-matcher', 'core/policy/policy-engine', 'shared/glob', 'shared/key-location'];
+const RUNTIME = [
+  'adapters/hook-runtime/policy-check',
+  'core/policy/index',
+  'core/policy/command-matcher',
+  'core/policy/command-expander',
+  'core/policy/command-files',
+  'core/policy/command-wrappers',
+  'core/policy/git-command',
+  'core/policy/package-scripts',
+  'core/policy/shell-parser',
+  'core/policy/shell-text',
+  'core/policy/policy-engine',
+  'shared/glob',
+  'shared/key-location',
+];
 
 /** A fake package: src/ with the runtime sources, dist/ with or without their build. */
 function fakePackage(options: { built: boolean }): string {
@@ -44,6 +58,20 @@ describe('compiledDir', () => {
   });
 
   it('should build the hook files from the repository build', () => {
-    expect(Object.keys(loadPolicyHookAssets().files).sort()).toEqual(['policy-check.cjs', 'policy/command-matcher.cjs', 'policy/glob.cjs', 'policy/index.cjs', 'policy/key-location.cjs', 'policy/policy-engine.cjs']);
+    expect(Object.keys(loadPolicyHookAssets().files).sort()).toEqual([
+      'policy-check.cjs',
+      'policy/command-expander.cjs',
+      'policy/command-files.cjs',
+      'policy/command-matcher.cjs',
+      'policy/command-wrappers.cjs',
+      'policy/git-command.cjs',
+      'policy/glob.cjs',
+      'policy/index.cjs',
+      'policy/key-location.cjs',
+      'policy/package-scripts.cjs',
+      'policy/policy-engine.cjs',
+      'policy/shell-parser.cjs',
+      'policy/shell-text.cjs',
+    ]);
   });
 });

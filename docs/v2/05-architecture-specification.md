@@ -452,12 +452,51 @@ Policies are YAML files validated by `catalog/schemas/policy.schema.json`. The b
 `policy.safety` (mandatory, exactly one) and `policy.default-project` (project layer). Organization
 and user layers are loaded from outside the catalog. A rule matches by:
 
-- `commands`: token globs over every simple command in a command line. Chains (`&&`, `||`, `;`, `|`)
-  are split; `sudo`/`env`/`VAR=value` prefixes are removed; scripts passed to `sh|bash|zsh|dash -c`
-  are evaluated too. `*` alone matches any number of tokens, and `*` inside a token matches
-  characters, so `--force-with-lease` does not match the `--force` token.
-- `commandRegex` (whole command text), `contentRegex` (content being written) and `intents`
-  (`pkg.publish` also matches `pkg.publish:<x>`).
+- `commands`: token globs over every simple command a command line runs. `*` alone matches any
+  number of tokens, and `*` inside a token matches characters, so `--force-with-lease` does not
+  match the `--force` token.
+- `commandRegex` (the command text, and every shell text and simple command found below),
+  `contentRegex` (content being written) and `intents` (`pkg.publish` also matches `pkg.publish:<x>`).
+
+Command matching (`analyzeCommand`, `src/core/policy/`) parses the command line as a shell does,
+without running it, and follows what it runs:
+
+- quoting, escapes, `$'…'`, `{a,b}`, comments, here-documents and here-strings; `;`, `&&`, `||`,
+  `|`, `&`, newlines, subshells and `if`/`while`/`for`/`case` bodies; `$(…)`, backticks and
+  `<(…)`; variables assigned earlier on the line (`R=-rf; rm $R x`), each value of a `for` list
+  (up to 16 values, then the variable is unknown);
+- wrappers and their options: `sudo -u x`, `doas`, `env` (assignments, `-C`, `-S`), `nohup`,
+  `setsid`, `time`, `timeout`, `nice`, `ionice`, `stdbuf`, `command`, `builtin`, `exec`, `xargs`
+  (each input item is unknown), `flock`, `watch`, `chronic`, `unbuffer`, `caffeinate`, `winpty`,
+  `npx`/`pnpx`/`bunx` (and `-c`), `npm exec`, `pnpm exec|dlx`, `yarn exec|dlx`, `bun x`,
+  `cross-env`; `find -exec|-execdir|-ok|-okdir`; `eval`; a program given by path (`/usr/bin/git`);
+- shells (`sh`, `bash`, `zsh`, `dash`, `ksh`, `mksh`, `ash`, `fish`) with `-c` (also `-lc`…), a script
+  file, a here-document, `< file`, or a pipe from `echo`, `printf` or `cat`; `source` and `.`;
+  files run by path when they are shell scripts (no `#!`, or a shell `#!`);
+- `npm|pnpm|yarn|bun run <name>`, `npm test|start|stop|restart`, `pnpm|yarn test|start`, with the
+  `pre`/`post` scripts, from the nearest `package.json` (`--prefix` moves it);
+- git: global options (`-C dir`, `-c k=v`, `--no-pager` …) are removed; aliases are expanded from
+  `-c alias.x=…`, from `git config alias.x …` earlier on the line, and from the repository (linked
+  worktrees included), user (`~/.gitconfig`, XDG, `GIT_CONFIG_GLOBAL`, includes) and system config;
+  `!` aliases are followed as shell commands; an abbreviated long option (`--har`, `--forc`) reads as
+  the option git takes it for, the stricter one when ambiguous; short clusters (`-uf`) are split;
+  `push` refspecs add their destination branch (`HEAD:main`, `x:refs/heads/main`) and `+x` adds
+  `--force`; `branch -d -f` adds `-D`; `rebase --exec`, `submodule foreach` and `bisect run` are
+  followed.
+
+Scripts, `package.json` and git config files are read only when the caller gives the working
+directory (the policy hook does). Each check reads a script at most once, at most 256 KB, follows
+at most 8 nested levels and 500 commands. Matching only adds: the token lists of the earlier
+matcher are kept, so a rule that matched before still matches.
+
+Fail-safe: a value only known at run time (an unset variable, a command's output) is UNKNOWN. An
+UNKNOWN token matches whatever a glob needs at its place (any number of tokens), and a token with
+an UNKNOWN part matches when some value of it would. When part of a command cannot be followed,
+the decision gets a built-in mandatory `ask` match, `syntra.command-unchecked`, naming why: a command
+or script path only known at run time, a script that is unreadable, binary (run through a shell) or
+larger than the cap, a package script or git alias in a directory only known at run time,
+workspace package scripts, output of another program piped into a shell, an unclosed quote,
+bracket or here-document, nesting or command count over the caps, or a parser failure.
 
 Effective effect = most restrictive match across all layers (allow < ask < deny). Allow rules that
 lose are returned as `ignoredAllows` with the winning rule, for the explanation record (§7.6).

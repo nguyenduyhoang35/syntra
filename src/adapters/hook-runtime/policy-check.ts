@@ -164,7 +164,7 @@ export function keyDirectoryDecision(action: PolicyAction, cwd: string): PolicyD
 export function strictestDecision(engine: PolicyEngine, actions: PolicyAction[], cwd: string = process.cwd()): PolicyDecision {
   const rank = { allow: 0, ask: 1, deny: 2 } as const;
   return actions
-    .map((action) => keyDirectoryDecision(action, cwd) ?? engine.evaluate(action))
+    .map((action) => keyDirectoryDecision(action, cwd) ?? engine.evaluate(action, { cwd }))
     .reduce<PolicyDecision>((worst, current) => (rank[current.effect] > rank[worst.effect] ? current : worst), {
       effect: 'allow',
       matches: [],
