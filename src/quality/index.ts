@@ -15,3 +15,4 @@ export { DEFAULT_STEP_TIMEOUT, describeStep, missingEnv, runJourney, type Journe
 export { BrowserSession } from './browser-session';
 export { FOUNDATION_GATE_IDS, FoundationGates, isFoundationGate, type FoundationSource } from './foundation-gates';
 export { analyzeProject, describeFindings, isMaintainabilityGate, MAINTAINABILITY_GATE_ID, MaintainabilityGate, type MaintainabilityAnalysis } from './maintainability-gate';
+export { analyzeFindings, currentFindings, DEFAULT_FINDINGS_ARTIFACT, describeFindingChanges, describeFindingsGrowth, FINDINGS_BASE_ENV, FINDINGS_GATE_ID, FindingsGate, findingsGrowthCheck, findingsSummary, isFindingsGate, refreshedBaseline, type FindingsAnalysis, type FindingsGrowthCheck, type FindingsOptions } from './findings-gate';

@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `gate.findings` and `gates findings check|baseline|approve`: reads SARIF 2.1.0 reports of any linter, static
+  analyser or project checker and fails only on findings that are new or more severe than
+  `.syntra/findings-baseline.json`. Fingerprints use the rule, the file and the flagged line's text, so moved or
+  re-indented lines are not new. Given a base revision, baseline growth needs a signed approval, as for
+  `gate.maintainability`. A missing or invalid report is NOT_VERIFIED.
+
 ## [2.2.0-preview.2] - 2026-12-08
 
 Technical Preview, npm dist-tag `preview`, published with provenance. Release report: docs/releases/TECHNICAL-PREVIEW-RELEASE-REPORT.md.

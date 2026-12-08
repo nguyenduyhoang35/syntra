@@ -533,15 +533,6 @@
     {
       "rule": "cyclomatic-complexity",
       "file": "src/cli/run-commands.ts",
-      "symbol": "commandGates",
-      "value": 17,
-      "kind": "debt",
-      "reason": "Recorded when the gate was adopted (2026-12-08); must not grow. Plan in the register entry.",
-      "ref": "TD-01"
-    },
-    {
-      "rule": "cyclomatic-complexity",
-      "file": "src/cli/run-commands.ts",
       "symbol": "commandRun",
       "value": 49,
       "kind": "debt",
