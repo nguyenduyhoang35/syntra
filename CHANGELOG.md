@@ -7,9 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [2.2.0-preview.2] - release candidate, not published
+## [2.2.0-preview.2] - 2026-12-08
 
-Technical Preview candidate. Release report: docs/releases/TECHNICAL-PREVIEW-RELEASE-REPORT.md.
+Technical Preview, npm dist-tag `preview`, published with provenance. Release report: docs/releases/TECHNICAL-PREVIEW-RELEASE-REPORT.md.
 
 ### Security
 - Baseline approvals are SSH signatures checked against a trust root the change cannot edit (the base

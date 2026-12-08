@@ -1,9 +1,8 @@
 # Syntra Technical Preview
 
-Version `2.2.0-preview.2`, npm dist-tag `preview`. **Release candidate, not published**: on npm,
-`create-syntra@preview` is still 2.2.0-preview.1. Until the owner publishes 2.2.0-preview.2, install it
-from the tarball you were given (see [Quick Start](../getting-started/QUICK-START.md)); its SHA-256 is
-in the [release report](TECHNICAL-PREVIEW-RELEASE-REPORT.md).
+Version `2.2.0-preview.2`, npm dist-tag `preview`, published on 2026-12-08 with provenance:
+`npm install -g create-syntra@preview --ignore-scripts`. The tarball's SHA-256 and the provenance
+checks are in the [release report](TECHNICAL-PREVIEW-RELEASE-REPORT.md#f-published).
 
 The Technical Preview lets you try everything Syntra has. The core (install, check, update, undo,
 quality gates) is the same as in the Private Beta; the other commands are **experimental**: they work
