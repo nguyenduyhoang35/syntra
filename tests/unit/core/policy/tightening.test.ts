@@ -130,19 +130,19 @@ describe('policy tightening — the added rules', () => {
   });
 
   it('should ask when a database client writes or reads statements it cannot see, and allow visible reads', () => {
-    const db = tightened({ databaseClients: ['psql', 'sqlplus'] });
+    const db = tightened({ databaseClients: ['psql', 'mysql'] });
     const asks = [
       'psql -h db -c "UPDATE accounts SET active = 0 WHERE id = 1"',
       'psql -h db -c "insert into t values (1)"',
-      "sqlplus app@db <<'EOF'\nbegin pkg.run; end;\n/\nEOF",
-      'sqlplus app@db @deploy.sql',
+      "mysql -h db app <<'EOF'\ncall archive_orders();\nEOF",
+      'mysql -h db app --execute "source deploy.sql" @deploy.sql',
       'psql -h db -f migrate.sql',
       'psql -h db < dump.sql',
       'cat change.sql | psql -h db',
       '/usr/bin/psql -h db -c "delete from t where id = 1"',
     ];
     for (const text of asks) expect(db.evaluate(command(text)).effect, text).toBe('ask');
-    for (const text of ['psql -h db -c "select count(*) from t where id = 1"', "sqlplus -s app@db <<'EOF'\nselect 1 from dual;\nEOF", 'echo psqlx']) {
+    for (const text of ['psql -h db -c "select count(*) from t where id = 1"', "mysql -h db app <<'EOF'\nselect 1;\nEOF", 'echo psqlx']) {
       expect(db.evaluate(command(text)).effect, text).toBe('allow');
     }
   });
