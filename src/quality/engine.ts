@@ -13,6 +13,7 @@ import { coverageArtifact, missingCommandReason, resolveCommand, type GateConfig
 import { SpecDesignGates } from './spec-design-gates';
 import { isRuntimeGate, RuntimeGates } from './runtime-gates';
 import { FoundationGates, isFoundationGate, type FoundationSource } from './foundation-gates';
+import { FindingsGate, isFindingsGate } from './findings-gate';
 import { isMaintainabilityGate, MaintainabilityGate } from './maintainability-gate';
 import { isSpecGate, SpecGates } from './spec-gates';
 
@@ -175,9 +176,10 @@ class GateRunner {
       });
   }
 
-  /** Gates that only read project files: they resolve no command. Null for every other gate. */
-  private fileGate(definition: GateDefinition): Outcome | null {
+  /** Gates that read project files (gate.findings may first run its configured tool): they resolve no command. Null for every other gate. */
+  private fileGate(definition: GateDefinition): Outcome | Promise<Outcome> | null {
     const files = { root: this.ctx.root, evidence: this.ctx.evidence };
+    if (isFindingsGate(definition.id)) return new FindingsGate({ ...files, config: this.ctx.config, exec: this.exec, ...(this.ctx.signal ? { signal: this.ctx.signal } : {}) }).run(definition);
     if (isSpecGate(definition.id)) return new SpecGates(files).run(definition);
     if (isMaintainabilityGate(definition.id)) return new MaintainabilityGate(files).run(definition);
     if (isFoundationGate(definition.id)) return new FoundationGates({ ...files, ...(this.ctx.foundations ? { foundations: this.ctx.foundations } : {}) }).run(definition);

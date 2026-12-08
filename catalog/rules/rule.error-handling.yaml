@@ -19,6 +19,8 @@ inputSchema: null
 outputSchema: null
 validation: null
 body: rule.error-handling.md
+neutral:
+  body: rule.error-handling.neutral.md
 scope:
   always: true
 enforcement: advisory

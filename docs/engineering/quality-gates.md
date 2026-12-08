@@ -206,3 +206,57 @@ do not go together.
   `expect(x).toBe(x)`); the base totals catch deleted tests and assertions, not changed ones.
 - Files over 1 MiB are not parsed; they are reported by length.
 - Without a base revision, edits to the settings file are not detected; CI provides the base.
+
+## External findings: `gate.findings`
+
+`gate.findings` applies the same ratchet to the results of any tool that writes SARIF 2.1.0: a linter, a static
+analyser, or a checker a project writes for its own conventions. It is opt-in and built in; it runs the configured
+command, if any, then reads the report.
+
+```json
+{
+  "required": ["gate.findings"],
+  "gates": { "gate.findings": { "command": "node tools/check.mjs --sarif .syntra/reports/findings.sarif", "artifact": ".syntra/reports/findings.sarif" } }
+}
+```
+
+What it reads, from every run of every SARIF file the artifact path or glob names:
+
+| Field | Use |
+|---|---|
+| `version` | Must be `"2.1.0"`; anything else is NOT_VERIFIED |
+| `results[].ruleId` (or `rule.id`) | Required |
+| `results[].level` | `error`, `warning`, `note` or `none`; absent means `warning` |
+| `locations[0].physicalLocation.artifactLocation.uri` | Repository-relative path; `file://` URIs under the project are made relative |
+| `locations[0].physicalLocation.region.startLine` | The flagged line |
+| `message.text` | Shown in the report |
+| `suppressions` | A result suppressed in source is skipped, unless the suppression is `rejected` or `underReview` |
+
+Each finding gets a fingerprint from its rule, its file and the text of the flagged line with whitespace collapsed
+(the message when the line cannot be read), numbered when the same key occurs more than once in a file. Moving a
+line or re-indenting it keeps the fingerprint; editing the line makes it a new finding.
+
+| Outcome | When |
+|---|---|
+| PASS | Every finding is in `.syntra/findings-baseline.json` at the same or a lower level; fixed ones are counted |
+| FAIL | A finding is new, or more severe than its baseline entry (the first 10 are listed as `file:line [rule] message`); or, given a base revision, the baseline grew without a signed approval |
+| NOT_VERIFIED | No report, a report that is not SARIF 2.1.0, an invalid baseline, a configured command that did not start, was not found, timed out or did not rewrite the report |
+
+A non-zero exit of the configured command is not a failure in itself: linters exit 1 when they find something.
+
+Baseline growth follows [Baseline protection](#baseline-protection): given a base revision (`gates["gate.findings"].base`,
+`SYNTRA_FINDINGS_BASE`, or `--base`), entries the baseline adds or makes more severe, and signers added to
+`.syntra/allowed_signers`, are growth. Growth passes only with an approval under `.syntra/approvals/` signed by a key
+the base lists (or the trust root, for the first one), for this repository, base and candidate. Removing entries is
+not growth.
+
+```bash
+npx create-syntra gates findings check [--base <ref>]                       # report; exit 0 pass, 1 fail, 2 not verified
+npx create-syntra gates findings baseline                                   # accept the current findings
+npx create-syntra gates findings approve --base <ref> --by <principal> --key <ssh-key> --reason "why"   # a person signs the growth
+npx create-syntra gates run --gate gate.findings                            # as a gate, with evidence (summary.json)
+```
+
+The default project policy asks the person before `foundation maintainability --accept|--approve`; it does not yet
+name `gates findings baseline|approve`. The signature, not the policy, is what an agent cannot get around.
+

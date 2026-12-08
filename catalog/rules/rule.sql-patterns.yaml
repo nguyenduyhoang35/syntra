@@ -19,9 +19,10 @@ inputSchema: null
 outputSchema: null
 validation: null
 body: rule.sql-patterns.md
+neutral:
+  body: rule.sql-patterns.neutral.md
 scope:
   paths:
     - "**/*.sql"
-    - "**/prisma/**"
     - "**/migrations/**"
 enforcement: advisory

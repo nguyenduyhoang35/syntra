@@ -145,26 +145,33 @@ describe.each([
 
   it('should keep JavaScript content out of projects in other languages (docs/v2/16)', () => {
     const entries = (projectStacks?: string[]) => new Set(adapter.generate(input(projectStacks ? { projectStacks } : {})).items.map((item) => item.entryId));
-    const JAVASCRIPT_ONLY = [
-      'rule.code-style',
-      'rule.project-structure',
-      'rule.tech-stack',
-      'skill.build-resolve-node',
-      'skill.build-resolve-prisma',
-      'skill.build-resolve-react',
-      'skill.build-resolve-react-native',
-      'skill.nestjs-backend',
-      'skill.nodejs-backend',
-      'skill.react-frontend',
-      'skill.react-native-mobile',
-    ];
+    const FRAMEWORK_ONLY: Record<string, string[]> = {
+      prisma: ['skill.build-resolve-prisma'],
+      'react-native': ['skill.build-resolve-react-native', 'skill.react-native-mobile'],
+      nestjs: ['skill.nestjs-backend'],
+      express: ['skill.nodejs-backend'],
+    };
+    const JAVASCRIPT_ONLY = ['rule.code-style', 'rule.project-structure', 'rule.tech-stack', 'skill.build-resolve-node', 'skill.build-resolve-react', 'skill.react-frontend', ...Object.values(FRAMEWORK_ONLY).flat()];
+    const ANY_JAVASCRIPT = JAVASCRIPT_ONLY.filter((id) => !Object.values(FRAMEWORK_ONLY).flat().includes(id));
 
     for (const language of ['java', 'kotlin', 'python', 'go', 'csharp', 'rust', 'php', 'ruby', 'swift', 'dart', 'c', 'cpp']) {
       expect(JAVASCRIPT_ONLY.filter((id) => entries([language]).has(id)), language).toEqual([]);
     }
-    for (const stacks of [['javascript'], ['typescript'], ['java', 'typescript'], undefined]) {
-      expect(JAVASCRIPT_ONLY.filter((id) => !entries(stacks).has(id)), String(stacks)).toEqual([]);
+    for (const stacks of [['javascript'], ['typescript'], ['java', 'typescript']]) {
+      expect(ANY_JAVASCRIPT.filter((id) => !entries(stacks).has(id)), String(stacks)).toEqual([]);
+      expect(JAVASCRIPT_ONLY.filter((id) => !ANY_JAVASCRIPT.includes(id) && entries(stacks).has(id)), String(stacks)).toEqual([]);
     }
+    // Nothing detected: everything, as before.
+    expect(JAVASCRIPT_ONLY.filter((id) => !entries().has(id))).toEqual([]);
+  });
+
+  it('should install framework guidance only for projects that use the framework', () => {
+    const entries = (projectStacks: string[]) => new Set(adapter.generate(input({ projectStacks })).items.map((item) => item.entryId));
+    expect(entries(['typescript', 'prisma']).has('skill.build-resolve-prisma')).toBe(true);
+    expect(entries(['typescript', 'nestjs']).has('skill.nestjs-backend')).toBe(true);
+    expect(entries(['javascript', 'express']).has('skill.nodejs-backend')).toBe(true);
+    expect(entries(['typescript', 'react-native']).has('skill.react-native-mobile')).toBe(true);
+    for (const id of ['skill.build-resolve-prisma', 'skill.nestjs-backend', 'skill.nodejs-backend', 'skill.react-native-mobile']) expect(entries(['typescript']).has(id), id).toBe(false);
   });
 
   it('should not list a skill that is not installed in an agent', () => {

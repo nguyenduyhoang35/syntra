@@ -24,6 +24,7 @@ import {
 } from '../registry';
 import { projectCatalog } from './packs';
 import { loadPolicyHookAssets } from './policy-hook-assets';
+import { readProjectSelection } from './selection';
 
 const ADAPTERS: Record<AdapterId, Adapter> = { 'claude-code': claudeCodeAdapter, codex: codexAdapter };
 const DEFAULT_ADAPTER: AdapterId = 'claude-code';
@@ -98,7 +99,9 @@ export function runSetup(options: SetupOptions): SetupOutcome {
   const found = registry.get(profileId);
   if (found?.kind !== 'Profile') throw new Error(`Unknown profile "${profileId}"`);
   const includeIds = new Set(options.includeIds ?? []);
-  const profile: ProfileEntry = { ...found, excludes: { ids: (found.excludes?.ids ?? []).filter((id) => !includeIds.has(id)) } };
+  const selection = readProjectSelection(options.root, registry);
+  const profileExcludes = (found.excludes?.ids ?? []).filter((id) => !includeIds.has(id));
+  const profile: ProfileEntry = { ...found, excludes: { ids: [...new Set([...profileExcludes, ...selection.excludeIds])] } };
 
   const project = detectProject(options.root);
   const hosts = Object.values(ADAPTERS).map((adapter) => adapter.detectExistingConfig(options.root));
@@ -119,7 +122,7 @@ export function runSetup(options: SetupOptions): SetupOutcome {
       projectStacks: projectStacks(project),
     }),
   );
-  const diagnostics = [...generation.flatMap((result) => result.diagnostics), ...permissionWarnings(options.root)];
+  const diagnostics = [...selection.diagnostics, ...generation.flatMap((result) => result.diagnostics), ...permissionWarnings(options.root)];
   const errors = diagnostics.filter((diagnostic) => diagnostic.severity === 'error');
   if (errors.length > 0) throw new Error(`Generation failed: ${errors.map((diagnostic) => `${diagnostic.code} ${diagnostic.message}`).join('; ')}`);
 
