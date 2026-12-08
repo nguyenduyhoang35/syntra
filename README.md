@@ -48,7 +48,7 @@ Preview is on npm under the `preview` tag; the Private Beta is not published yet
 
 ```bash
 npm install -g create-syntra@preview --ignore-scripts   # or a tarball: npm install -g ./create-syntra-<version>.tgz --ignore-scripts
-syntra --version                                        # create-syntra 2.2.0-preview.1 (preview channel)
+syntra --version                                        # create-syntra 2.2.0-preview.2 (preview channel)
 ```
 
 From source:
@@ -145,11 +145,11 @@ capability domains, from product and design to security, DevOps and data.
 | Capabilities | 123 |
 | Agents | 19 (9 with capabilities the router can pick, 10 with instructions only) |
 | Skills | 25 |
-| Rules | 29 (6 always-scoped, 19 path-scoped, 4 capability-scoped) |
+| Rules | 30 (7 always-scoped, 19 path-scoped, 4 capability-scoped) |
 | Workflows | 9 |
 | Profiles | 3 |
 | Tools | 16 MCP servers (opt-in) + 1 other |
-| Policies | 2 (15 rules) |
+| Policies | 2 (16 rules) |
 | Adapters | claude-code, codex |
 <!-- catalog-summary:end -->
 

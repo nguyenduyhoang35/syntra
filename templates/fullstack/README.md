@@ -5,7 +5,8 @@ Full-stack Next.js 14 + tRPC + Prisma + NextAuth + TailwindCSS
 ## Quick Start
 
 ```bash
-npm install
+npm install --ignore-scripts   # skips dependency install scripts
+npx prisma generate            # what the skipped @prisma/client script would do
 cp .env.example .env
 npm run db:migrate
 npm run dev

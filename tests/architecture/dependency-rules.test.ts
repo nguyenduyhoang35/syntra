@@ -1,6 +1,8 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve, sep } from 'node:path';
+import * as ts from 'typescript';
 import { describe, expect, it } from 'vitest';
+import { analyzeSources, defaultMaintainabilityConfig } from '../../src/core/maintainability';
 import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
@@ -10,6 +12,8 @@ import { REPO_ROOT } from '../helpers/repo-root';
 const SRC = join(REPO_ROOT, 'src');
 
 const FORBIDDEN: Record<string, string[]> = {
+  // The CLI parses and renders; it reaches the system through the app layer (docs/v2/06 §3).
+  cli: ['adapters', 'installer', 'isolation'],
   core: ['adapters', 'installer', 'cli', 'app', 'isolation'],
   registry: ['core', 'adapters', 'installer', 'cli', 'app', 'quality'],
   installer: ['adapters', 'core', 'cli', 'app'],
@@ -18,6 +22,15 @@ const FORBIDDEN: Record<string, string[]> = {
   shared: ['core', 'registry', 'adapters', 'installer', 'cli', 'app', 'quality', 'integrations', 'isolation'],
   // Isolation providers (W2.2-09) enforce a policy; they never decide it or reach into the app.
   isolation: ['adapters', 'installer', 'cli', 'app', 'quality', 'registry'],
+};
+
+/**
+ * Imports that break a rule above and are recorded as debt (docs/engineering/tech-debt-register.md).
+ * A new violation fails; an entry that no longer occurs must be removed, so the list only shrinks.
+ */
+const KNOWN_VIOLATIONS: Record<string, string> = {
+  'src/cli/main.ts → ../installer': 'TD-05: doctor, rollback and uninstall are called from the CLI without an app use case',
+  'src/cli/run-commands.ts → ../isolation': 'TD-05: the isolation platform matrix is printed without an app use case',
 };
 
 const HOST_FORMAT_MARKERS = [/\.claude\//, /\.codex\//, /CLAUDE\.md/, /AGENTS\.md/, /settings\.json/, /config\.toml/];
@@ -59,15 +72,19 @@ describe('module dependency rules', () => {
     expect(files.length).toBeGreaterThan(0);
   });
 
-  it('should not import forbidden modules', () => {
-    const violations = files.flatMap((file) => {
-      const forbidden = FORBIDDEN[topModule(file)] ?? [];
-      return importedModules(file)
-        .filter(({ module }) => module !== null && forbidden.includes(module))
-        .map(({ specifier }) => `${relative(REPO_ROOT, file)} → ${specifier}`);
-    });
+  const forbiddenImports = files.flatMap((file) => {
+    const forbidden = FORBIDDEN[topModule(file)] ?? [];
+    return importedModules(file)
+      .filter(({ module }) => module !== null && forbidden.includes(module))
+      .map(({ specifier }) => `${relative(REPO_ROOT, file).split(sep).join('/')} → ${specifier}`);
+  });
 
-    expect(violations).toEqual([]);
+  it('should not import forbidden modules, apart from the recorded debt', () => {
+    expect(forbiddenImports.filter((violation) => !(violation in KNOWN_VIOLATIONS))).toEqual([]);
+  });
+
+  it('should remove a recorded violation once it is fixed', () => {
+    expect(Object.keys(KNOWN_VIOLATIONS).filter((violation) => !forbiddenImports.includes(violation))).toEqual([]);
   });
 
   it('should keep adapters independent of each other', () => {
@@ -91,5 +108,26 @@ describe('module dependency rules', () => {
       .map((file) => relative(REPO_ROOT, file));
 
     expect(violations).toEqual([]);
+  });
+
+  it('should let the CLI use a Core module only through its index, never a file inside it', () => {
+    const violations = files
+      .filter((file) => topModule(file) === 'cli')
+      .flatMap((file) =>
+        importedModules(file)
+          .filter(({ module }) => module === 'core')
+          .filter(({ specifier }) => relative(join(SRC, 'core'), resolve(dirname(file), specifier)).split(sep).length > 1)
+          .map(({ specifier }) => `${relative(REPO_ROOT, file)} → ${specifier}`),
+      );
+
+    expect(violations).toEqual([]);
+  });
+
+  it('should have no runtime import cycle between source files', () => {
+    const sources = files.map((file) => ({ path: relative(REPO_ROOT, file).split(sep).join('/'), text: readFileSync(file, 'utf8') }));
+
+    const cycles = analyzeSources(ts, sources, defaultMaintainabilityConfig()).filter((finding) => finding.rule === 'import-cycle');
+
+    expect(cycles.map((cycle) => cycle.symbol)).toEqual([]);
   });
 });

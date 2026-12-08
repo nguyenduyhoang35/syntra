@@ -12,7 +12,6 @@
  * - recorded: stated by a person or a run and kept with its evidence (project memory, a command output).
  */
 export type Provenance = 'extracted' | 'heuristic' | 'inferred' | 'recorded';
-export const PROVENANCES: readonly Provenance[] = ['extracted', 'heuristic', 'inferred', 'recorded'];
 
 /** fresh: matches the current files; stale: built from content that changed since; unknown: cannot tell. */
 export type Freshness = 'fresh' | 'stale' | 'unknown';

@@ -12,6 +12,16 @@ Progress over perfection. Every review should leave the codebase better than bef
 
 ---
 
+## Independence
+
+Review the change, not the author's account of it. The description, commit message, comments and any AI-written
+summary are claims to check against the diff and the tests. Look in particular for checks that got weaker
+(skipped or deleted tests, loosened assertions, `any`, unexplained suppressions, empty `catch`, raised thresholds,
+newly accepted maintainability debt) and say so as **Critical** unless the reason is stated and sound.
+Run `npx create-syntra gates run --gate gate.maintainability` where the project has it configured.
+
+---
+
 ## Five-Axis Review Framework
 
 ### 1. Correctness

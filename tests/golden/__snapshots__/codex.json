@@ -69,7 +69,7 @@
   },
   {
     "path": ".agents/skills/build/SKILL.md",
-    "sha256": "35f01e0aef55c97dcd6346c9d886680ca419eac568ac9d0f5496f3fe4989b7ac"
+    "sha256": "a1e62a5e038fc8d9088deac1e43719c7507d84620915685aabb05bbc1d5b8e9f"
   },
   {
     "path": ".agents/skills/c-patterns/SKILL.md",
@@ -81,7 +81,7 @@
   },
   {
     "path": ".agents/skills/code-review/SKILL.md",
-    "sha256": "944af983a751c2cfcb4c3cf9b1ad4e3a4afae4ff5b7e66443ba073ce930a171a"
+    "sha256": "efc48c7d86771fc01a28a36cf2a9cdcbc995cb0d4fbf2f8745aa9b5a379c67f4"
   },
   {
     "path": ".agents/skills/cpp-patterns/SKILL.md",
@@ -197,7 +197,7 @@
   },
   {
     "path": ".agents/skills/review/SKILL.md",
-    "sha256": "51bb8aadfbc91d3423c31f732f96e5c6f8e08818f89ae13d0a19f2e47dbd8ca1"
+    "sha256": "c9336a6547235a28e24bffd0df7f33efe46a21c5a3b8b1f471331c4cebe44826"
   },
   {
     "path": ".agents/skills/ruby-patterns/SKILL.md",
@@ -269,7 +269,7 @@
   },
   {
     "path": ".codex/agents/code-reviewer.toml",
-    "sha256": "0a17f98156e750b666f5fa8a11a14aba361a4dc76fa40123242268328650c937"
+    "sha256": "46b19cad88a1c5cbee5c23fee9220e0c4fbad367915cdf19e8c8710bbf21471a"
   },
   {
     "path": ".codex/agents/copywriter-seo.toml",
@@ -317,7 +317,7 @@
   },
   {
     "path": ".codex/hooks/syntra/policies.json",
-    "sha256": "14439e28528a95464573ef44ab0b6da1f8b62ce5c5cb616bbc812bc4c7f8e726"
+    "sha256": "1a797c92e898a4b1c015876e749db4f61fbc957ceaab54a7bd7797ecd5c5755a"
   },
   {
     "path": ".codex/hooks/syntra/policy-check.cjs",
@@ -345,6 +345,6 @@
   },
   {
     "path": "AGENTS.md",
-    "sha256": "46de3d86ac6a4c607fc9827bca00d819fea8ca7a495a7637828f75a9bfda63f9"
+    "sha256": "80451e581c10b3ace737feffbf37939fb201645d7612142f70bcdd2aebb78926"
   }
 ]

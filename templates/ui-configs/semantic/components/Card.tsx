@@ -1,7 +1,6 @@
-// @ts-nocheck
 import { Card as SemanticCard, CardProps as SemanticCardProps } from 'semantic-ui-react';
 
-export interface CardProps extends SemanticCardProps {}
+export type CardProps = SemanticCardProps;
 
 export function Card({ children, ...props }: CardProps) {
   return <SemanticCard {...props}>{children}</SemanticCard>;

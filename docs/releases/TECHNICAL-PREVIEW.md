@@ -1,7 +1,9 @@
 # Syntra Technical Preview
 
-Version `2.2.0-preview.1`, npm dist-tag `preview`. **Not published yet**: until the owner publishes
-it, install it from the tarball you were given (see [Quick Start](../getting-started/QUICK-START.md)).
+Version `2.2.0-preview.2`, npm dist-tag `preview`. **Release candidate, not published**: on npm,
+`create-syntra@preview` is still 2.2.0-preview.1. Until the owner publishes 2.2.0-preview.2, install it
+from the tarball you were given (see [Quick Start](../getting-started/QUICK-START.md)); its SHA-256 is
+in the [release report](TECHNICAL-PREVIEW-RELEASE-REPORT.md).
 
 The Technical Preview lets you try everything Syntra has. The core (install, check, update, undo,
 quality gates) is the same as in the Private Beta; the other commands are **experimental**: they work
@@ -37,8 +39,10 @@ and how far it has been checked.
   is expected to work but was not verified.
 - **Codex was not run on a signed-in Codex this round.** Its configuration is generated and tested;
   that Codex reads every part of it is per its documentation.
-- **Templates** (`create`) are checked by CI to install (without scripts), typecheck and build. Their
-  tests, lint and dependency audit are not run; treat a new project as a starting point to review.
+- **Templates** (`create`) are checked to install (without scripts), typecheck, lint, test and build;
+  their dependency audit, install scripts and native mobile builds are not run, and the React Native
+  CLI starter has no native projects ([KI-07](KNOWN-ISSUES.md)). Treat a new project as a starting
+  point to review.
 - Agents make mistakes. Gates and regression gates catch what your tests and tools can see, nothing
   more.
 
@@ -48,11 +52,12 @@ The full list with workarounds: [Known issues](KNOWN-ISSUES.md).
 
 | | Status | Evidence |
 |---|---|---|
-| macOS (arm64), Node 24 | Verified | Full suite, package verification, Claude Code 2.1.337 on this machine |
-| Linux, Windows, macOS; Node 20, 22, 24 | Tests pass | CI `test` matrix on this release ([run](https://github.com/nguyenduyhoang35/syntra/actions/runs/47770227921)) |
-| Package install and first run on Linux, macOS and Windows | Verified | CI `package` job, same run. Upgrade from the previous release: macOS only |
-| Claude Code | Verified (2.1.337): delivery, events, policy hook | `smoke:host` PASS; hook probe |
-| Codex CLI | Not verified this round | Earlier partial run (delivery, events) |
+| macOS 26.2 (arm64), Node 24.21 | Verified for 2.2.0-preview.2 | Full suite; install from the release tarball and the product workflows, including the upgrade from 2.2.0-preview.1 ([release report](TECHNICAL-PREVIEW-RELEASE-REPORT.md)) |
+| Linux, Windows, macOS; Node 20, 22, 24 | Tests pass | CI `test` matrix on the candidate ([run](https://github.com/nguyenduyhoang35/syntra/actions/runs/48051463810)) |
+| Package install and first run on Linux, macOS and Windows | Verified | CI `package` job, same run |
+| Claude Code | Verified for 2.2.0-preview.1 (2.1.337): delivery, events, policy hook. Not on PATH on the machine that built this candidate | `smoke:host` PASS on 2026-12-07; generated configuration covered by tests |
+| Codex CLI | Not verified | Configuration generated and tested; no signed-in run ([KI-06](KNOWN-ISSUES.md)) |
+| Cursor, Windsurf | Not assessed | No adapter |
 | Node 18 or older | Not supported | `diagnose` fails it |
 
 ## Feedback

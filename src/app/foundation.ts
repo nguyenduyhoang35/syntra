@@ -14,7 +14,6 @@ import {
   upgradeAdvice,
   type CheckResult,
   type EvidenceState,
-  type FoundationEntry,
   type FoundationEvidence,
   type FoundationProjectFacts,
   type ImplementationEntry,
@@ -430,5 +429,3 @@ export const foundationSource: FoundationSource = {
     });
   },
 };
-
-export const entryLocation = (loaded: LoadedRegistry, entry: FoundationEntry) => resolve(loaded.registry.loaded(entry.id)!.dir);

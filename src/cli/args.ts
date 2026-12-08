@@ -76,10 +76,16 @@ const VALUE_FLAGS: Record<string, string> = {
   '--alternative': 'alternative',
   '--tradeoff': 'tradeoff',
   '--supersedes': 'supersedes',
+  '--ref': 'ref',
+  '--base': 'base',
+  '--candidate': 'candidate',
+  '--repository': 'repository',
+  '--trust-root': 'trust-root',
+  '--key': 'key',
 };
 
 /** Options whose value is free text: kept whole, never split on commas. */
-const TEXT_FLAGS = new Set(['task', 'query', 'intent', 'alternative', 'tradeoff']);
+const TEXT_FLAGS = new Set(['task', 'query', 'intent', 'alternative', 'tradeoff', 'trust-root', 'key']);
 
 const SWITCHES: Record<string, string> = {
   '--mermaid': 'mermaid',
@@ -108,6 +114,9 @@ const SWITCHES: Record<string, string> = {
   '--record': 'record',
   '--experimental': 'experimental',
   '--bug-report': 'bug-report',
+  '--tighten': 'tighten',
+  '--accept': 'accept',
+  '--approve': 'approve',
 };
 
 export interface ParsedArgs {
@@ -153,12 +162,17 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
   const first = positionals[0];
   const explicit = first !== undefined && ((COMMANDS as readonly string[]).includes(first) || INFO_WORDS.includes(first));
   if (first === 'help') switches.add('help');
-  if (switches.has('all') && !switches.has('help')) throw new UsageError('Option --all goes with --help');
+  refuseMisplacedAll(switches, first);
   if (rest && first !== 'context') throw new UsageError('A lone -- is only used by context run');
   const extra = rest ? { rest } : {};
   if (switches.has('help')) return { command: 'help', positionals: first === 'help' ? positionals.slice(1) : positionals, values, switches, ...extra };
   const command: Command = switches.has('version') ? 'version' : explicit ? (first as Command) : 'create';
   return { command, positionals: explicit ? positionals.slice(1) : positionals, values, switches, ...extra };
+}
+
+/** --all lists every command with --help, and removes every stored output with context purge; nothing else takes it. */
+function refuseMisplacedAll(switches: ReadonlySet<string>, first: string | undefined): void {
+  if (switches.has('all') && !switches.has('help') && first !== 'context') throw new UsageError('Option --all goes with --help or context purge');
 }
 
 export function single(args: ParsedArgs, name: string): string | undefined {

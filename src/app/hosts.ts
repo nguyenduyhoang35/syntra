@@ -1,6 +1,9 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { CAPABILITIES, HOSTS, hostById, type Capability, type HostId, type HostProfile } from '../adapters/common/host-matrix';
+
+/** The host matrix, for the CLI: it reaches adapter data through the app layer (docs/v2/06 §3). */
+export { CAPABILITIES, CAPABILITY_TITLES, HOSTS, HOST_IDS, hostById, isHostId, matrixMarkdown, type HostId } from '../adapters/common/host-matrix';
 import { resolveExecutable } from './isolation';
 
 /** Contract `urn:syntra:contracts:v1:host-matrix` (catalog/schemas/host-matrix.schema.json). */

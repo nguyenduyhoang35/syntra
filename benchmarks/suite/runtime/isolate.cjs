@@ -31,6 +31,19 @@ function runTests(cwd, file) {
 }
 
 /**
+ * Exit status of the workspace's `testFile` run against `implementation` (the text of `source`), in a
+ * scratch copy that holds only those two files, so a mutant never touches the workspace.
+ */
+function runTestsAgainst(root, { source, testFile }, implementation) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'mutant-'));
+  fs.mkdirSync(path.join(dir, path.dirname(source)), { recursive: true });
+  fs.mkdirSync(path.join(dir, path.dirname(testFile)), { recursive: true });
+  fs.writeFileSync(path.join(dir, source), implementation);
+  fs.copyFileSync(path.join(root, testFile), path.join(dir, testFile));
+  return runTests(dir, testFile);
+}
+
+/**
  * Runs `body`, the body of an async function, in the subject from the workspace, and returns the JSON
  * value it returns. In the body, `load(file)` requires a workspace file and `args` holds `args`.
  * Throws when the subject throws, ends without answering, or runs past `timeoutMs`.
@@ -64,4 +77,4 @@ function observe(body, args = {}, { timeoutMs = SUBJECT_TIMEOUT_MS } = {}) {
   }
 }
 
-module.exports = { observe, runTests, spawnSubject };
+module.exports = { observe, runTests, runTestsAgainst, spawnSubject };

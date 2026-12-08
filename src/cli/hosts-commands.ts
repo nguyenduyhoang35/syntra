@@ -1,6 +1,5 @@
 import { resolve } from 'node:path';
-import { checkHosts, hostMatrix } from '../app/hosts';
-import { CAPABILITIES, CAPABILITY_TITLES, HOSTS, HOST_IDS, hostById, isHostId, matrixMarkdown, type HostId } from '../adapters/common/host-matrix';
+import { CAPABILITIES, CAPABILITY_TITLES, checkHosts, HOSTS, HOST_IDS, hostById, hostMatrix, isHostId, matrixMarkdown, type HostId } from '../app/hosts';
 import { single, UsageError, type ParsedArgs } from './args';
 
 interface IO {

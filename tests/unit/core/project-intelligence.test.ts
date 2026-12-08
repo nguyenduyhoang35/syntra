@@ -32,7 +32,8 @@ describe('buildProjectModel (W2.1-01)', () => {
     expect(byId.api?.capabilities).toEqual(['backend.api-design']);
     expect(byId.api?.files).toBeGreaterThanOrEqual(2);
     expect(byId.database?.capabilities).toEqual(['backend.database-design']);
-    expect(byId.tests?.files).toBe(1);
+    // The spec file written above and the one the NestJS template ships.
+    expect(byId.tests?.files).toBe(2);
   });
 
   it('should mark risk areas with a reason', () => {

@@ -105,12 +105,13 @@ describe('Context Engine — bundled catalog, standard profile', () => {
     expect(context.tiers.T0.items.map((item) => item.id).sort()).toEqual([
       'rule.clean-code',
       'rule.code-style',
+      'rule.engineering-integrity',
       'rule.error-handling',
       'rule.git-workflow',
       'rule.security',
     ]);
     expect(context.tiers.T0.bytes).toBe(
-      ['clean-code', 'code-style', 'error-handling', 'git-workflow', 'security'].reduce((sum, name) => sum + ruleBytes(name), 0),
+      ['clean-code', 'code-style', 'engineering-integrity', 'error-handling', 'git-workflow', 'security'].reduce((sum, name) => sum + ruleBytes(name), 0),
     );
   });
 

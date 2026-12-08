@@ -7,6 +7,84 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0-preview.2] - release candidate, not published
+
+Technical Preview candidate. Release report: docs/releases/TECHNICAL-PREVIEW-RELEASE-REPORT.md.
+
+### Security
+- Baseline approvals are SSH signatures checked against a trust root the change cannot edit (the base
+  revision's `.syntra/allowed_signers`, or the owner's GitHub signing keys for the first baseline); a name
+  typed after `--by` no longer approves anything. The required check runs the target branch's code on the
+  pull request's git objects (`maintainability.yml`, `pull_request_target`).
+- Templates: `bcrypt` replaced by `bcryptjs`. With the documented `npm install --ignore-scripts`, `bcrypt` has no
+  native binding, so the NestJS template failed at start-up (`Cannot find module …/bcrypt_lib.node`).
+- Templates keep their ignore file as `gitignore` and `create` renames it: npm leaves `.gitignore` out of a
+  published package, so a project created from the npm package had none and could commit `.env`.
+  `backend-nestjs` had no ignore file at all.
+
+### Added
+- `gate.maintainability` and `foundation maintainability [--base ref] [--tighten | --accept --reason "…" --ref … |
+  --approve --base ref --by principal --key ssh-key --reason "…"]`: 14 measured rules for TypeScript and JavaScript (function length,
+  cyclomatic complexity, nesting depth, parameter count, file length, explicit `any`, swallowed errors,
+  unexplained suppressions, TODOs without a reference, generic names, import cycles, duplicated functions,
+  weakened tests, unused exports). Findings are compared with an accepted list in `.syntra/maintainability.json`:
+  new or worse findings fail; accepted values can only go down; every accepted entry needs a reason of at least
+  three words. Given a base revision, growth of the accepted list, looser settings, fewer tests or assertions and
+  more excluded sources, changed protected files (workflows, CODEOWNERS, the gate itself) and added signers fail
+  unless a signed approval covers that exact growth: an SSH signature (`ssh-keygen -Y`) over the repository, base
+  commit, reviewed candidate commit, growth digest, signer, time and reason, verified against the base revision's
+  `.syntra/allowed_signers` or, for the first adoption, keys from outside the repository (`--trust-root`; in CI
+  the owner's GitHub signing keys). Changes after the approval void it; approvals do not replay across
+  repositories or bases. A project that
+  keeps the settings file has the gate required by `gates run`. Without the `typescript` package, with a parser
+  that fails a known sample, with matching sources missing or a base that cannot be read, the gate reports
+  NOT_VERIFIED.
+- Policy `project.maintainability-baseline` (default project policy): agents ask the person before
+  `foundation maintainability --accept` or `--approve`.
+- Workflow `maintainability.yml` (`pull_request_target`): the gate from the target branch measures the pull
+  request's commits as git objects (`--candidate`), without installing, building or running anything from the
+  pull request. It replaces the `maintainability` job in `ci.yml`, which ran the pull request's own checker.
+- `rule.engineering-integrity`, always loaded: readability first, explicit over implicit, comments and docs as
+  claims to verify, no weakening a check to pass, and the before/during/after protocol. `wf.build`, `wf.review`,
+  `skill.code-review` and `agent.code-reviewer` carry the protocol and an independent-review checklist; team modes
+  run the gate in review and refactor stages. A constitution drafted by `spec constitution` gets two more
+  principles (P-007 no weakened checks, P-008 maintainability does not get worse); the UI principle, when
+  present, moves from P-007 to P-009. Existing constitutions are not changed.
+- `docs/engineering/`: constitution, naming, code structure, comments and docs, anti-shortcut policy,
+  architecture fitness, quality gates, AI protocol, review checklist, refactoring, technical debt register.
+
+### Changed
+- Syntra measures itself with the gate, including `templates/`, `benchmarks/` and the JavaScript test helpers:
+  164 findings on `main` before this change in the earlier scope, 162 accepted entries after (138
+  accepted debt in seven register groups, 24 exemptions with reasons, 20 of them template code generated into
+  separate projects). Benchmark fixtures, reference solutions and deliberate mutants are excluded as test data,
+  each with its reason in the register. `tests/architecture/maintainability.test.ts` fails on any
+  new or worse finding, on an untightened improvement, and when the register, the rule list or the module tree in
+  docs/v2/06 drifts from the code.
+- Architecture tests: the CLI may not import `adapters`, `installer` or `isolation` (two existing imports recorded
+  as TD-05), uses a Core module only through its index, and there is no runtime import cycle. The debt register
+  classes each entry by impact (correctness, security, maintainability, workflow) and names every exemption.
+- `context` and `runJourney` split by responsibility (action handlers; page signals, page actions and verdict),
+  with characterisation tests written first. Three unused exports removed.
+- Adversarial review of the gate: 38 scenarios (55 cases) in `tests/security/maintainability-bypass.test.ts`, report in
+  docs/audits/ENGINEERING-INTEGRITY-ADVERSARIAL.md.
+
+### Fixed
+- Templates: every script a template declares now runs, and the template CI runs `lint` and `test` as well as
+  `typecheck` and `build` (checked by creating each template, installing without
+  scripts and running `typecheck`, `lint`, `test` and `build`; see the release report). Added ESLint
+  configurations (none existed: `lint` failed in all seven templates, and `next lint` stopped at an interactive
+  prompt), starter tests where a `test` script was declared without tests (Express, NestJS, Vite, Expo, React
+  Native CLI), the Express `src/utils` directory split into `errors/` and `logger.ts`, `prisma/seed.ts` for `db:seed` (Express, full-stack), and `@vitest/coverage-v8` for
+  `test:coverage`. Lint findings fixed in the template code: unused imports, empty interfaces, explicit `any`
+  in the NestJS auth module; the NestJS exception filter is now registered. The Expo `app.json` no longer
+  names image files the template does not ship.
+- `create` tells you to run `npx prisma generate` when the template uses Prisma and you install without
+  scripts.
+- `context purge --all` was refused by the argument parser ("Option --all goes with --help").
+- `create --ui` copied `// @ts-nocheck` into every generated UI component, so the new project never
+  type-checked them; the line is gone and the generated files pass the project's strict `tsc`.
+
 ## [2.2.0-preview.1] - 2026-12-07
 
 First Technical Preview. The same code is the Private Beta candidate (`2.2.0-beta.1`); see

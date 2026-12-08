@@ -60,6 +60,7 @@ src/
 ├── repositories/    # Data access layer
 ├── routes/          # Route definitions
 ├── services/        # Business logic
-├── utils/           # Utilities (logger, errors)
+├── errors/          # AppError and its type guard
+├── logger.ts        # Pino logger
 └── index.ts         # Application entry point
 ```

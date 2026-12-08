@@ -5,7 +5,7 @@
   },
   {
     "path": ".claude/agents/code-reviewer.md",
-    "sha256": "bd30e97e09db0362375663216d8ac9bd752fa0f4032291b713c2b121a3521de6"
+    "sha256": "097a56e25435179763410101a57b1856c28ce59186b28de9f6ce17791ede50ed"
   },
   {
     "path": ".claude/agents/copywriter-seo.md",
@@ -45,11 +45,11 @@
   },
   {
     "path": ".claude/CLAUDE.md",
-    "sha256": "e1d5f08ed4b99af658527518b21a8066aa6a59339557d7d730ba81909b3fca13"
+    "sha256": "41ffa8ba5579c960db8a197a3c995673a8704f4b164b3ed035848439f7f6047b"
   },
   {
     "path": ".claude/commands/build.md",
-    "sha256": "4ecff3c0ebc2bb6739856a8627a8898ffaded5ec92b750781d1797f11dfe8309"
+    "sha256": "2198a3d5a6bd9d1f800e52dabb64fe6dc9eb4c2ff6b138b03b91b5cea6c139dd"
   },
   {
     "path": ".claude/commands/debug.md",
@@ -69,7 +69,7 @@
   },
   {
     "path": ".claude/commands/review.md",
-    "sha256": "910ceaf9d0d07c37d40580d84ecaaf54a86dfc687271b11b8b6d200de44bd5a1"
+    "sha256": "239aba6811c5aae6a54e09a3376af6c4fb185acca9ebb67da1c2fc5962bc43cf"
   },
   {
     "path": ".claude/commands/simplify.md",
@@ -85,7 +85,7 @@
   },
   {
     "path": ".claude/hooks/syntra/policies.json",
-    "sha256": "14439e28528a95464573ef44ab0b6da1f8b62ce5c5cb616bbc812bc4c7f8e726"
+    "sha256": "1a797c92e898a4b1c015876e749db4f61fbc957ceaab54a7bd7797ecd5c5755a"
   },
   {
     "path": ".claude/hooks/syntra/policy-check.cjs",
@@ -146,6 +146,10 @@
   {
     "path": ".claude/rules/database.md",
     "sha256": "ce4a55402ea7eae877cecf6b9868fc3c6bfebc3ebdb2f20a767db8d1cb7aa7c6"
+  },
+  {
+    "path": ".claude/rules/engineering-integrity.md",
+    "sha256": "8614e9d01ea866dfcfa66e06b75835fc7583937a9d4536faa7da1b3e4e8a87a0"
   },
   {
     "path": ".claude/rules/error-handling.md",
@@ -277,7 +281,7 @@
   },
   {
     "path": ".claude/skills/code-review/SKILL.md",
-    "sha256": "944af983a751c2cfcb4c3cf9b1ad4e3a4afae4ff5b7e66443ba073ce930a171a"
+    "sha256": "efc48c7d86771fc01a28a36cf2a9cdcbc995cb0d4fbf2f8745aa9b5a379c67f4"
   },
   {
     "path": ".claude/skills/data-transform/SKILL.md",

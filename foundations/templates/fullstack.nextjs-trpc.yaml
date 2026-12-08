@@ -128,4 +128,4 @@ create:
 docs: fullstack.nextjs-trpc.md
 test:
   toolchain: node
-  command: npm install --ignore-scripts --no-audit --no-fund && npx --no-install prisma generate && npm run typecheck && npm run build
+  command: npm install --ignore-scripts --no-audit --no-fund && npx --no-install prisma generate && npm run typecheck && npm run lint && npm run build

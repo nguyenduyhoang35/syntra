@@ -1,4 +1,4 @@
-import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, join } from 'node:path';
 
 /** Copies a template, replaces its placeholders and merges UI overlays. */
@@ -75,10 +75,15 @@ export function replacePlaceholders(target: string, values: TemplateValues): voi
   }
 }
 
+/** npm leaves `.gitignore` out of a published package, so templates keep it as `gitignore`. */
+const SHIPPED_GITIGNORE = 'gitignore';
+
 export function copyTemplate(templatesDir: string, name: string, dest: string, values: TemplateValues): void {
   const source = join(templatesDir, name);
   if (!existsSync(source)) throw new Error(`Template "${name}" not found in ${templatesDir}`);
   copyDirRecursive(source, dest);
+  const shipped = join(dest, SHIPPED_GITIGNORE);
+  if (existsSync(shipped)) renameSync(shipped, join(dest, '.gitignore'));
   replacePlaceholders(dest, values);
 }
 

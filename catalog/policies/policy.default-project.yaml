@@ -30,6 +30,12 @@ rules:
       commandRegex:
         # Options, variables or a second command after "pack" count as a change: only the plain read-only forms pass.
         - "\\b(syntra|create-syntra|cli\\.js|main\\.js)\\b.*\\bpack\\b(?!\\s+(list|verify|search)\\b[^;&|$`()<>\\n]*$)"
+  - id: project.maintainability-baseline
+    description: Accepting debt or approving baseline growth is a person's decision, never an agent's way to make gate.maintainability pass.
+    effect: ask
+    match:
+      commandRegex:
+        - "\\b(syntra|create-syntra|cli\\.js|main\\.js)\\b.*\\bmaintainability\\b.*--(accept|approve)\\b"
   - id: project.rollback
     description: Rolling back a toolkit transaction can restore files a person removed; the user decides.
     effect: ask

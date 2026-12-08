@@ -8,6 +8,7 @@ import { combine, requirementsStatus, traceRequirements, type RequirementsTrace 
 import { isRefusal, makeProjectDirectories, readProjectFile, writeProjectFile } from '../shared/project-fs';
 import { redactText } from '../shared/redact';
 import type { EvidenceSink, GateEvidenceItem, GateOutcome } from './engine';
+import { gateOutcome } from './outcome';
 import { explainExit } from './browser-session';
 import { programExists, type runCommand } from './execute';
 import type { GateDefinition } from './gates';
@@ -39,7 +40,6 @@ const LISTED = 10;
 const list = (items: string[]) => `${items.slice(0, LISTED).join('; ')}${items.length > LISTED ? `; … ${items.length - LISTED} more` : ''}`;
 const quote = (value: string) => JSON.stringify(value);
 
-const result = (status: GateOutcome['status'], reason: string | null, command: string | null, evidence: GateEvidenceItem[], exitCode: number | null = null, checksum: string | null = null): GateOutcome => ({ status, reason, command, exitCode, evidence, checksum });
 
 /** Chrome or Chromium: CHROME_PATH, then the usual install places and names. */
 export function findBrowser(cwd: string): string | null {
@@ -141,19 +141,19 @@ export class SpecDesignGates {
   private async specTrace(definition: GateDefinition, resolved: ResolvedCommand): Promise<GateOutcome> {
     const command = resolved.command!;
     const { specs: locks, bad } = lockedSpecs(this.ctx.root);
-    if (bad.length) return result('NOT_VERIFIED', `unreadable spec lock(s): ${bad.join(', ')}; run spec plan again`, command, []);
-    if (!locks.length) return result('NOT_VERIFIED', `no locked spec (${SPECS_DIR}/<id>/spec.lock.json); write one with spec specify and lock it with spec plan`, command, []);
-    if (!resolved.artifact) return result('NOT_VERIFIED', `set gates["${definition.id}"].artifact: the per-test report the command writes (${TEST_REPORT_FORMATS})`, command, []);
+    if (bad.length) return gateOutcome({ status: 'NOT_VERIFIED', reason: `unreadable spec lock(s): ${bad.join(', ')}; run spec plan again`, command, evidence: [] });
+    if (!locks.length) return gateOutcome({ status: 'NOT_VERIFIED', reason: `no locked spec (${SPECS_DIR}/<id>/spec.lock.json); write one with spec specify and lock it with spec plan`, command, evidence: [] });
+    if (!resolved.artifact) return gateOutcome({ status: 'NOT_VERIFIED', reason: `set gates["${definition.id}"].artifact: the per-test report the command writes (${TEST_REPORT_FORMATS})`, command, evidence: [] });
     prepareReportDir(this.ctx.root);
     const started = Date.now();
     const { run, item } = await this.logged(definition, 'tests', command, resolved.timeoutMs);
     const evidence = [item];
-    if (run.exitCode === null) return result('NOT_VERIFIED', `the test command did not finish (${run.interrupted ?? run.error ?? 'unknown'})`, command, evidence);
+    if (run.exitCode === null) return gateOutcome({ status: 'NOT_VERIFIED', reason: `the test command did not finish (${run.interrupted ?? run.error ?? 'unknown'})`, command, evidence });
     const files = matchFiles(this.ctx.root, resolved.artifact).filter((file) => statSync(file).mtimeMs >= started - 2000);
-    if (!files.length) return result('NOT_VERIFIED', `${resolved.artifact} was not written by this run (exit code ${run.exitCode})`, command, evidence, run.exitCode);
+    if (!files.length) return gateOutcome({ status: 'NOT_VERIFIED', reason: `${resolved.artifact} was not written by this run (exit code ${run.exitCode})`, command, evidence, exitCode: run.exitCode });
     const checkouts = [this.ctx.root, realpathSync(this.ctx.root)];
     const parts = files.map((file) => parseTestResults(readFileSync(file, 'utf8'), checkouts));
-    if (!parts.every((part): part is TestResults => part !== null)) return result('NOT_VERIFIED', `${resolved.artifact} is not a report this gate reads (${TEST_REPORT_FORMATS})`, command, evidence, run.exitCode);
+    if (!parts.every((part): part is TestResults => part !== null)) return gateOutcome({ status: 'NOT_VERIFIED', reason: `${resolved.artifact} is not a report this gate reads (${TEST_REPORT_FORMATS})`, command, evidence, exitCode: run.exitCode });
     const tests = mergeTestResults(parts);
     const stored = this.ctx.evidence.write(definition.id, 'test-results.json', JSON.stringify(tests));
     evidence.push({ type: 'artifact', artifact: stored.path, checksum: stored.checksum, summary: { format: tests.format, tests: Object.keys(tests.tests).length } });
@@ -167,7 +167,7 @@ export class SpecDesignGates {
     const gaps = specs.flatMap((spec) => spec.gaps.map((gap) => `${spec.spec} ${gap.at} ${gap.type}: ${gap.detail}`));
     const proved = scenarios.filter((scenario) => scenario.status === 'PASS').length;
     const reason = `${proved}/${scenarios.length} scenario(s) of ${specs.length} spec(s) proved by passing tests${gaps.length ? `; ${list(gaps)}` : ''}`;
-    return result(status, reason, command, evidence, run.exitCode, stored.checksum);
+    return gateOutcome({ status, reason, command, evidence, exitCode: run.exitCode, checksum: stored.checksum });
   }
 
   /** Source files the listing names, skipping large, binary or refused files (counted, not hidden). */
@@ -191,17 +191,17 @@ export class SpecDesignGates {
   private async designSystem(definition: GateDefinition, resolved: ResolvedCommand): Promise<GateOutcome> {
     const command = resolved.command!;
     const raw = readProjectFile(this.ctx.root, TOKENS_FILE);
-    if (!raw) return result('NOT_VERIFIED', `no ${TOKENS_FILE}; create it with design init (or write DTCG tokens)`, command, []);
+    if (!raw) return gateOutcome({ status: 'NOT_VERIFIED', reason: `no ${TOKENS_FILE}; create it with design init (or write DTCG tokens)`, command, evidence: [] });
     let tokens: unknown;
     try {
       tokens = JSON.parse(raw.toString('utf8'));
     } catch (error) {
-      return result('FAIL', `${TOKENS_FILE} is not valid JSON: ${(error as Error).message}`, command, []);
+      return gateOutcome({ status: 'FAIL', reason: `${TOKENS_FILE} is not valid JSON: ${(error as Error).message}`, command, evidence: [] });
     }
     const check = checkTokens(tokens);
     const { run, item } = await this.logged(definition, 'files', command, resolved.timeoutMs);
     const evidence = [item];
-    if (run.exitCode !== 0) return result('NOT_VERIFIED', `could not list the project files with git (exit code ${run.exitCode ?? 'none'})`, command, evidence, run.exitCode);
+    if (run.exitCode !== 0) return gateOutcome({ status: 'NOT_VERIFIED', reason: `could not list the project files with git (exit code ${run.exitCode ?? 'none'})`, command, evidence, exitCode: run.exitCode });
     const { files, skipped } = this.sourceFiles(run.output.split('\0').filter(Boolean));
     const offToken = offTokenColors(files, new Set(check.colors.values()));
     const offTokenText = offToken.map((found) => `${found.file}:${found.line} ${found.value}`);
@@ -211,9 +211,9 @@ export class SpecDesignGates {
     ];
     evidence.push({ type: 'review-note', summary: { tokens: TOKENS_FILE, contrast: check.contrast, problems: check.problems, filesChecked: files.length, skipped, offToken: offTokenText.slice(0, 50), offTokenCount: offToken.length, findings, measured: ['accessibility', 'consistency', 'typography'] } });
     const problems = [...check.problems, ...(offToken.length ? [`${offToken.length} colour literal(s) not in the tokens: ${list(offTokenText)} (use the token, or mark a deliberate exception with design-tokens:allow)`] : [])];
-    if (problems.length) return result('FAIL', problems.join('; '), command, evidence, run.exitCode);
+    if (problems.length) return gateOutcome({ status: 'FAIL', reason: problems.join('; '), command, evidence, exitCode: run.exitCode });
     const lowest = Math.min(...check.contrast.map((pair) => pair.ratio ?? 0));
-    return result('PASS', `${check.contrast.length} text/surface pair(s) at least 4.5:1 (lowest ${lowest}:1); ${files.length} source file(s) use only token colours${skipped.length ? `; ${skipped.length} skipped` : ''}`, command, evidence, run.exitCode);
+    return gateOutcome({ status: 'PASS', reason: `${check.contrast.length} text/surface pair(s) at least 4.5:1 (lowest ${lowest}:1); ${files.length} source file(s) use only token colours${skipped.length ? `; ${skipped.length} skipped` : ''}`, command, evidence, exitCode: run.exitCode });
   }
 
   /** Generic generated-UI patterns and accessibility barriers in the product's source files. */
@@ -221,7 +221,7 @@ export class SpecDesignGates {
     const command = resolved.command!;
     const { run, item } = await this.logged(definition, 'files', command, resolved.timeoutMs);
     const evidence = [item];
-    if (run.exitCode !== 0) return result('NOT_VERIFIED', `could not list the project files with git (exit code ${run.exitCode ?? 'none'})`, command, evidence, run.exitCode);
+    if (run.exitCode !== 0) return gateOutcome({ status: 'NOT_VERIFIED', reason: `could not list the project files with git (exit code ${run.exitCode ?? 'none'})`, command, evidence, exitCode: run.exitCode });
     const { files, skipped } = this.sourceFiles(run.output.split('\0').filter(Boolean).filter(isScannedFile));
     const scan = scanSlop(files, { allowedFonts: this.tokenFonts() });
     const blocking = scan.findings.filter(isBlocking);
@@ -230,9 +230,9 @@ export class SpecDesignGates {
     const byRule = Object.fromEntries([...new Set(scan.findings.map((found) => found.rule))].map((rule) => [rule, scan.findings.filter((found) => found.rule === rule).length]));
     evidence.push({ type: 'review-note', summary: { filesChecked: scan.filesChecked, skipped, byRule, allowed: scan.allowed.map((found) => `${found.rule} ${found.file}:${found.line}`), findings, measured: ['anti-slop', 'accessibility'] } });
     const text = (items: typeof scan.findings) => list(items.map((found) => `${found.severity} ${found.rule} ${found.file}:${found.line}`));
-    if (blocking.length) return result('FAIL', `${blocking.length} blocking finding(s): ${text(blocking)}${scan.findings.length > blocking.length ? `; ${scan.findings.length - blocking.length} advisory` : ''} (fix them, or mark a deliberate exception with design-slop:allow <rule>)`, command, evidence, run.exitCode);
+    if (blocking.length) return gateOutcome({ status: 'FAIL', reason: `${blocking.length} blocking finding(s): ${text(blocking)}${scan.findings.length > blocking.length ? `; ${scan.findings.length - blocking.length} advisory` : ''} (fix them, or mark a deliberate exception with design-slop:allow <rule>)`, command, evidence, exitCode: run.exitCode });
     const advisory = scan.findings.length ? `; ${scan.findings.length} advisory: ${text(scan.findings)}` : '';
-    return result('PASS', `${scan.filesChecked} source file(s): no blocking pattern${advisory}${scan.allowed.length ? `; ${scan.allowed.length} marked allowed` : ''}`, command, evidence, run.exitCode);
+    return gateOutcome({ status: 'PASS', reason: `${scan.filesChecked} source file(s): no blocking pattern${advisory}${scan.allowed.length ? `; ${scan.allowed.length} marked allowed` : ''}`, command, evidence, exitCode: run.exitCode });
   }
 
   /** Font families declared in the tokens: a deliberate choice, so not reported as a default font. */
@@ -254,7 +254,7 @@ export class SpecDesignGates {
    */
   private async designRender(definition: GateDefinition, resolved: ResolvedCommand): Promise<GateOutcome> {
     const browser = resolved.command === FIND_BROWSER ? findBrowser(this.ctx.root) : resolved.command;
-    if (!browser) return result('NOT_VERIFIED', `no Chrome or Chromium found; set CHROME_PATH, or gates["${definition.id}"].command to the browser executable`, null, []);
+    if (!browser) return gateOutcome({ status: 'NOT_VERIFIED', reason: `no Chrome or Chromium found; set CHROME_PATH, or gates["${definition.id}"].command to the browser executable`, command: null, evidence: [] });
     const pages = renderPages(gateEntry(definition, this.ctx.config)?.artifact);
     const evidence: GateEvidenceItem[] = [];
     const found = new Map<string, CritiqueFinding>();
@@ -293,10 +293,10 @@ export class SpecDesignGates {
     evidence.push({ type: 'review-note', summary: { pages, widths: RENDER_WIDTHS, findings, measured, baselineCompared: compared } });
     const command = `${quote(browser)} --headless=new --dump-dom / --screenshot (${RENDER_WIDTHS.join(', ')} px)`;
     const blocking = findings.filter(isBlocking);
-    if (blocking.length) return result('FAIL', blocking.map((finding) => `${finding.where} ${finding.detail}`).join('; '), command, evidence);
-    if (unmeasured.length) return result('NOT_VERIFIED', unmeasured.join('; '), command, evidence);
+    if (blocking.length) return gateOutcome({ status: 'FAIL', reason: blocking.map((finding) => `${finding.where} ${finding.detail}`).join('; '), command, evidence });
+    if (unmeasured.length) return gateOutcome({ status: 'NOT_VERIFIED', reason: unmeasured.join('; '), command, evidence });
     const advisory = findings.length ? `; ${findings.length} advisory: ${list(findings.map((finding) => `${finding.rule} ${finding.where}`))}` : '';
-    return result('PASS', `${pages.join(', ')}: no horizontal overflow, contrast, label, alt or size problem at ${RENDER_WIDTHS.join(', ')} px; screenshots stored${compared ? `; ${compared} screenshot(s) match the baseline` : ''}${advisory}`, command, evidence);
+    return gateOutcome({ status: 'PASS', reason: `${pages.join(', ')}: no horizontal overflow, contrast, label, alt or size problem at ${RENDER_WIDTHS.join(', ')} px; screenshots stored${compared ? `; ${compared} screenshot(s) match the baseline` : ''}${advisory}`, command, evidence });
   }
 
   private async renderAt(definition: GateDefinition, job: { browser: string; profile: string; page: string; width: number; html: string; deadline: number }) {

@@ -1,10 +1,4 @@
-import {
-  ExceptionFilter,
-  Catch,
-  ArgumentsHost,
-  HttpException,
-  HttpStatus,
-} from '@nestjs/common';
+import { ExceptionFilter, Catch, ArgumentsHost, HttpException, HttpStatus } from '@nestjs/common';
 import { Response } from 'express';
 
 @Catch()
@@ -14,14 +8,16 @@ export class AllExceptionsFilter implements ExceptionFilter {
     const response = ctx.getResponse<Response>();
 
     let status = HttpStatus.INTERNAL_SERVER_ERROR;
-    let message = 'Internal server error';
+    let message: string | string[] = 'Internal server error';
     let code = 'INTERNAL_ERROR';
 
     if (exception instanceof HttpException) {
       status = exception.getStatus();
-      const res = exception.getResponse();
-      message = typeof res === 'string' ? res : (res as any).message;
-      code = (res as any).code || 'HTTP_ERROR';
+      const body = exception.getResponse();
+      const fields: { message?: string | string[]; code?: string } =
+        typeof body === 'object' && body !== null ? body : {};
+      message = typeof body === 'string' ? body : (fields.message ?? exception.message);
+      code = fields.code ?? 'HTTP_ERROR';
     }
 
     response.status(status).json({

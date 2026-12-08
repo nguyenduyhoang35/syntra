@@ -165,4 +165,4 @@ create:
 docs: mobile.react-native-cli.md
 test:
   toolchain: node
-  command: npm install --ignore-scripts --no-audit --no-fund && npm run typecheck
+  command: npm install --ignore-scripts --no-audit --no-fund && npm run typecheck && npm run lint && npm test -- --ci

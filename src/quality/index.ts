@@ -14,3 +14,4 @@ export { compareContract, contractKind, isRuntimeGate, JOURNEYS_DIR, RUNTIME_GAT
 export { DEFAULT_STEP_TIMEOUT, describeStep, missingEnv, runJourney, type Journey, type JourneyResult, type JourneyStep } from './journey-runner';
 export { BrowserSession } from './browser-session';
 export { FOUNDATION_GATE_IDS, FoundationGates, isFoundationGate, type FoundationSource } from './foundation-gates';
+export { analyzeProject, describeFindings, isMaintainabilityGate, MAINTAINABILITY_GATE_ID, MaintainabilityGate, type MaintainabilityAnalysis } from './maintainability-gate';

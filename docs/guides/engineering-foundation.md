@@ -95,6 +95,7 @@ npx create-syntra gates run --gate gate.foundation-standards --gate gate.foundat
 | `gate.foundation-standards` | Adopted standards' checks |
 | `gate.foundation-provenance` | Applied code is in the registry, with an allowed license and passing tests on the version you applied |
 | `gate.license-compliance` | Licenses of shipped dependencies, read from the npm lockfile, a CycloneDX SBOM (`bom.json`) or the project's `.venv` |
+| `gate.maintainability` | No new or worse maintainability finding (function length, complexity, nesting, parameters, file length, `any`, empty `catch`, unexplained suppressions, untracked TODOs, generic names, import cycles, duplicated functions, weakened tests, unused exports) against `.syntra/maintainability.json`, and baseline growth against a base revision; see [quality gates](../engineering/quality-gates.md) |
 
 For Maven, Gradle, Go or Cargo, generate a CycloneDX JSON SBOM in the build (for Maven:
 `mvn org.cyclonedx:cyclonedx-maven-plugin:makeAggregateBom`), then run the gate. The gate does not run

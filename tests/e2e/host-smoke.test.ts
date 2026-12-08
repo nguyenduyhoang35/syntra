@@ -1,9 +1,7 @@
-import { chmodSync, copyFileSync } from 'node:fs';
-import { delimiter, join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { parseSmokeArgs, runHostSmoke } from '../../src/app/host-smoke';
+import { installFakeHosts } from '../helpers/fake-hosts';
 import { writeTree } from '../helpers/fs-tree';
-import { REPO_ROOT } from '../helpers/repo-root';
 
 /**
  * The real-host smoke command (`npm run smoke:host`), checked against the fake host only: this proves
@@ -12,14 +10,7 @@ import { REPO_ROOT } from '../helpers/repo-root';
 const originalPath = process.env.PATH;
 
 describe.skipIf(process.platform === 'win32')('host smoke command (fake host)', () => {
-  beforeEach(() => {
-    const bin = writeTree({});
-    for (const name of ['codex', 'claude']) {
-      copyFileSync(join(REPO_ROOT, 'tests', 'helpers', 'fake-host.cjs'), join(bin, name));
-      chmodSync(join(bin, name), 0o755);
-    }
-    process.env.PATH = `${bin}${delimiter}${originalPath}`;
-  });
+  beforeEach(() => installFakeHosts(originalPath));
   afterEach(() => {
     process.env.PATH = originalPath;
     delete process.env.FAKE_HOST_MODE;

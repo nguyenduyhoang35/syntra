@@ -1,7 +1,6 @@
-// @ts-nocheck
 import { Input as AntInput, InputProps as AntInputProps } from 'antd';
 
-export interface InputProps extends AntInputProps {}
+export type InputProps = AntInputProps;
 
 export function Input(props: InputProps) {
   return <AntInput {...props} />;

@@ -6,6 +6,7 @@ import { buildIsolationPolicy, inboxEvent, prepareIsolatedLaunch, queueInboxRequ
 import { ProcessTree, RUN_MARK_ENV } from '../../../src/isolation';
 import { keyDirectory } from '../../../src/shared/key-location';
 import { writeTree } from '../../helpers/fs-tree';
+import { isProcessAlive } from '../../helpers/process-alive';
 
 describe('inboxEvent (what a sandboxed agent may ask the orchestrator to sign)', () => {
   const line = (request: Record<string, unknown>) => JSON.stringify({ runId: 'r1', stepId: 's1', ...request });
@@ -123,14 +124,6 @@ describe('buildIsolationPolicy', () => {
 });
 
 describe.skipIf(process.platform === 'win32')('ProcessTree (host-side process tracking)', () => {
-  const alive = (pid: number) => {
-    try {
-      process.kill(pid, 0);
-      return true;
-    } catch {
-      return false;
-    }
-  };
   const waitFor = async (check: () => boolean) => {
     for (let tries = 0; tries < 100 && !check(); tries += 1) await new Promise((resolveWait) => setTimeout(resolveWait, 50));
     return check();
@@ -145,7 +138,7 @@ describe.skipIf(process.platform === 'win32')('ProcessTree (host-side process tr
     expect(tree.scan()).toBe(2);
     tree.stop();
     const grandchild = Number(readFileSync(pidFile, 'utf8'));
-    expect(await waitFor(() => !alive(grandchild) && !alive(parent.pid!))).toBe(true);
+    expect(await waitFor(() => !isProcessAlive(grandchild) && !isProcessAlive(parent.pid!))).toBe(true);
     expect(tree.alive()).toEqual([]);
   });
 
@@ -154,6 +147,6 @@ describe.skipIf(process.platform === 'win32')('ProcessTree (host-side process tr
     const orphan = spawn(process.execPath, ['-e', 'setInterval(()=>{},1000)'], { stdio: 'ignore', detached: true, env: { ...process.env, [RUN_MARK_ENV]: mark } });
     const tree = new ProcessTree(999_999_999, mark);
     tree.stop();
-    expect(await waitFor(() => !alive(orphan.pid!))).toBe(true);
+    expect(await waitFor(() => !isProcessAlive(orphan.pid!))).toBe(true);
   });
 });

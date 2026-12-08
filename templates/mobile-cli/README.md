@@ -18,6 +18,16 @@ React Native CLI template with TypeScript, NativeWind, and best practices.
 
 ## Quick Start
 
+This template holds the TypeScript sources only: it has no `ios/`, `android/`, `index.js` or `app.json`.
+Create the native projects first with the React Native version the template uses, then bring these files in:
+
+```bash
+npx @react-native-community/cli@latest init NativeShell --version 0.74.0 --skip-install
+# copy ios/, android/, index.js, app.json and metro.config.js from NativeShell into this folder
+```
+
+Then:
+
 ```bash
 # Install dependencies
 npm install

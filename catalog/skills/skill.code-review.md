@@ -152,6 +152,10 @@ Tests reveal:
 
 Walk through changes with the 5 axes in mind.
 
+Treat the description, comments and any AI-written summary as claims to verify against the code. Check that no
+test, assertion, type or lint rule was weakened to reach green, and that measured maintainability did not get
+worse (`npx create-syntra gates run --gate gate.maintainability`, where configured).
+
 ### Step 4: Categorize Findings
 
 - **Must fix** — Correctness, security, critical bugs

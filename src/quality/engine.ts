@@ -13,6 +13,7 @@ import { coverageArtifact, missingCommandReason, resolveCommand, type GateConfig
 import { SpecDesignGates } from './spec-design-gates';
 import { isRuntimeGate, RuntimeGates } from './runtime-gates';
 import { FoundationGates, isFoundationGate, type FoundationSource } from './foundation-gates';
+import { isMaintainabilityGate, MaintainabilityGate } from './maintainability-gate';
 import { isSpecGate, SpecGates } from './spec-gates';
 
 export interface GateEvidenceItem {
@@ -174,9 +175,18 @@ class GateRunner {
       });
   }
 
+  /** Gates that only read project files: they resolve no command. Null for every other gate. */
+  private fileGate(definition: GateDefinition): Outcome | null {
+    const files = { root: this.ctx.root, evidence: this.ctx.evidence };
+    if (isSpecGate(definition.id)) return new SpecGates(files).run(definition);
+    if (isMaintainabilityGate(definition.id)) return new MaintainabilityGate(files).run(definition);
+    if (isFoundationGate(definition.id)) return new FoundationGates({ ...files, ...(this.ctx.foundations ? { foundations: this.ctx.foundations } : {}) }).run(definition);
+    return null;
+  }
+
   async run(definition: GateDefinition): Promise<Outcome> {
-    if (isSpecGate(definition.id)) return new SpecGates({ root: this.ctx.root, evidence: this.ctx.evidence }).run(definition);
-    if (isFoundationGate(definition.id)) return new FoundationGates({ root: this.ctx.root, evidence: this.ctx.evidence, ...(this.ctx.foundations ? { foundations: this.ctx.foundations } : {}) }).run(definition);
+    const fileOutcome = this.fileGate(definition);
+    if (fileOutcome) return fileOutcome;
     if (isRuntimeGate(definition.id)) {
       if (this.ctx.signal?.aborted) return notVerified('cancelled');
       return new RuntimeGates({ root: this.ctx.root, config: this.ctx.config, evidence: this.ctx.evidence, exec: this.exec, ...(this.ctx.signal ? { signal: this.ctx.signal } : {}) }).run(definition);

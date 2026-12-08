@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { createInterface } from 'node:readline';
 import { createProject } from '../app/create';
@@ -324,7 +324,8 @@ async function commandCreate(args: ParsedArgs, io: CliIO): Promise<number> {
   for (const warning of [...outcome.warnings, ...outcome.setup.diagnostics.map((diagnostic) => `${diagnostic.code}: ${diagnostic.message}`)]) {
     io.write(`warning ${warning}\n`);
   }
-  io.write(`\nFirst, in ${config.projectName}: read package.json, then npm install (add --ignore-scripts to skip dependency install scripts) and cp .env.example .env.\n\n`);
+  const prismaStep = existsSync(join(outcome.projectDir, 'prisma', 'schema.prisma')) ? ', npx prisma generate (install scripts would have run it)' : '';
+  io.write(`\nFirst, in ${config.projectName}: read package.json, then npm install (add --ignore-scripts to skip dependency install scripts)${prismaStep} and cp .env.example .env.\n\n`);
   io.write(nextSteps(config.adapters, outcome.projectDir, io.cwd));
   return 0;
 }
