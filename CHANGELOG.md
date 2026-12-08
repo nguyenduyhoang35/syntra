@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 ### Added
+- `gate.findings` and `gates findings check|baseline|approve`: reads SARIF 2.1.0 reports of any linter, static
+  analyser or project checker and fails only on findings that are new or more severe than
+  `.syntra/findings-baseline.json`. Fingerprints use the rule, the file and the flagged line's text, so moved or
+  re-indented lines are not new. Given a base revision, baseline growth needs a signed approval, as for
+  `gate.maintainability`. A missing or invalid report is NOT_VERIFIED.
 - `.syntra/selection.json`: a project leaves out toolkit agents, skills, rules or workflows that fit its
   stack but not its team, each with a reason. Setup and update refuse unknown ids, other kinds and empty
   reasons, and list what is left out.
