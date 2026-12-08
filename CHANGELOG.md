@@ -22,6 +22,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the test classes the change adds or modifies (`-Dtest=…` / `--tests …`), on the base and in the working
   tree. No changed test class, a file name that is not a plain class name, or a chained command is
   NOT_VERIFIED. Regression gate evidence records each run's duration.
+- `workspace list|setup|diff|update|doctor|rollback [dir]` (experimental): the install lifecycle on every
+  git repository one level down, or on those listed in `.syntra/workspace.json`. Each repository keeps
+  its own stack, selection, gates, manifest, rollback history and pack approvals; setup asks once for
+  all, one failing repository does not stop the others, and the summary lists each with its status.
 - `.syntra/policy.json` and a pack manifest's `policy` section add restrictions to the command
   policy: protected branches (guarded like `main`), production hosts, database write commands,
   database clients (writing statements, or statements from a file or a pipe) and secret files. They
