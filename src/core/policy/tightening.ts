@@ -208,13 +208,13 @@ function pathRegex(glob: string): string {
 
 function secretRules(globs: readonly string[], ids: RuleIds): PolicyRule[] {
   if (globs.length === 0) return [];
-  const readPaths = globs.flatMap((glob) => (glob.includes('/') ? [glob] : [glob, `**/${glob}`]));
+  const files = [...new Set(globs.flatMap((glob) => (glob.includes('/') ? [glob] : [glob, `**/${glob}`])))];
   return [
     {
       id: ids.rule('secret-file'),
-      description: `Reading a secret file (${globs.join(', ')}), or naming one in a command, needs explicit approval${ids.source}.`,
+      description: `Reading or writing a secret file (${globs.join(', ')}), or naming one in a command, needs explicit approval${ids.source}.`,
       effect: 'ask',
-      match: { readPaths: [...new Set(readPaths)], commandRegex: globs.map(pathRegex) },
+      match: { readPaths: files, paths: files, commandRegex: globs.map(pathRegex) },
     },
   ];
 }

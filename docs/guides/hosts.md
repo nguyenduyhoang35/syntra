@@ -100,7 +100,7 @@ adds rules that ask for approval, so the file can make the policy stricter and n
 | `productionHosts` | any command that names the host, as a whole host name (`db.prod.example`, not `db.prod.example.org`) |
 | `databaseWriteCommands` | commands matching the token glob, also through wrappers, scripts and `npm run` |
 | `databaseClients` | the client with a statement that writes or runs code (`insert`, `update`, `delete`, `merge`, DDL, `grant`, `call`, `exec`, `begin` …), or with statements it reads from a file (`-f`, `@file`, `< file`) or a pipe; a statement the hook cannot see may write |
-| `secretFiles` | reading the file with the host's file tools, or naming it in a command (`cat`, `source`, `< .env` …) |
+| `secretFiles` | reading or writing the file with the host's file tools, or naming it in a command (`cat`, `source`, `< .env`, `> .env` …) |
 
 Patterns use the same glob as policy rules: `*` matches within one path segment or token. `setup` and
 `update` stop when the file has a key other than these five (`allow`, `exclude`, `disable`, `override`
