@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Security
+
+- The policy command matcher parses commands as a shell does and follows what they run: wrappers and
+  their options (`sudo -u x`, `env -S`, `timeout`, `xargs`, `find -exec` …), `bash -c` with nested
+  quoting, `$(…)` and backticks, `eval`, here-documents, pipes into a shell, variables set on the same
+  line, `if`/`for`/`while` bodies, scripts run by path or through a shell, `npm|pnpm|yarn|bun run`
+  scripts, and git aliases (same line, `-c`, repository, user and system config), abbreviated git
+  options (`--har`), option clusters (`-uf`) and push refspecs (`HEAD:main`, `+x`). These commands
+  could avoid a matching rule before. Rules and their effects are unchanged; matching only adds.
+- A command that cannot be checked completely (a command or script only known at run time, an
+  unreadable or oversized script, output of another program piped into a shell, an unclosed quote)
+  now asks, with the built-in `syntra.command-unchecked` reason.
+
 ### Fixed
 
 - A maintainability approval or `--accept` whose reason is a template slot left unfilled, such as

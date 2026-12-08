@@ -67,6 +67,7 @@ syntra doctor            # the install against its manifest
 |---|---|
 | Codex ignores the installed hooks or config | Trust the project in Codex and approve the hooks with `/hooks` |
 | The policy hook asks before `rm -rf` or `git push --force` | Intended: approve if you meant it |
+| The policy hook asks: `syntra.command-unchecked: The command could not be checked completely (…)` | Part of the command is only known when it runs, or a script it runs could not be read. Approve if you know what it runs, or write the command out directly |
 | `run deliver --isolation restricted` with Claude Code: "Not logged in" | The macOS sandbox hides the stored subscription login ([KI-02](../releases/KNOWN-ISSUES.md)); use an API key with `--pass-env ANTHROPIC_API_KEY`, or deliver without isolation |
 
 ## Still stuck
