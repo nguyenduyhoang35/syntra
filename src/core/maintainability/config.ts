@@ -29,7 +29,8 @@ export const defaultMaintainabilityConfig = (): MaintainabilityConfig => ({
   accepted: [],
 });
 
-const PLACEHOLDER_REASON = /^(n\/?a|none|no reason|todo|tbd|temp|later|fix later|wip|ok|okay|because|needed|required|legacy|\W*)$/i;
+// A whole reason in angle brackets is a template slot left unfilled, e.g. "<what you reviewed>".
+const PLACEHOLDER_REASON = /^(n\/?a|none|no reason|todo|tbd|temp|later|fix later|wip|ok|okay|because|needed|required|legacy|<[^>]*>|\W*)$/i;
 const MIN_REASON_WORDS = 3;
 
 /** Why a reason does not explain a decision (a placeholder or under three words), or null when it does. */

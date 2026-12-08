@@ -44,6 +44,8 @@ describe('approval payloads', () => {
   it.each([
     ['short commit', { base: 'abc123' }, 'base must be a full commit id'],
     ['placeholder reason', { reason: 'ok' }, 'does not say why'],
+    ['template reason left in', { reason: '<bạn tự viết>' }, 'does not say why'],
+    ['template reason in English', { reason: '<what you reviewed and why you accept it>' }, 'does not say why'],
     ['unknown kind', { kind: 'any' }, 'kind must be bootstrap or change'],
     ['principal with spaces', { by: 'the owner' }, 'by must be a signer principal'],
   ])('should refuse a payload with a %s', (_, change, message) => {
