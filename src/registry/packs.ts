@@ -11,7 +11,8 @@ import { KIND_DIRECTORIES, type EntityKind } from './types';
  * the usual kind directories. It may add instructions only: agents, skills, rules, workflows,
  * capabilities and domains, as text. It may not add tools, profiles, policies, schemas, hooks or any
  * file that runs, and its entries may not ask for more than the permission ceiling unless a person
- * grants the extra permission when installing it.
+ * grants the extra permission when installing it. Its manifest may add restrictions to the command
+ * policy (`policy`), which can only ask for approval.
  */
 export const PACK_MANIFEST = 'pack.yaml';
 export const PACK_KINDS: readonly EntityKind[] = ['Domain', 'Capability', 'Agent', 'Skill', 'Rule', 'Workflow'];
@@ -67,6 +68,8 @@ export interface PackManifest {
   provenance?: { repository?: string; authors?: string[] };
   compatibility: { toolkit: string; adapters?: string[] };
   dependencies?: PackDependency[];
+  /** Restrictions added to the command policy; read by the app layer (policy-tightening). */
+  policy?: Record<string, unknown>;
 }
 
 export interface PackInspection {

@@ -108,8 +108,11 @@ A pack is refused when it:
 - has invisible or direction-changing characters (Unicode format characters, tag characters, variation
   selectors), except a byte-order mark at the start of a file;
 - has the text `syntra:`, which the toolkit uses to mark its own sections in host files;
-- adds tools, profiles, policies, schemas or hooks. A pack can therefore not run anything, change the
-  permission policy, or choose what a profile installs;
+- adds tools, profiles, policies, schemas or hooks. A pack can therefore not run anything, loosen the
+  permission policy, or choose what a profile installs. It may only add restrictions through the
+  manifest's `policy` section (see [Restrictions from a pack](#restrictions-from-a-pack));
+- has a `policy` section with anything but the five lists of patterns below, a negated pattern
+  (`!main`) or a pattern that matches everything;
 - has a body or resource path that is not one of the pack's own files;
 - has an entry that asks for a permission beyond `fs.read` and `fs.write`. A scoped permission counts as
   its whole permission: `cmd:project-scripts` asks for `cmd`, which hosts turn into a shell. A person can
@@ -118,6 +121,25 @@ A pack is refused when it:
   toolkit does not know;
 - needs a toolkit version or a pack version that is not installed, or does not match a `--digest` pin;
 - exceeds 2,000 files, 1 MiB per file or 20 MiB in all.
+
+### Restrictions from a pack
+
+A pack may make the command policy stricter for every project that installs it. The section takes the
+same lists as a project's `.syntra/policy.json`, and every rule it adds asks for approval; none can
+allow an action, lower an effect or remove a built-in rule:
+
+```yaml
+policy:
+  protectedBranches: ["release/*"]        # push, delete, move or reset them: ask, like main
+  productionHosts: ["*.prod.example"]     # any command that names one: ask
+  databaseWriteCommands: ["npm run db:migrate *"]
+  databaseClients: [psql]                 # writing statements, or statements from a file or a pipe: ask
+  secretFiles: [".env*"]                  # reading one, or naming it in a command: ask
+```
+
+`pack add` and `pack update` show these lists as a note before you confirm, and refuse a section with
+any other key: a key such as `allow`, `exclude`, `disable` or `override` is refused as an attempt to
+loosen the policy. `setup` checks the section of every installed pack again.
 
 The policy hook still checks every command an agent runs, whatever a pack's text says. A pack's text is
 still instructions an agent reads: review it as you would any other change. `explore show` prints it.
