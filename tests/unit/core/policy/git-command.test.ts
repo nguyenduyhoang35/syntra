@@ -1,3 +1,4 @@
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { expandGit, normaliseGitOptions, type GitContext } from '../../../../src/core/policy/git-command';
 import { UNKNOWN } from '../../../../src/core/policy/shell-text';
@@ -42,7 +43,7 @@ describe('expandGit', () => {
   it('should drop git global options and follow -C', () => {
     const ctx = context({ up: 'push --force' });
     expect(git('-C sub --no-pager -c color.ui=never --git-dir=.git up', ctx).commands).toEqual([['git', 'push', '--force']]);
-    expect(ctx.lookups).toEqual([['up', '/repo/sub']]);
+    expect(ctx.lookups).toEqual([['up', resolve('/repo', 'sub')]]);
     expect(git('--weird push').commands).toEqual([['git', '--weird', 'push']]);
     expect(git('').commands).toEqual([['git']]);
     expect(expandGit(['-C'], context()).commands).toEqual([['git']]);
