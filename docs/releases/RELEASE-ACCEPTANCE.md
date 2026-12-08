@@ -25,7 +25,7 @@ The **Private Beta scope** is the set of commands with acceptance tests and pack
 | Read-only information | `hosts`, `isolation check`, `catalog validate`, `explore`, `help`, `version` |
 
 Everything else is **experimental** (`create` and its templates, `plan`, `explain`, `impact`, `run`,
-`spec`, `design`, `memory`, `handoff`, `pack`, `repo`, `context`, `foundation`, `team`). They work and
+`spec`, `design`, `memory`, `handoff`, `pack`, `repo`, `context`, `foundation`, `team`, `workspace`). They work and
 have tests, but their output and options may change, and the beta does not promise them. The list
 lives in `src/app/channel.ts`; a test keeps this page and the code in step.
 

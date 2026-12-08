@@ -70,6 +70,34 @@ Only agents, skills, rules and workflows can be left out, each with a reason; an
 kind or an empty reason stops `setup` and `update`. Every run lists what the file leaves out
 (`W_PROJECT_EXCLUDES`).
 
+## Workspaces: many repositories in one folder (experimental)
+
+A team often keeps its repositories side by side (`api-service/`, `web-app/`, `billing-service/`).
+`workspace` runs the install lifecycle on each of them; it chose a command of its own over a
+`--workspace` flag so that `setup [dir]` keeps meaning exactly one project.
+
+| Command | What it does |
+|---|---|
+| `workspace list [dir]` | The repositories found and whether each is set up |
+| `workspace diff [dir]` | Each repository's plan with diffs; writes nothing |
+| `workspace setup [dir]` | Plans every repository, asks once for all of them (`--yes` to skip, `--dry-run` to only plan), then applies each. Takes the setup options, for every repository |
+| `workspace update [dir]` | `update` for each repository with its own recorded adapters and profile; a repository never set up is skipped |
+| `workspace doctor [dir]` | `doctor` for each repository; one not set up or with an issue makes the exit code 1 |
+| `workspace rollback [dir] --repo <names> \| --all [--force]` | Undo the latest transaction of the named repositories, or of every set-up repository with `--all` |
+
+- **Which repositories.** Without a workspace file: every child folder of `dir` (default: the current
+  folder) that is a git work tree (`.git` folder or file), sorted by name. Hidden folders,
+  `node_modules` and the folder itself are not taken. With `.syntra/workspace.json` in `dir`, exactly
+  the listed folders, in that order: `{ "repos": ["api-service", "web-app", "services/billing"] }`.
+  `"."` adds the folder itself. Unknown keys, paths outside `dir`, folders that are not git work
+  trees, duplicates and an empty list are refused. `--repo a,b` picks some of them.
+- **Each repository is its own project.** Its stack, `.syntra/selection.json`, `.syntra/gates.json`,
+  manifest, rollback history, installed packs and pack approvals are its own; the workspace shares no
+  configuration and no trust between repositories. Approve a pack in each repository that uses it.
+- **Failures.** A repository that fails (an invalid selection file, a modified file on rollback) is
+  reported and the others still run. The summary has one line per repository (`ok`, `skipped`,
+  `FAILED`) and the exit code is 1 when any failed.
+
 ## Planning and analysis (experimental)
 
 | Command | What it does |

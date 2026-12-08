@@ -1,4 +1,4 @@
-export const COMMANDS = ['create', 'init', 'setup', 'update', 'diff', 'doctor', 'diagnose', 'rollback', 'uninstall', 'catalog', 'plan', 'explain', 'impact', 'gates', 'run', 'isolation', 'report', 'spec', 'design', 'memory', 'handoff', 'hosts', 'pack', 'explore', 'repo', 'context', 'foundation', 'team'] as const;
+export const COMMANDS = ['create', 'init', 'setup', 'update', 'diff', 'doctor', 'diagnose', 'rollback', 'uninstall', 'catalog', 'plan', 'explain', 'impact', 'gates', 'run', 'isolation', 'report', 'spec', 'design', 'memory', 'handoff', 'hosts', 'pack', 'explore', 'repo', 'context', 'foundation', 'team', 'workspace'] as const;
 export type Command = (typeof COMMANDS)[number] | 'help' | 'version';
 
 const INFO_WORDS: readonly string[] = ['help', 'version'];
@@ -78,6 +78,7 @@ const VALUE_FLAGS: Record<string, string> = {
   '--supersedes': 'supersedes',
   '--ref': 'ref',
   '--base': 'base',
+  '--repo': 'repo',
   '--candidate': 'candidate',
   '--repository': 'repository',
   '--trust-root': 'trust-root',
@@ -170,9 +171,14 @@ export function parseArgs(argv: readonly string[]): ParsedArgs {
   return { command, positionals: explicit ? positionals.slice(1) : positionals, values, switches, ...extra };
 }
 
-/** --all lists every command with --help, and removes every stored output with context purge; nothing else takes it. */
+/**
+ * --all lists every command with --help, removes every stored output with context purge, and rolls
+ * back every repository with workspace rollback; nothing else takes it.
+ */
 function refuseMisplacedAll(switches: ReadonlySet<string>, first: string | undefined): void {
-  if (switches.has('all') && !switches.has('help') && first !== 'context') throw new UsageError('Option --all goes with --help or context purge');
+  if (switches.has('all') && !switches.has('help') && first !== 'context' && first !== 'workspace') {
+    throw new UsageError('Option --all goes with --help, context purge or workspace rollback');
+  }
 }
 
 export function single(args: ParsedArgs, name: string): string | undefined {

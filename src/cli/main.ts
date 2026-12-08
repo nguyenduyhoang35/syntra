@@ -5,14 +5,14 @@ import { createProject } from '../app/create';
 import { impactDependents, runImpact } from '../app/impact';
 import { keepApprovalsFrom, PACK_APPROVALS } from '../app/packs';
 import { readPlan, runPlan } from '../app/plan';
-import { runSetup, type SetupOutcome } from '../app/setup';
-import { doctor, MANIFEST_PATH, readManifest, rollback, STATE_DIR, uninstall, type ConflictStrategy, type PlannedChange } from '../installer';
+import { runSetup } from '../app/setup';
+import { doctor, MANIFEST_PATH, readManifest, rollback, STATE_DIR, uninstall } from '../installer';
 import { channelOf, commandAccess, EXPERIMENTAL_ENV } from '../app/channel';
 import { bugReport, diagnose, renderDiagnose } from '../app/diagnose';
 import { ADAPTER_IDS, type AdapterId } from '../registry';
 import { printable } from '../shared/printable';
 import { readProjectFile } from '../shared/project-fs';
-import { oneOf, parseArgs, single, UsageError, type ParsedArgs } from './args';
+import { oneOf, parseArgs, single, UsageError, type Command, type ParsedArgs } from './args';
 import { runCatalogValidate } from './catalog-validate';
 import { commandGates, commandIsolation, commandReport, commandRun } from './run-commands';
 import { commandExplore } from './explore-commands';
@@ -27,10 +27,11 @@ import { commandDesign, commandSpec } from './spec-commands';
 import { MODES, planOverrides } from './plan-options';
 import { renderImpact, renderPlan } from './plan-output';
 import { resolveCreateConfig, type Ask } from './create-config';
+import { adaptersOf, printPlan, STRATEGIES } from './setup-output';
+import { commandWorkspace } from './workspace-commands';
 
 const PACKAGE_ROOT = join(__dirname, '..', '..');
 const BIN = 'create-syntra';
-const STRATEGIES: readonly ConflictStrategy[] = ['write-new', 'skip', 'backup-overwrite'];
 
 export interface CliIO {
   cwd: string;
@@ -134,6 +135,10 @@ Advanced commands:
   ${BIN} foundation list|search|show|validate|facts|select|verify|adopt|check|apply|status   Engineering
                                          foundation (preview): Base Code standards, verified Base Source Code
                                          with license and provenance, chosen for a task with reasons
+  ${BIN} workspace list|setup|diff|update|doctor|rollback [dir]   Every git repository one level down
+                                         (or listed in .syntra/workspace.json), each set up, checked and
+                                         rolled back as its own project; --repo <names> picks some,
+                                         rollback needs --repo or --all; one failure does not stop the rest
   ${BIN} team list|show|modes|plan          Engineering roles over the catalog agents and delivery modes
                                          (greenfield, brownfield, feature, change, bugfix, refactor, perf,
                                          security); plan --mode <m> --task "…" adds the foundation per role
@@ -162,7 +167,7 @@ Run options:
       --decline            approve-step: decline instead of approve
 `;
 
-const ADVANCED_COMMANDS = ['plan', 'explain', 'impact', 'run', 'report', 'isolation', 'catalog', 'spec', 'design', 'memory', 'handoff', 'hosts', 'pack', 'explore', 'repo', 'context', 'foundation', 'team'];
+const ADVANCED_COMMANDS = ['plan', 'explain', 'impact', 'run', 'report', 'isolation', 'catalog', 'spec', 'design', 'memory', 'handoff', 'hosts', 'pack', 'explore', 'repo', 'context', 'foundation', 'team', 'workspace'];
 
 /** Everyday help, plus the advanced commands with --all or when asking about one of them. */
 function helpText(args: ParsedArgs): string {
@@ -172,10 +177,6 @@ function helpText(args: ParsedArgs): string {
 
 function packageVersion(): string {
   return (JSON.parse(readFileSync(join(PACKAGE_ROOT, 'package.json'), 'utf8')) as { version: string }).version;
-}
-
-function adaptersOf(args: ParsedArgs): AdapterId[] | undefined {
-  return args.values.get('adapter')?.map((id) => oneOf('adapter', id, ADAPTER_IDS)!);
 }
 
 /** What a person does after an install: review, open the host, try a workflow, check, undo. */
@@ -192,27 +193,6 @@ export function nextSteps(adapters: readonly AdapterId[], root: string, cwd: str
   lines.push(`  ${lines.length}. Check the work with evidence: ${BIN} gates run${dir}`);
   lines.push(`  ${lines.length}. Something wrong? ${BIN} diagnose${dir}. Undo: ${BIN} rollback${dir} (last change) or ${BIN} uninstall${dir} (everything).`);
   return `${lines.join('\n')}\n`;
-}
-
-function changeNote(change: PlannedChange): string {
-  if (change.target !== change.path) return `  ← conflict: ${change.reason}`;
-  if (change.action === 'skip') return `  (${change.reason})`;
-  return '';
-}
-
-function printPlan(outcome: SetupOutcome, io: CliIO, withDiffs: boolean): number {
-  const pending = outcome.plan.changes.filter((change) => change.action !== 'unchanged');
-  io.write(`Project: ${outcome.project.languages.join(', ') || 'unknown stack'}${outcome.project.frameworks.length ? ` (${outcome.project.frameworks.join(', ')})` : ''}\n`);
-  io.write(`Adapters: ${outcome.adapters.join(', ')} · profile ${outcome.plan.meta.profile}\n`);
-  for (const change of pending) {
-    const note = changeNote(change);
-    io.write(`  ${change.action.padEnd(9)} ${change.target}${note}\n`);
-    if (withDiffs && change.diff) io.write(`${change.diff}\n`);
-  }
-  const unchanged = outcome.plan.changes.length - pending.length;
-  io.write(`${pending.length} change(s), ${unchanged} unchanged.\n`);
-  for (const diagnostic of outcome.diagnostics) io.write(`warning ${diagnostic.code}: ${diagnostic.message}\n`);
-  return pending.length;
 }
 
 async function commandSetup(args: ParsedArgs, io: CliIO, diffOnly: boolean, defaults: { adapters?: AdapterId[]; profileId?: string } = {}): Promise<number> {
@@ -385,6 +365,53 @@ function commandRollback(args: ParsedArgs, io: CliIO): number {
   return 0;
 }
 
+type Handler = (args: ParsedArgs, io: CliIO) => number | Promise<number>;
+
+function commandCatalog(args: ParsedArgs, io: CliIO): number {
+  if (args.positionals[0] !== 'validate') throw new UsageError('Usage: catalog validate [catalog-dir]');
+  return runCatalogValidate(resolve(io.cwd, args.positionals[1] ?? join(PACKAGE_ROOT, 'catalog')), (line) => io.write(`${line}\n`));
+}
+
+const HANDLERS: Record<Command, Handler> = {
+  help: (args, io) => {
+    io.write(helpText(args));
+    return 0;
+  },
+  version: (_args, io) => {
+    io.write(`${BIN} ${packageVersion()} (${channelOf(packageVersion())} channel)\n`);
+    return 0;
+  },
+  create: commandCreate,
+  init: commandInit,
+  setup: (args, io) => commandSetup(args, io, false),
+  diff: (args, io) => commandSetup(args, io, true),
+  update: commandUpdate,
+  doctor: commandDoctor,
+  diagnose: commandDiagnose,
+  rollback: commandRollback,
+  uninstall: commandUninstall,
+  plan: commandPlan,
+  explain: commandExplain,
+  impact: commandImpact,
+  gates: commandGates,
+  run: commandRun,
+  isolation: commandIsolation,
+  report: commandReport,
+  spec: commandSpec,
+  design: commandDesign,
+  memory: commandMemory,
+  handoff: commandHandoff,
+  hosts: commandHosts,
+  pack: commandPack,
+  explore: commandExplore,
+  repo: commandRepo,
+  context: commandContext,
+  foundation: commandFoundation,
+  team: commandTeam,
+  catalog: commandCatalog,
+  workspace: commandWorkspace,
+};
+
 export async function main(argv: readonly string[], terminal: CliIO): Promise<number> {
   // Output can quote text from outside the toolkit (packs, registries, diffs): no control character
   // other than tab and newline reaches the terminal, whichever command prints it.
@@ -397,71 +424,7 @@ export async function main(argv: readonly string[], terminal: CliIO): Promise<nu
       return 1;
     }
     if (access.notice && !args.switches.has('json')) io.error(`${access.notice}\n`);
-    switch (args.command) {
-      case 'help':
-        io.write(helpText(args));
-        return 0;
-      case 'version':
-        io.write(`${BIN} ${packageVersion()} (${channelOf(packageVersion())} channel)\n`);
-        return 0;
-      case 'create':
-        return await commandCreate(args, io);
-      case 'init':
-        return await commandInit(args, io);
-      case 'setup':
-        return await commandSetup(args, io, false);
-      case 'diff':
-        return await commandSetup(args, io, true);
-      case 'update':
-        return await commandUpdate(args, io);
-      case 'doctor':
-        return commandDoctor(args, io);
-      case 'diagnose':
-        return commandDiagnose(args, io);
-      case 'rollback':
-        return commandRollback(args, io);
-      case 'uninstall':
-        return commandUninstall(args, io);
-      case 'plan':
-        return commandPlan(args, io);
-      case 'explain':
-        return commandExplain(args, io);
-      case 'impact':
-        return commandImpact(args, io);
-      case 'gates':
-        return await commandGates(args, io);
-      case 'run':
-        return await commandRun(args, io);
-      case 'isolation':
-        return commandIsolation(args, io);
-      case 'report':
-        return commandReport(args, io);
-      case 'spec':
-        return await commandSpec(args, io);
-      case 'design':
-        return await commandDesign(args, io);
-      case 'memory':
-        return await commandMemory(args, io);
-      case 'handoff':
-        return commandHandoff(args, io);
-      case 'hosts':
-        return commandHosts(args, io);
-      case 'pack':
-        return await commandPack(args, io);
-      case 'explore':
-        return commandExplore(args, io);
-      case 'repo':
-        return commandRepo(args, io);
-      case 'context':
-        return await commandContext(args, io);
-      case 'foundation':
-        return await commandFoundation(args, io);
-      case 'team':
-        return commandTeam(args, io);
-      case 'catalog':
-        if (args.positionals[0] !== 'validate') throw new UsageError('Usage: catalog validate [catalog-dir]');
-        return runCatalogValidate(resolve(io.cwd, args.positionals[1] ?? join(PACKAGE_ROOT, 'catalog')), (line) => io.write(`${line}\n`));
-    }
+    return await HANDLERS[args.command](args, io);
   } catch (error) {
     io.error(`Error: ${(error as Error).message}\n`);
     if (error instanceof UsageError) io.error(`Run ${BIN} --help for usage.\n`);
