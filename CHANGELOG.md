@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- A maintainability approval or `--accept` whose reason is a template slot left unfilled, such as
+  `<what you reviewed and why you accept it>`, is refused like other placeholder reasons.
+
 ## [2.2.0-preview.2] - 2026-12-08
 
 Technical Preview, npm dist-tag `preview`, published with provenance. Release report: docs/releases/TECHNICAL-PREVIEW-RELEASE-REPORT.md.
