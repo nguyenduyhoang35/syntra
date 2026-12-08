@@ -1,0 +1,15 @@
+{
+  "payload": {
+    "version": 1,
+    "kind": "bootstrap",
+    "repository": "github.com/nguyenduyhoang35/syntra",
+    "base": "77f33f97bdb784a1aa8def92a8b3d5c8053fe53a",
+    "candidate": "dbf4d2b3c9f26fdc85f90abcd90bffc027ab160f",
+    "growth": "sha256:e883ca55452b1d74cf790500c5030c2b1b67398fd1bdc9eb0fb47244f9381299",
+    "items": 180,
+    "by": "nguyenduyhoang35",
+    "at": "2026-12-08T14:53:18.073Z",
+    "reason": "<bạn tự viết>"
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgOmQV0pV4kd6cw2WJ2attLHVAb6\nOyv+/l0JQFMS3fk+QAAAAfc3ludHJhLW1haW50YWluYWJpbGl0eS1hcHByb3ZhbAAAAAAA\nAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEDE0XcchLHtYl3v1FUTUUOCMstAgq\n8b+gQxdUcBtj7Wg/wvNJBe2xvCv4gSWVTZoqiqs3hxRY46XZAtI2Kh36AF\n-----END SSH SIGNATURE-----\n"
+}
