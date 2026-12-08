@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "release-approval/v1",
+  "package": "create-syntra",
+  "version": "2.2.0-preview.1",
+  "distTag": "preview",
+  "candidate": "60951ea9374aa3a3ff865db6c1f8db3f6f80414a",
+  "ci": [
+    {
+      "workflow": "CI",
+      "runId": 47797217123
+    }
+  ],
+  "approvals": [
+    {
+      "id": "version",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-07T11:30:00Z",
+      "statement": "2.2.0-preview.1 to the npm dist-tag preview. package.json, package-lock.json, the CHANGELOG heading [2.2.0-preview.1] and this record agree; release:check --channel preview passes the channel gate."
+    },
+    {
+      "id": "release-notes",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-07T11:30:00Z",
+      "statement": "The CHANGELOG section [2.2.0-preview.1] lists Added, Changed, Fixed and Known limitations: Codex delivery, the upgrade and npm install -g outside macOS, and isolation with an API key are NOT_VERIFIED; templates are checked partly."
+    },
+    {
+      "id": "ci",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-07T11:30:00Z",
+      "statement": "CI run 47797217123 is the push run on the candidate and passed every job: test on Linux, macOS and Windows with Node 20, 22 and 24, package on three OSes, isolation on Ubuntu 22.04. On the first attempt test (windows-latest, node 22) failed once with EBUSY: Chrome still held its profile right after close (intermittent on Windows; the gate itself removes the profile with retries); the job passed when re-run."
+    },
+    {
+      "id": "security",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-07T11:30:00Z",
+      "statement": "Not reviewed by a second person. The release notes (Known limitations) state that the changes since 2.1.1 to the policy hook, runtime isolation and foundation policy are not independently reviewed."
+    },
+    {
+      "id": "isolation",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Product Owner",
+      "approvedAt": "2026-12-07T11:30:00Z",
+      "statement": "ADR-017 is not accepted. The release notes state that --isolation restricted is a preview."
+    },
+    {
+      "id": "host-delivery",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Implementer with access to both CLIs",
+      "approvedAt": "2026-12-07T11:30:00Z",
+      "statement": "Claude Code 2.1.337 verified on macOS (smoke:host PASS, policy hook probe). Codex not run signed in; the release notes and KI-06 state it is not verified."
+    },
+    {
+      "id": "evaluation",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Product Owner",
+      "approvedAt": "2026-12-07T11:30:00Z",
+      "statement": "Not reviewed by a second person. The release notes state that routing and benchmark figures are development-set figures and the benchmark has not run on real hosts."
+    },
+    {
+      "id": "support-window",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-07T11:30:00Z",
+      "statement": "SECURITY.md and the release notes state that prerelease versions have no support window."
+    }
+  ],
+  "singleApproverNote": "One person maintains Syntra and approves for every role, so separation of duties is not met; the release notes say so and name what no second person reviewed."
+}
