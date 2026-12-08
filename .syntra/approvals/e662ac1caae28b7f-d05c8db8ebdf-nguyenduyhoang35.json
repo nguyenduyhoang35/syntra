@@ -1,0 +1,15 @@
+{
+  "payload": {
+    "version": 1,
+    "kind": "bootstrap",
+    "repository": "github.com/nguyenduyhoang35/syntra",
+    "base": "7e5acb965741c1517ea61ddc2ad9ec4c8d31785f",
+    "candidate": "d05c8db8ebdfd7de604e6026c38d3392fe028392",
+    "growth": "sha256:e662ac1caae28b7f88f7e22e4e278cfc9a52392efff7e8dbae46da13cc47db67",
+    "items": 1,
+    "by": "nguyenduyhoang35",
+    "at": "2026-12-08T14:59:20.276Z",
+    "reason": "Add my signing key as the approver for later baseline changes"
+  },
+  "signature": "-----BEGIN SSH SIGNATURE-----\nU1NIU0lHAAAAAQAAADMAAAALc3NoLWVkMjU1MTkAAAAgOmQV0pV4kd6cw2WJ2attLHVAb6\nOyv+/l0JQFMS3fk+QAAAAfc3ludHJhLW1haW50YWluYWJpbGl0eS1hcHByb3ZhbAAAAAAA\nAAAGc2hhNTEyAAAAUwAAAAtzc2gtZWQyNTUxOQAAAEA3XVqy2KhWIyjaEGFf4RnKIbjXwe\npfefqQNmDGmRJPseGPPqk+xFBcaoADjMnniDHGlGg65AmXr49pqp9pPUQA\n-----END SSH SIGNATURE-----\n"
+}
