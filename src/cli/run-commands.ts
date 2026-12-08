@@ -3,6 +3,7 @@ import { listGates, readGateHistory, runQualityGates } from '../app/gates';
 import { approveRun, createRun, deliverRun, loadRun, recordEvent, reportRun, verifyStep, type DeliveryOutcome, type EventInput } from '../app/runs';
 import { renderGateReport } from '../quality';
 import { single, UsageError, type ParsedArgs } from './args';
+import { commandFindings } from './findings-commands';
 import type { Ask } from './create-config';
 import { buildExecutionReport, renderExecutionReport } from '../app/reports';
 import { buildKpiReport, renderKpiReport } from '../app/kpi-report';
@@ -37,21 +38,21 @@ const text = (args: ParsedArgs, name: string) => args.values.get(name)?.join(', 
 const root = (args: ParsedArgs, io: IO, positional?: string) => resolve(io.cwd, single(args, 'project') ?? positional ?? '.');
 const json = (io: IO, value: unknown) => io.write(`${JSON.stringify(value, null, 2)}\n`);
 
+function printGateList(io: IO, listing: ReturnType<typeof listGates>, asJson: boolean): number {
+  if (asJson) return (json(io, listing), 0);
+  io.write(`Profile ${listing.profile}\n`);
+  for (const gate of listing.gates) io.write(`${gate.required ? '*' : ' '} ${gate.id.padEnd(26)} ${gate.category.padEnd(20)} ${gate.support.padEnd(15)} ${gate.command ?? `(no command: ${gate.source})`}\n`);
+  for (const id of listing.unknownRequired) io.write(`* ${id.padEnd(26)} required by the profile but not in the gate registry: NOT_VERIFIED\n`);
+  io.write('* = required\n');
+  return 0;
+}
+
 export async function commandGates(args: ParsedArgs, io: IO): Promise<number> {
   const [action, dir] = args.positionals;
+  if (action === 'findings') return commandFindings(args, io);
   const project = root(args, io, dir);
   const profileId = single(args, 'profile');
-  if (action === 'list') {
-    const listing = listGates(project, profileId);
-    if (args.switches.has('json')) json(io, listing);
-    else {
-      io.write(`Profile ${listing.profile}\n`);
-      for (const gate of listing.gates) io.write(`${gate.required ? '*' : ' '} ${gate.id.padEnd(26)} ${gate.category.padEnd(20)} ${gate.support.padEnd(15)} ${gate.command ?? `(no command: ${gate.source})`}\n`);
-      for (const id of listing.unknownRequired) io.write(`* ${id.padEnd(26)} required by the profile but not in the gate registry: NOT_VERIFIED\n`);
-      io.write('* = required\n');
-    }
-    return 0;
-  }
+  if (action === 'list') return printGateList(io, listGates(project, profileId), args.switches.has('json'));
   if (action === 'run') {
     const controller = new AbortController();
     const onInterrupt = () => controller.abort();
@@ -79,7 +80,7 @@ export async function commandGates(args: ParsedArgs, io: IO): Promise<number> {
     else for (const entry of entries) io.write(`${entry.at} ${entry.runId} ${entry.gate} ${entry.status}${entry.reason ? ` — ${entry.reason}` : ''}\n`);
     return 0;
   }
-  throw new UsageError('Usage: gates list|run|history [dir] [--gate ids] [--skip ids] [--run run-id] [--profile id] [--json]');
+  throw new UsageError('Usage: gates list|run|history [dir] [--gate ids] [--skip ids] [--run run-id] [--profile id] [--json] | gates findings check|baseline|approve [dir]');
 }
 
 function eventInput(args: ParsedArgs): EventInput {

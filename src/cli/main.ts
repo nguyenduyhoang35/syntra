@@ -54,7 +54,7 @@ Usage:
                                          with how to fix each problem (--bug-report: text for an issue)
   ${BIN} rollback [dir] [--force]        Undo the latest install transaction
   ${BIN} uninstall [dir] [--force]       Undo every install transaction: back to before the first setup
-  ${BIN} gates list|run|history [dir]    Quality gates: support status, run with evidence, history
+  ${BIN} gates list|run|history|findings Quality gates: support status, run with evidence, history, SARIF findings
   ${BIN} report [dir] [--json]           Gate history and execution report
   ${BIN} [project-name] [options]        Create a new project from a template (experimental)
   ${BIN} create <project-name> [options]

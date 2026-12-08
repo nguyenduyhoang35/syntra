@@ -57,6 +57,19 @@ let through. The notice is not printed with `--json`.
 | `--strategy <s>` | conflicts: `write-new` (default: writes `<file>.syntra.new` next to yours), `skip`, `backup-overwrite` |
 | `--enable-tool <id>` | opt in to an MCP server, for example `tool.mcp-github` |
 
+What gets installed follows the project's stack: agents and rules for mobile, web or a particular
+framework (React Native, Prisma, NestJS, Express…) are installed only where that stack is detected,
+and projects in other languages get database rules that name no ORM. To leave out an entry that fits
+the stack but not the team (its own branching model, for example), commit `.syntra/selection.json`:
+
+```json
+{ "exclude": { "rule.git-workflow": "We follow our own release branches", "agent.copywriter-seo": "Internal tool, no public pages" } }
+```
+
+Only agents, skills, rules and workflows can be left out, each with a reason; an unknown id, another
+kind or an empty reason stops `setup` and `update`. Every run lists what the file leaves out
+(`W_PROJECT_EXCLUDES`).
+
 ## Planning and analysis (experimental)
 
 | Command | What it does |
@@ -85,6 +98,20 @@ Regression gates compare the working tree with the commit it starts from (merge 
 passed there fails, is skipped or disappears), `gate.regression-proof` (a test fails before the
 change and passes after it) and `gate.coverage-no-drop`. `profile.strict` requires them; with the other
 profiles run them with `--gate`, or add them to `required` in `gates.json`. See [docs/v2/17](../v2/17-regression-gates.md).
+
+External findings (opt-in): `gate.findings` reads a SARIF 2.1.0 report from any linter, static analyser or
+project checker and fails only on results that are new or more severe than `.syntra/findings-baseline.json`.
+Configure it in `gates.json` as `gates["gate.findings"] = { "command": "<tool that writes SARIF>", "artifact":
+"<path or glob>" }` (default artifact `.syntra/reports/findings.sarif`) and add it to `required`.
+
+| Command | What it does |
+|---|---|
+| `gates findings check [dir] [--base ref] [--repository host/owner/name] [--trust-root file]` | Compare the current report with the baseline: exit 0 when nothing is new or more severe, 1 when something is, 2 when not verified. `--base` also fails on baseline growth against that revision without a signed approval |
+| `gates findings baseline [dir]` | Rewrite the baseline to accept exactly the current findings (fixed ones are dropped). Against a base, anything added is growth |
+| `gates findings approve --base ref --by principal --key ssh-key --reason "why"` | A person signs the exact baseline growth of the committed `HEAD`, as for `foundation maintainability --approve` |
+
+Base revision for `gates run`: `gates["gate.findings"].base`, or `SYNTRA_FINDINGS_BASE`. See
+[docs/engineering/quality-gates.md](../engineering/quality-gates.md#external-findings-gatefindings).
 
 ## Execution runs (experimental)
 

@@ -10,7 +10,7 @@ and its heading is removed.
 
 | Id | Debt | Count | Impact | Priority |
 |---|---|---|---|---|
-| TD-01 | CLI command functions too long or too branchy | 23 | maintainability | High |
+| TD-01 | CLI command functions too long or too branchy | 22 | maintainability | High |
 | TD-02 | Functions with more than four parameters | 47 | correctness | Medium |
 | TD-03 | Long or complex functions outside the CLI | 53 | correctness | High |
 | TD-04 | Source files over 500 lines | 3 | maintainability | Medium |
@@ -38,9 +38,10 @@ Impact is what goes wrong if the debt stays: **correctness** (a wrong result is 
 
 ## TD-01 — CLI command functions
 
-- **Scope:** `src/cli/*-commands.ts` and `src/cli/main.ts`: 17 `cyclomatic-complexity`, 6 `function-length`.
+- **Scope:** `src/cli/*-commands.ts` and `src/cli/main.ts`: 16 `cyclomatic-complexity`, 6 `function-length`.
   Largest: `commandMemory` (120 lines), `commandRun` (109 lines), `commandSpecIntel` (99 lines), `main` (83 lines).
-- **Paid:** `commandFoundation` and `commandContext` (154 lines, complexity 97) are action maps to named handlers.
+- **Paid:** `commandFoundation` and `commandContext` (154 lines, complexity 97) are action maps to named handlers;
+  `commandGates` prints its list through a helper.
 - **Why it matters:** most user-facing changes land here; a 100-branch function hides which flag does what.
 - **Plan:** the pattern of `commandFoundation`, already refactored: an action map to named handlers, each calling
   one app function. One command group per change.

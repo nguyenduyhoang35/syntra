@@ -32,6 +32,7 @@ syntra/
 │   │   ├── design/                 # design knowledge, tokens, critique and design gates' rules
 │   │   ├── evaluation/             # routing, sensitivity and regression evaluation; usage-cost estimation
 │   │   ├── execution/              # plan steps and their state machine
+│   │   ├── findings/               # SARIF findings: parse, fingerprint, baseline ratchet (gate.findings)
 │   │   ├── foundation/             # engineering foundation registry, checks, licenses, project facts
 │   │   ├── isolation/              # isolation profiles and the controls each must enforce (policy only)
 │   │   ├── maintainability/        # source measurement and the accepted-findings ratchet (gate.maintainability)

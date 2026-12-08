@@ -1,5 +1,5 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PolicyEngine, type PolicyAction, type PolicyContext } from '../../../../src/core/policy';
 import { validateCatalog } from '../../../../src/registry';
@@ -196,7 +196,7 @@ describe('command matcher — files read when the working directory is known', (
 
   it('should find a git alias of a linked worktree in the shared repository config', () => {
     const main = writeTree({ '.git/config': '[alias]\n\tdrop = reset --hard\n', '.git/worktrees/wt/commondir': '../..\n' });
-    const worktree = join(main, '..', `${main.split('/').pop()}-wt`);
+    const worktree = join(main, '..', `${basename(main)}-wt`);
     mkdirSync(worktree, { recursive: true });
     writeFileSync(join(worktree, '.git'), `gitdir: ${join(main, '.git', 'worktrees', 'wt')}\n`);
     expect(effectOf('git drop', { cwd: worktree, env: { HOME: home } })).toBe('ask');

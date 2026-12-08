@@ -19,6 +19,8 @@ inputSchema: null
 outputSchema: null
 validation: null
 body: rule.monitoring.md
+neutral:
+  body: rule.monitoring.neutral.md
 scope:
   paths:
     - "**/logger.*"

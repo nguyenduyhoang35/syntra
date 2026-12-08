@@ -1,5 +1,5 @@
 import { chmodSync, mkdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { FileCache, gitAliasFromConfig, packageScripts, parseGitConfig, resolveDirectory } from '../../../../src/core/policy/command-files';
 import { unwrap, WRAPPERS, xargsReplacement } from '../../../../src/core/policy/command-wrappers';
@@ -31,7 +31,7 @@ describe('FileCache', () => {
   });
 
   it('should resolve directories', () => {
-    expect(resolveDirectory('/a', 'b')).toBe('/a/b');
+    expect(resolveDirectory('/a', 'b')).toBe(resolve('/a', 'b'));
     expect(resolveDirectory(null, '/b')).toBe('/b');
     expect(resolveDirectory(null, 'b')).toBeNull();
     expect(resolveDirectory('/a', `b${UNKNOWN}`)).toBeNull();
@@ -128,7 +128,7 @@ describe('git config', () => {
       'xdg/git/config': '[alias]\n\txdg = from-xdg\n',
       'abs.cfg': '[alias]\n\tabs = from-absolute\n',
     });
-    const repo = writeTree({ '.git/config': `[alias]\n\ty = from-repo\n[include]\n\tpath = ${join(home, 'abs.cfg')}\n`, '.git/config.worktree': '[alias]\n\twt = from-worktree\n', 'src/a.ts': '' });
+    const repo = writeTree({ '.git/config': `[alias]\n\ty = from-repo\n[include]\n\tpath = ${join(home, 'abs.cfg').replaceAll('\\', '/')}\n`, '.git/config.worktree': '[alias]\n\twt = from-worktree\n', 'src/a.ts': '' });
     const files = new FileCache();
     const env = { HOME: home, XDG_CONFIG_HOME: join(home, 'xdg') };
     const alias = (name: string, cwd: string | null = join(repo, 'src')) => gitAliasFromConfig(files, cwd, env, name);

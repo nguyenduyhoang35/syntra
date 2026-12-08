@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+- `gate.findings` and `gates findings check|baseline|approve`: reads SARIF 2.1.0 reports of any linter, static
+  analyser or project checker and fails only on findings that are new or more severe than
+  `.syntra/findings-baseline.json`. Fingerprints use the rule, the file and the flagged line's text, so moved or
+  re-indented lines are not new. Given a base revision, baseline growth needs a signed approval, as for
+  `gate.maintainability`. A missing or invalid report is NOT_VERIFIED.
+- `.syntra/selection.json`: a project leaves out toolkit agents, skills, rules or workflows that fit its
+  stack but not its team, each with a reason. Setup and update refuse unknown ids, other kinds and empty
+  reasons, and list what is left out.
+- Gates: Checkstyle declared in a Maven or Gradle build is the lint command (`mvn -q checkstyle:check`,
+  `./gradlew checkstyleMain`).
+- `.syntra/policy.json` and a pack manifest's `policy` section add restrictions to the command
+  policy: protected branches (guarded like `main`), production hosts, database write commands,
+  database clients (writing statements, or statements from a file or a pipe) and secret files. They
+  only add rules that ask; the file or pack is refused when it has any other key, so `allow`,
+  `exclude`, `disable`, `override` and similar attempts to loosen the policy fail with a message
+  instead of being ignored. `pack add` shows the restrictions a pack adds before you confirm.
+
 ### Security
 
 - The policy command matcher parses commands as a shell does and follows what they run: wrappers and
@@ -20,17 +38,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unreadable or oversized script, output of another program piped into a shell, an unclosed quote)
   now asks, with the built-in `syntra.command-unchecked` reason.
 
-### Added
-
-- `.syntra/policy.json` and a pack manifest's `policy` section add restrictions to the command
-  policy: protected branches (guarded like `main`), production hosts, database write commands,
-  database clients (writing statements, or statements from a file or a pipe) and secret files. They
-  only add rules that ask; the file or pack is refused when it has any other key, so `allow`,
-  `exclude`, `disable`, `override` and similar attempts to loosen the policy fail with a message
-  instead of being ignored. `pack add` shows the restrictions a pack adds before you confirm.
+### Changed
+- Stack-aware content: the mobile agent is installed only for Android, iOS, Flutter and React Native
+  projects; the frontend, UI/UX and SEO agents only for JavaScript or TypeScript projects (and mobile
+  for UI/UX). Guidance for Prisma, TypeORM, NestJS, Express, Fastify, tRPC and React Native is installed
+  only for projects that use them, not for every JavaScript project.
+- Projects in other languages get SQL and database rules that name no ORM or database product.
 
 ### Fixed
-
+- The database rule started with a stray `doc`.
 - A maintainability approval or `--accept` whose reason is a template slot left unfilled, such as
   `<what you reviewed and why you accept it>`, is refused like other placeholder reasons.
 

@@ -173,7 +173,7 @@
   },
   {
     "path": ".claude/rules/database.md",
-    "sha256": "ce4a55402ea7eae877cecf6b9868fc3c6bfebc3ebdb2f20a767db8d1cb7aa7c6"
+    "sha256": "be08117982e861b646ac74b3b614289b1289ca46bcca233e396f7c3d289d5cca"
   },
   {
     "path": ".claude/rules/engineering-integrity.md",
@@ -185,7 +185,7 @@
   },
   {
     "path": ".claude/rules/git-workflow.md",
-    "sha256": "598cd812c75004e33b4d0a3f4e13a4ebc38323a228ce089c80eca7ae8117339c"
+    "sha256": "7e624f9f6a5b394efa669bed0e002fda2703eb34a916445a7556fe1756454db1"
   },
   {
     "path": ".claude/rules/go-patterns.md",
@@ -225,7 +225,7 @@
   },
   {
     "path": ".claude/rules/sql-patterns.md",
-    "sha256": "3aa1936705a76f5d27114d64e85d7a4247a8b690a47fe41c5d4f8576260cc0ac"
+    "sha256": "ed458ca5250d3485b2c2e94d8eb521b93a6d30c758e4cac44d712e664620cb49"
   },
   {
     "path": ".claude/rules/swift-patterns.md",
@@ -309,7 +309,7 @@
   },
   {
     "path": ".claude/skills/code-review/SKILL.md",
-    "sha256": "efc48c7d86771fc01a28a36cf2a9cdcbc995cb0d4fbf2f8745aa9b5a379c67f4"
+    "sha256": "ef60dfd1acfa1db39dbfd31b266cff6010eb79b7f6d7176011c6de8b8bef97fb"
   },
   {
     "path": ".claude/skills/data-transform/SKILL.md",
