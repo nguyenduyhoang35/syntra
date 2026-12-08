@@ -19,9 +19,10 @@ inputSchema: null
 outputSchema: null
 validation: null
 body: rule.database.md
+neutral:
+  body: rule.database.neutral.md
 scope:
   paths:
-    - "**/prisma/**"
     - "**/migrations/**"
     - "**/repositories/**"
     - "**/db/**"

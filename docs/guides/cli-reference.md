@@ -57,6 +57,19 @@ let through. The notice is not printed with `--json`.
 | `--strategy <s>` | conflicts: `write-new` (default: writes `<file>.syntra.new` next to yours), `skip`, `backup-overwrite` |
 | `--enable-tool <id>` | opt in to an MCP server, for example `tool.mcp-github` |
 
+What gets installed follows the project's stack: agents and rules for mobile, web or a particular
+framework (React Native, Prisma, NestJS, Express…) are installed only where that stack is detected,
+and projects in other languages get database rules that name no ORM. To leave out an entry that fits
+the stack but not the team (its own branching model, for example), commit `.syntra/selection.json`:
+
+```json
+{ "exclude": { "rule.git-workflow": "We follow our own release branches", "agent.copywriter-seo": "Internal tool, no public pages" } }
+```
+
+Only agents, skills, rules and workflows can be left out, each with a reason; an unknown id, another
+kind or an empty reason stops `setup` and `update`. Every run lists what the file leaves out
+(`W_PROJECT_EXCLUDES`).
+
 ## Planning and analysis (experimental)
 
 | Command | What it does |
