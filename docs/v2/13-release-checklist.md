@@ -118,8 +118,8 @@ npm publish --ignore-scripts --tag preview
 
 These are the workflow's steps. A plain `npm publish --tag preview` is refused, because
 `prepublishOnly` runs the check without the channel ([KI-13](../releases/KNOWN-ISSUES.md)). Then
-record `npm dist-tag ls create-syntra`: with no earlier version, `latest` probably points at the
-preview ([KI-10](../releases/KNOWN-ISSUES.md)).
+record `npm dist-tag ls create-syntra`. For 2.2.0-preview.1 (2026-12-08) npm set both `preview`
+and `latest` to it, and added a placeholder `0.0.0-stage` ([KI-10](../releases/KNOWN-ISSUES.md)).
 
 ### Owner steps to make the workflow the only publish path
 
