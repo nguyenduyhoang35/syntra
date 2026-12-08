@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "release-approval/v1",
+  "package": "create-syntra",
+  "version": "2.2.0-preview.2",
+  "distTag": "preview",
+  "candidate": "0d25bb6106139537771874a7667a88e7f62ca330",
+  "ci": [
+    {
+      "workflow": "CI",
+      "runId": 48055027785
+    }
+  ],
+  "approvals": [
+    {
+      "id": "version",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-08T14:12:43Z",
+      "statement": "2.2.0-preview.2 to the npm dist-tag preview. package.json, package-lock.json, the CHANGELOG heading [2.2.0-preview.2] and this record agree."
+    },
+    {
+      "id": "release-notes",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-08T14:12:43Z",
+      "statement": "The CHANGELOG section [2.2.0-preview.2] lists Security, Added, Changed and Fixed; known limitations are in docs/releases/KNOWN-ISSUES.md (KI-05, KI-06, KI-07, KI-12, KI-14)."
+    },
+    {
+      "id": "ci",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-08T14:12:43Z",
+      "statement": "CI run 48055027785 is the push run on the merge commit 0d25bb6 and passed all 12 jobs: test on Linux, macOS and Windows with Node 20, 22 and 24, package on three OSes, isolation (bubblewrap). Templates run 48055027776 passed all 7 template jobs."
+    },
+    {
+      "id": "security",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-08T14:12:43Z",
+      "statement": "Not reviewed by a second person. The release report section D lists what was reviewed (approvals, trusted CI, package contents) and what is not claimed."
+    },
+    {
+      "id": "isolation",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Product Owner",
+      "approvedAt": "2026-12-08T14:12:43Z",
+      "statement": "--isolation restricted stays a preview: src/isolation is unchanged since 2.2.0-preview.1; Seatbelt tests passed locally and bubblewrap in CI."
+    },
+    {
+      "id": "host-delivery",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Implementer with access to both CLIs",
+      "approvedAt": "2026-12-08T14:12:43Z",
+      "statement": "Claude Code not re-run on this candidate (verified on 2.2.0-preview.1). Codex not run signed in; KI-06 states it is not verified."
+    },
+    {
+      "id": "evaluation",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Product Owner",
+      "approvedAt": "2026-12-08T14:12:43Z",
+      "statement": "Not reviewed by a second person. The evaluation regression check passes; routing figures are development-set figures (KI-05)."
+    },
+    {
+      "id": "support-window",
+      "approvedBy": "Nguyen Duy Hoang",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-08T14:12:43Z",
+      "statement": "SECURITY.md and the release notes state that prerelease versions have no support window."
+    }
+  ],
+  "singleApproverNote": "One person maintains Syntra and approves for every role, so separation of duties is not met; the release notes say so and name what no second person reviewed."
+}
