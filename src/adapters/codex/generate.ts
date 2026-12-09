@@ -1,5 +1,5 @@
 import { stringify as toToml } from 'smol-toml';
-import type { RuleEntry } from '../../registry';
+import type { EntryOfKind, RuleEntry } from '../../registry';
 import type { GenerationInput, GenerationResult } from '../adapter';
 import { collectMcpServers, GenerationContext, slugOf, writeAgentSkill, writeSkills } from '../common/generation-context';
 import { toCodexServer } from './mcp-server';
@@ -51,11 +51,16 @@ function generateWorkflowSkills(context: GenerationContext, skillNames: Readonly
   return workflowNames;
 }
 
+/** A Codex agent file cannot limit tools, so a pack agent, which may ask for fewer, is not written. */
+function writesAgent(context: GenerationContext, agent: EntryOfKind<'Agent'>): boolean {
+  return !context.fromPack(agent);
+}
+
 function generateAgents(context: GenerationContext): void {
   for (const agent of context.list('Agent')) {
     const body = context.body(agent);
     if (body === null) continue;
-    if (context.fromPack(agent)) {
+    if (!writesAgent(context, agent)) {
       // A Codex agent file cannot limit tools: the agent would get every tool of the session.
       context.warn('W_PACK_AGENT_SKIPPED', 'Pack agent not written for Codex: Codex agent files cannot limit tools', agent.id);
       context.record(agent, 'unsupported', [], 'Codex agent files cannot limit tools');
@@ -70,7 +75,12 @@ function generateAgents(context: GenerationContext): void {
 
 /** AGENTS.md managed section: preamble plus always-scoped rules, within the profile budget. */
 function writeInstructions(context: GenerationContext, workflowNames: ReadonlyMap<string, string>): void {
-  const t0 = [instructionPreamble(context, '$', (id) => workflowNames.get(id) ?? id), '## Rules', alwaysRulesText(context)].join('\n\n');
+  const preamble = instructionPreamble(context, {
+    invokePrefix: '$',
+    workflowName: (id) => workflowNames.get(id) ?? id,
+    deliversAgent: (agent) => writesAgent(context, agent),
+  });
+  const t0 = [preamble, '## Rules', alwaysRulesText(context)].join('\n\n');
   const budget = context.input.profile.contextBudget.codex;
   if (budget !== undefined && Buffer.byteLength(t0) > budget) {
     context.fail('E_T0_BUDGET', `AGENTS.md managed section is ${Buffer.byteLength(t0)} bytes; profile budget is ${budget}`);

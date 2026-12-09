@@ -1,18 +1,29 @@
+import type { EntryOfKind } from '../../registry';
 import { slugOf, type GenerationContext } from './generation-context';
 
 /** A description on one line, so no entry can add headings or list items of its own. */
 const inline = (text: string) => text.replace(/\s+/g, ' ').trim();
 
+export interface PreambleOptions {
+  /** Prefix that invokes a workflow on this host (`/` or `$`). */
+  invokePrefix: string;
+  /** Name the host knows a workflow by. */
+  workflowName: (id: string) => string;
+  /** Whether this host gets the agent; an agent it does not get is not listed. */
+  deliversAgent?: (agent: EntryOfKind<'Agent'>) => boolean;
+}
+
 /**
  * Managed, always-loaded instruction preamble (T0, docs/v2/05 §8): workflows, agents, required
  * gates with evidence rules, and the safety rules enforced by the policy hook.
  */
-export function instructionPreamble(context: GenerationContext, invokePrefix: string, workflowName: (id: string) => string): string {
+export function instructionPreamble(context: GenerationContext, options: PreambleOptions): string {
+  const { invokePrefix, workflowName, deliversAgent = () => true } = options;
   const { profile, toolkitVersion, policies } = context.input;
   const workflows = context.list('Workflow').map((workflow) => `- \`${invokePrefix}${workflowName(workflow.id)}\`: ${inline(workflow.description)}`);
   const agents = context
     .list('Agent')
-    .filter((agent) => context.body(agent) !== null)
+    .filter((agent) => context.body(agent) !== null && deliversAgent(agent))
     .map((agent) => `- \`${slugOf(agent)}\`: ${inline(agent.description)}`);
   const safety = policies.flatMap((policy) =>
     policy.rules.filter((rule) => rule.effect !== 'allow').map((rule) => `- ${rule.effect === 'deny' ? 'Blocked' : 'Needs approval'}: ${rule.description}`),

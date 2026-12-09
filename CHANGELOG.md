@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- Codex `AGENTS.md` no longer lists pack agents, which Codex does not get (`W_PACK_AGENT_SKIPPED`). The list named
+  agents that did not exist on that host and spent the always-loaded budget: a pack with 14 agents took a real Java
+  project from 24,457 to 29,145 bytes, over the 24 KiB budget, so `setup` and `update` with Codex failed with
+  `E_T0_BUDGET`. Claude Code still lists them.
+
 ## [2.2.0-preview.5] - 2026-12-09
 
 ### Fixed
