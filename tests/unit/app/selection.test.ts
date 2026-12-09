@@ -38,6 +38,28 @@ describe('project selection', () => {
     expect(notice?.message).toContain('agent.qa, rule.git-workflow');
   });
 
+  it('should remove the files of an entry excluded after setup', () => {
+    const root = project();
+    runSetup({ root, distDir: DIST });
+    writeFileSync(join(root, '.syntra', 'selection.json'), JSON.stringify({ exclude: { 'rule.git-workflow': 'The team follows its own branching model' } }));
+
+    const change = runSetup({ root, dryRun: true, distDir: DIST }).plan.changes.find((item) => item.path === '.claude/rules/git-workflow.md');
+
+    expect(change?.action).toBe('delete');
+    expect(change?.reason).toContain('.syntra/selection.json');
+  });
+
+  it('should keep an edited file of an entry excluded after setup', () => {
+    const root = project();
+    runSetup({ root, distDir: DIST });
+    writeFileSync(join(root, '.claude', 'rules', 'git-workflow.md'), '# Our own branching notes\n');
+    writeFileSync(join(root, '.syntra', 'selection.json'), JSON.stringify({ exclude: { 'rule.git-workflow': 'The team follows its own branching model' } }));
+
+    const change = runSetup({ root, dryRun: true, distDir: DIST }).plan.changes.find((item) => item.path === '.claude/rules/git-workflow.md');
+
+    expect(change?.action).toBe('skip');
+  });
+
   it.each([
     ['an unknown id', { exclude: { 'rule.no-such-rule': 'typo' } }, /rule\.no-such-rule/],
     ['an entry kind that cannot be excluded', { exclude: { 'profile.standard': 'not an entry to leave out' } }, /profile\.standard/],

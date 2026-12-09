@@ -68,7 +68,8 @@ the stack but not the team (its own branching model, for example), commit `.synt
 
 Only agents, skills, rules and workflows can be left out, each with a reason; an unknown id, another
 kind or an empty reason stops `setup` and `update`. Every run lists what the file leaves out
-(`W_PROJECT_EXCLUDES`).
+(`W_PROJECT_EXCLUDES`). An entry you leave out after setup is removed by the next `update`;
+a file of it that you edited is kept for you to review.
 
 ## Workspaces: many repositories in one folder (experimental)
 
