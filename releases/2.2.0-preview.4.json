@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "release-approval/v1",
+  "package": "create-syntra",
+  "version": "2.2.0-preview.4",
+  "distTag": "preview",
+  "candidate": "a732f76211315fef7e2e9fda591ec292f91cd7bf",
+  "ci": [
+    {
+      "workflow": "CI",
+      "runId": 48220911197
+    }
+  ],
+  "approvals": [
+    {
+      "id": "version",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T03:41:14Z",
+      "statement": "2.2.0-preview.4 to the npm dist-tag preview. package.json, package-lock.json, the CHANGELOG heading [2.2.0-preview.4] and this record agree."
+    },
+    {
+      "id": "release-notes",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T03:41:14Z",
+      "statement": "The CHANGELOG section [2.2.0-preview.4] lists the one fix (Fixed: .syntra/.gitignore excludes reports/, #27); known limitations are unchanged in docs/releases/KNOWN-ISSUES.md."
+    },
+    {
+      "id": "ci",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T03:41:14Z",
+      "statement": "CI run 48220911197 is the push run on the merge commit a732f76 and passed all 12 jobs: test on Linux, macOS and Windows with Node 20, 22 and 24, package on three OSes, isolation (bubblewrap)."
+    },
+    {
+      "id": "security",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T03:41:14Z",
+      "statement": "Not reviewed by a second person. The only source change since 2.2.0-preview.3 is one line in src/installer/manifest.ts: the state .gitignore gains reports/. Release check gates pass, npm audit reports 0 vulnerabilities, the package has no secret."
+    },
+    {
+      "id": "isolation",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Product Owner",
+      "approvedAt": "2026-12-09T03:41:14Z",
+      "statement": "--isolation restricted stays a preview: src/isolation is unchanged since 2.2.0-preview.2; bubblewrap passed in CI run 48220911197."
+    },
+    {
+      "id": "host-delivery",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Implementer with access to both CLIs",
+      "approvedAt": "2026-12-09T03:41:14Z",
+      "statement": "Claude Code and Codex not re-run on this candidate. 2.2.0-preview.3 with a pack was installed and used by a Claude Code session on a clone of a Java repository on 2026-12-09. KI-06 states Codex is not verified."
+    },
+    {
+      "id": "evaluation",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Product Owner",
+      "approvedAt": "2026-12-09T03:41:14Z",
+      "statement": "Not reviewed by a second person. The evaluation regression check passes; routing figures are development-set figures (KI-05)."
+    },
+    {
+      "id": "support-window",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T03:41:14Z",
+      "statement": "SECURITY.md and the release notes state that prerelease versions have no support window."
+    }
+  ],
+  "singleApproverNote": "One person maintains Syntra and approves for every role, so separation of duties is not met; the release notes say so and name what no second person reviewed."
+}
