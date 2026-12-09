@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "release-approval/v1",
+  "package": "create-syntra",
+  "version": "2.2.0-preview.3",
+  "distTag": "preview",
+  "candidate": "ef2175a93efeb2a439ab6d036c7876a6e353eb21",
+  "ci": [
+    {
+      "workflow": "CI",
+      "runId": 48133491522
+    }
+  ],
+  "approvals": [
+    {
+      "id": "version",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T02:08:16Z",
+      "statement": "2.2.0-preview.3 to the npm dist-tag preview. package.json, package-lock.json, the CHANGELOG heading [2.2.0-preview.3] and this record agree."
+    },
+    {
+      "id": "release-notes",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T02:08:16Z",
+      "statement": "The CHANGELOG section [2.2.0-preview.3] lists Added, Security, Changed and Fixed; known limitations are in docs/releases/KNOWN-ISSUES.md (KI-05, KI-06, KI-07, KI-12, KI-14)."
+    },
+    {
+      "id": "ci",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T02:08:16Z",
+      "statement": "CI run 48133491522 is the push run on the merge commit ef2175a and passed all 12 jobs: test on Linux, macOS and Windows with Node 20, 22 and 24, package on three OSes, isolation (bubblewrap)."
+    },
+    {
+      "id": "security",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T02:08:16Z",
+      "statement": "Not reviewed by a second person. The release report section for 2.2.0-preview.3 lists the evidence (release check gates, npm audit with 0 vulnerabilities, package contents with no secrets) and what is not claimed."
+    },
+    {
+      "id": "isolation",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Product Owner",
+      "approvedAt": "2026-12-09T02:08:16Z",
+      "statement": "--isolation restricted stays a preview: src/isolation is unchanged since 2.2.0-preview.2 (0d25bb6..ef2175a); bubblewrap passed in CI run 48133491522."
+    },
+    {
+      "id": "host-delivery",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Implementer with access to both CLIs",
+      "approvedAt": "2026-12-09T02:08:16Z",
+      "statement": "Claude Code and Codex not re-run on this candidate (Claude Code verified on 2.2.0-preview.1). KI-06 states Codex is not verified."
+    },
+    {
+      "id": "evaluation",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Product Owner",
+      "approvedAt": "2026-12-09T02:08:16Z",
+      "statement": "Not reviewed by a second person. The evaluation regression check passes; routing figures are development-set figures (KI-05)."
+    },
+    {
+      "id": "support-window",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T02:08:16Z",
+      "statement": "SECURITY.md and the release notes state that prerelease versions have no support window."
+    }
+  ],
+  "singleApproverNote": "One person maintains Syntra and approves for every role, so separation of duties is not met; the release notes say so and name what no second person reviewed."
+}
