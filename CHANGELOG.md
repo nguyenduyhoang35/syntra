@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- A skill's `SKILL.md` description is its `description` followed by its `triggers`. It used to be `triggers` alone,
+  so a pack skill whose triggers were only example requests ("Done yet? Ready to commit?") told the agent nothing
+  about what the skill does. Entries whose triggers already contain the description, as every toolkit skill's do,
+  are unchanged.
+- Projects in a language other than JavaScript or TypeScript get clean-code and testing rules that name no
+  JavaScript tool. They used to get "Clean Code — JavaScript Rules" and Jest examples under `tests/unit/`.
+
 ## [2.2.0-preview.4] - 2026-12-09
 
 ### Fixed

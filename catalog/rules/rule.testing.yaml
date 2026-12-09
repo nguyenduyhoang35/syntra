@@ -19,6 +19,8 @@ inputSchema: null
 outputSchema: null
 validation: null
 body: rule.testing.md
+neutral:
+  body: rule.testing.neutral.md
 scope:
   paths:
     - "**/*.test.*"

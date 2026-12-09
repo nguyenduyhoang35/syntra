@@ -549,7 +549,7 @@ deprecated); adapters must use `.agents/skills`.
 | T0 instructions + profile | `.claude/CLAUDE.md` managed section between markers; user text outside the markers is preserved |
 | Rule `scope: always` | `.claude/rules/<id>.md` |
 | Rule `scope: paths` | `.claude/rules/<id>.md` with `paths:` frontmatter |
-| Skill | `.claude/skills/<slug>/SKILL.md` (`name` = slug; `description` from `triggers`) |
+| Skill | `.claude/skills/<slug>/SKILL.md` (`name` = slug; `description` = entry `description` followed by `triggers`, once if one already contains the other) |
 | Workflow (manual entry) | `.claude/commands/<entry>.md` with `description` frontmatter (command files still work). Where a skill has the same name, the skill wins and generation reports `W_COMMAND_SHADOWED` |
 | Agent | `.claude/agents/<slug>.md` with `name`, `description`, `tools`/`disallowedTools` from intents, `model` from `modelHint`, `skills` preload |
 | Permission intents | `.claude/settings.json` `permissions.allow`/`deny`/`ask`; destructive patterns go to `ask` or `deny` |
