@@ -66,6 +66,16 @@ describe('neutral content', () => {
     expect(claude(['typescript']).get('.claude/CLAUDE.md')).toContain('Node.js, Express');
   });
 
+  it.each([['java'], ['python'], ['go']])('%s projects should get always-on rules that name no JavaScript tool', (stack) => {
+    const files = claude([stack]);
+    for (const name of ['clean-code', 'testing']) {
+      const text = files.get(`.claude/rules/${name}.md`);
+      expect(text, name).toBeDefined();
+      expect(text!.split('\n').find((line) => JAVASCRIPT.test(line)), `${name} (${stack})`).toBeUndefined();
+    }
+    expect(claude(['typescript']).get('.claude/rules/testing.md')).toContain('Jest');
+  });
+
   it('should give Codex the same neutral text', () => {
     const files = generate(codexAdapter, ['java']);
     expect(files.get('.codex/agents/backend.toml')).not.toMatch(JAVASCRIPT);
@@ -74,9 +84,9 @@ describe('neutral content', () => {
 
   it('every neutral file should exist, and differ from the text it replaces', () => {
     const entries = report.loaded.filter(({ entry }) => entry.neutral);
-    // skill.deploy (it takes precedence over the /deploy command in Claude Code) and five rules:
-    // database, SQL, error handling, monitoring and security.
-    expect(entries.length).toBe(NEUTRAL.length + NEUTRAL_AGENTS.length + 6);
+    // skill.deploy (it takes precedence over the /deploy command in Claude Code) and seven rules:
+    // database, SQL, error handling, monitoring, security, clean code and testing.
+    expect(entries.length).toBe(NEUTRAL.length + NEUTRAL_AGENTS.length + 8);
     const knowledge = new KnowledgeIndex(report.loaded);
     for (const { entry } of entries) expect(knowledge.read(knowledge.neutralBody(entry.id)!)).not.toBe(knowledge.read(knowledge.body(entry.id)!));
   });

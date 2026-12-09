@@ -19,6 +19,8 @@ inputSchema: null
 outputSchema: null
 validation: null
 body: rule.clean-code.md
+neutral:
+  body: rule.clean-code.neutral.md
 scope:
   always: true
 enforcement: advisory

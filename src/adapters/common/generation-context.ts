@@ -170,6 +170,18 @@ export function writeAgentSkill(
   return [`${directory}/SKILL.md`];
 }
 
+/**
+ * The SKILL.md description: what the skill does, then when to use it. Triggers that already carry the
+ * description are used as they are, so entries written either way read once.
+ */
+export function skillDescription(skill: Pick<EntryOfKind<'Skill'>, 'description' | 'triggers'>): string {
+  const description = skill.description.trim();
+  const triggers = skill.triggers.trim();
+  if (!description || triggers.includes(description)) return triggers;
+  if (description.includes(triggers)) return description;
+  return `${/[.!?]$/.test(description) ? description : `${description}.`} ${triggers}`;
+}
+
 /** Writes every selected skill in Agent Skills format; returns the names used. */
 export function writeSkills(context: GenerationContext, root: string): Set<string> {
   const names = new Set<string>();
@@ -180,7 +192,7 @@ export function writeSkills(context: GenerationContext, root: string): Set<strin
       continue;
     }
     names.add(slugOf(skill));
-    context.record(skill, 'native', writeAgentSkill(context, root, slugOf(skill), skill.triggers, body, skill));
+    context.record(skill, 'native', writeAgentSkill(context, root, slugOf(skill), skillDescription(skill), body, skill));
   }
   return names;
 }
