@@ -27,7 +27,7 @@ Nothing before you confirm. `syntra diff` shows the same list with full diffs an
 |---|---|
 | Claude Code | a marked section in `.claude/CLAUDE.md`; `.claude/rules/`, `.claude/skills/`, `.claude/agents/`, `.claude/commands/`; the policy hook in `.claude/hooks/` and `.claude/settings.json` (merged with yours: `ask`/`deny` permission rules and the `PreToolUse` hook) |
 | Codex | a marked section in `AGENTS.md`; `.agents/skills/`, `.codex/agents/`; `.codex/config.toml` and `.codex/hooks.json` (merged) |
-| Both | `.syntra/manifest.json` (commit it); `.syntra/transactions/` and `.syntra/backups/` (local) |
+| Both | `.syntra/manifest.json` (commit it); `.syntra/transactions/`, `.syntra/backups/`, `.syntra/runs/` and `.syntra/reports/` (local) |
 
 Rules for existing files:
 

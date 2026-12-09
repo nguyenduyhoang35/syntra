@@ -727,7 +727,7 @@ Implemented in `src/installer/` (installer core) and `src/app/setup.ts` (setup u
   5. Writes the manifest last.
 
   Any failure restores the backups, deletes created files and directories, and marks the journal
-  `rolled-back`. `.syntra/.gitignore` excludes `backups/`, `transactions/` and `runs/`; the
+  `rolled-back`. `.syntra/.gitignore` excludes `backups/`, `transactions/`, `runs/` and `reports/`; the
   manifest is meant to be committed.
 - **Rollback** undoes the latest transaction that is not rolled back; call it again to step further
   back. Without `force` it refuses when a file changed after the transaction wrote it. With or without

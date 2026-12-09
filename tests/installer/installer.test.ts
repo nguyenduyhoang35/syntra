@@ -11,6 +11,7 @@ import {
   type ManifestMeta,
 } from '../../src/installer';
 import type { FileOperation } from '../../src/shared/file-operations';
+import { REPORT_DIR } from '../../src/quality/report-files';
 import { hashTree, writeTree } from '../helpers/fs-tree';
 
 const META: ManifestMeta = {
@@ -185,6 +186,15 @@ describe('apply, manifest and rollback', () => {
     expect(manifest.sections).toEqual([expect.objectContaining({ path: 'AGENTS.md', marker: 't0' })]);
     expect(manifest.transactions.at(-1)).toMatchObject({ id: result.transactionId, op: 'setup' });
     expect(readFileSync(join(root, '.syntra', '.gitignore'), 'utf8')).toContain('backups/');
+  });
+
+  it('should keep gate reports out of git, also in an install made before they were ignored', () => {
+    const root = writeTree({ '.syntra/.gitignore': 'backups/\ntransactions/\nruns/\n' });
+
+    install(root, [write('a.md', 'A')]);
+    const ignored = readFileSync(join(root, '.syntra', '.gitignore'), 'utf8').split('\n');
+
+    expect(ignored).toContain(`${REPORT_DIR.replace(/^\.syntra\//, '')}/`);
   });
 
   it('should restore the exact previous state on rollback', () => {
