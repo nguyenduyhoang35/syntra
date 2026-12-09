@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- `.syntra/.gitignore` also excludes `reports/`. A gate that writes a report adds its own ignore file there, but a
+  project command that writes first (for example a checker writing SARIF for `gate.findings`, run by hand) left the
+  folder unignored, and `git add .syntra` committed the report. The next `setup` or `update` rewrites the file.
+
 ## [2.2.0-preview.3] - 2026-12-09
 
 ### Added

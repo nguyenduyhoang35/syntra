@@ -6,7 +6,7 @@ export const STATE_DIR = '.syntra';
 export const MANIFEST_PATH = `${STATE_DIR}/manifest.json`;
 export const STATE_GITIGNORE_PATH = `${STATE_DIR}/.gitignore`;
 /** Backups and journals are machine-local; the manifest is committed for the team. */
-export const STATE_GITIGNORE = 'backups/\ntransactions/\nruns/\n';
+export const STATE_GITIGNORE = 'backups/\ntransactions/\nruns/\nreports/\n';
 export const JSON_SECTION_MARKER = 'json';
 
 export interface ManifestMeta {
