@@ -46,8 +46,8 @@ lệnh thử nghiệm có ghi chú) và **Private Beta** (`beta`, phạm vi hỗ
 dùng tệp tarball được gửi, hoặc chạy từ mã nguồn. Cần Node.js 20 trở lên.
 
 ```bash
-npm install -g ./create-syntra-2.2.0-preview.4.tgz --ignore-scripts   # khi đã phát hành: create-syntra@preview
-syntra --version                                                      # create-syntra 2.2.0-preview.4 (preview channel)
+npm install -g ./create-syntra-2.2.0-preview.5.tgz --ignore-scripts   # khi đã phát hành: create-syntra@preview
+syntra --version                                                      # create-syntra 2.2.0-preview.5 (preview channel)
 ```
 
 Từ mã nguồn:
