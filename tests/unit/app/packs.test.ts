@@ -499,6 +499,8 @@ describe('pack review at fff2b14 (second independent review)', () => {
     expect(existsSync(join(root, '.codex/agents/acme-helper.toml'))).toBe(false);
     expect(readFileSync(join(root, '.claude/agents/acme-helper.md'), 'utf8')).toMatch(/^tools: Read, Grep, Glob$/m);
     expect(setup.diagnostics).toContainEqual(expect.objectContaining({ code: 'W_PACK_AGENT_SKIPPED', entryId: 'agent.acme-helper' }));
+    expect(readFileSync(join(root, '.claude/CLAUDE.md'), 'utf8')).toContain('`acme-helper`');
+    expect(readFileSync(join(root, 'AGENTS.md'), 'utf8')).not.toContain('acme-helper');
   });
 
   // Windows refuses ":" in a file name, so the planted directory cannot exist there.

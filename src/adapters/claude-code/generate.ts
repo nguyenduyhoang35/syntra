@@ -114,7 +114,7 @@ export function generateClaudeCode(input: GenerationInput): GenerationResult {
     path: '.claude/CLAUDE.md',
     marker: 't0',
     style: 'html',
-    content: instructionPreamble(context, '/', (id) => slugOf(input.registry.get(id)!)),
+    content: instructionPreamble(context, { invokePrefix: '/', workflowName: (id) => slugOf(input.registry.get(id)!) }),
     source: input.profile.id,
   });
   for (const rule of context.list('Rule')) generateRule(context, rule);
