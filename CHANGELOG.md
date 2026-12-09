@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0-preview.5] - 2026-12-09
+
 ### Fixed
 - A skill's `SKILL.md` description is its `description` followed by its `triggers`. It used to be `triggers` alone,
   so a pack skill whose triggers were only example requests ("Done yet? Ready to commit?") told the agent nothing
