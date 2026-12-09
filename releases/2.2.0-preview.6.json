@@ -1,0 +1,72 @@
+{
+  "schemaVersion": "release-approval/v1",
+  "package": "create-syntra",
+  "version": "2.2.0-preview.6",
+  "distTag": "preview",
+  "candidate": "d60be9953800e30f7c439e640d05a03ac2d785ea",
+  "ci": [
+    {
+      "workflow": "CI",
+      "runId": 48316441259
+    }
+  ],
+  "approvals": [
+    {
+      "id": "version",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T13:58:33Z",
+      "statement": "2.2.0-preview.6 to the npm dist-tag preview. package.json, package-lock.json, the CHANGELOG heading [2.2.0-preview.6] and this record agree."
+    },
+    {
+      "id": "release-notes",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T13:58:33Z",
+      "statement": "The CHANGELOG section [2.2.0-preview.6] lists the one fix (Fixed: Codex AGENTS.md no longer lists pack agents, #33); known limitations are unchanged in docs/releases/KNOWN-ISSUES.md."
+    },
+    {
+      "id": "ci",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T13:58:33Z",
+      "statement": "CI run 48316441259 is the push run on the merge commit d60be99 and passed all 12 jobs: test on Linux and Windows with Node 20, 22 and 24 and on macOS with Node 20 and 24, package on three OSes, isolation (bubblewrap)."
+    },
+    {
+      "id": "security",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T13:58:33Z",
+      "statement": "Not reviewed by a second person. The only source change since 2.2.0-preview.5 is in src/adapters (common/instructions.ts, codex/generate.ts, claude-code/generate.ts): the Codex AGENTS.md agent list leaves out the pack agents Codex does not get; no change to the policy, the installer or isolation. Release check gates pass, npm audit reports 0 vulnerabilities, the package has no secret. One intermittent test failure on a local run was not reproduced in five later runs (release report)."
+    },
+    {
+      "id": "isolation",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Product Owner",
+      "approvedAt": "2026-12-09T13:58:33Z",
+      "statement": "--isolation restricted stays a preview: src/isolation is unchanged since 2.2.0-preview.2; bubblewrap passed in CI run 48316441259."
+    },
+    {
+      "id": "host-delivery",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Implementer with access to both CLIs",
+      "approvedAt": "2026-12-09T13:58:33Z",
+      "statement": "Claude Code not re-run on this candidate; Codex not run. The fix was checked with `diff --adapter codex` on a Java repository with a pack on 2026-12-09: the AGENTS.md managed section went from 29,145 bytes (E_T0_BUDGET) to 21,832 bytes with the pack 0.6.7. KI-06 states Codex is not verified."
+    },
+    {
+      "id": "evaluation",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Product Owner",
+      "approvedAt": "2026-12-09T13:58:33Z",
+      "statement": "Not reviewed by a second person. The evaluation regression check passes; routing figures are development-set figures (KI-05)."
+    },
+    {
+      "id": "support-window",
+      "approvedBy": "Hoàng Nguyễn",
+      "role": "Maintainer",
+      "approvedAt": "2026-12-09T13:58:33Z",
+      "statement": "SECURITY.md and the release notes state that prerelease versions have no support window."
+    }
+  ],
+  "singleApproverNote": "One person maintains Syntra and approves for every role, so separation of duties is not met; the release notes say so and name what no second person reviewed."
+}
