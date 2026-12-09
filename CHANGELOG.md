@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [2.2.0-preview.6] - 2026-12-09
+
 ### Fixed
 - Codex `AGENTS.md` no longer lists pack agents, which Codex does not get (`W_PACK_AGENT_SKIPPED`). The list named
   agents that did not exist on that host and spent the always-loaded budget: a pack with 14 agents took a real Java
