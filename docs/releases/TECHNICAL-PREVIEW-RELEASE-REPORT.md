@@ -1,6 +1,6 @@
-# Technical Preview release report: create-syntra 2.2.0-preview.5 (candidate)
+# Technical Preview release report: create-syntra 2.2.0-preview.6 (candidate)
 
-Date: 2026-12-09. Branch `release/2.2.0-preview.5`, base `main` at `78bf2ba`. Prepared by the maintainers'
+Date: 2026-12-09. Branch `release/2.2.0-preview.6`, base `main` at `c444025`. Prepared by the maintainers'
 coding agent; no independent person has reviewed it. Run on macOS 26.2 arm64 unless a CI run is named.
 
 ## Conclusions
@@ -8,9 +8,65 @@ coding agent; no independent person has reviewed it. Run on macOS 26.2 arm64 unl
 | Question | Answer | Why |
 |---|---|---|
 | Technical Preview | **READY** (as a candidate) | Every automated release gate passes (below). Open items are known issues with workarounds. |
+| Release | **NOT READY** | Two blockers only the owner can clear: a CI run on the release commit and the approval record `releases/2.2.0-preview.6.json` ([owner actions](#owner-actions-for-220-preview6)). |
+
+## What this candidate changes (since 2.2.0-preview.5)
+
+Pull request #33; details in the [CHANGELOG](../../CHANGELOG.md#220-preview6---2026-12-09).
+
+- **Codex `AGENTS.md` no longer lists pack agents** (#33): Codex does not get pack agents, but the always-loaded
+  list named them. On a real Java project with a 14-agent pack the managed section was 29,145 bytes, over the
+  24 KiB budget, so `setup` and `update` with Codex failed with `E_T0_BUDGET`; with this change it is under the
+  budget. Claude Code is unchanged.
+
+No other change to `src/`. `src/isolation` is unchanged since 2.2.0-preview.2.
+
+## Evidence
+
+| Check | Result |
+|---|---|
+| `npm run release:check -- --channel preview` | All gates PASS except `CI passed on the release candidate` (NOT_VERIFIED: no approval record names a CI run); approvals MISSING (8 items) |
+| Tests | 2280 passed, 2 skipped; coverage thresholds met. The first `release:check` run had 1 failed and 3 skipped; it did not repeat in the next runs, and the failing test was not named in that output (see below) |
+| Typecheck, lint, catalog, evaluation baseline | PASS |
+| `npm audit` | 0 critical, 0 high, 0 moderate, 0 low |
+| Package | `create-syntra-2.2.0-preview.6.tgz`: 1486 files, 1.4 MB, 6.0 MB unpacked |
+| Maintainability against `main` | Left to the pull request's `maintainability baseline (trusted)` job |
+| `--version` | `create-syntra 2.2.0-preview.6 (preview channel)` |
+
+**Intermittent test failure.** The first `release:check` on this branch, run right after `npm ci`, reported 1 failed,
+2278 passed and 3 skipped; the release check prints only the totals, so the test is not known. Five later runs (one
+`release:check`, one `test:coverage`, three `vitest run` with the JSON reporter) had no failure and 2 skipped. The CI
+run on the merge commit is the evidence the approval record names.
+
+Not run for this candidate: install from the tarball with the product workflows, and Windows outside CI
+(the CI matrix runs Windows on Node 20, 22, 24).
+
+## Owner actions for 2.2.0-preview.6
+
+1. Review and merge this pull request. Wait for CI to pass on the merge commit on `main`.
+2. Merge the approval record pull request for `releases/2.2.0-preview.6.json`, which the agent opens once that CI
+   run passes; merging it is the approval. Read the statements first.
+3. Run the release workflow on `main` with channel `preview` (trusted publishing, environment
+   `npm-release`). Do not move `latest`.
+
+---
+
+# Previous release: create-syntra 2.2.0-preview.5
+
+Published on 2026-12-09 ([below](#published-220-preview5)). The text up to that section is the candidate report as
+it was written before publishing.
+
+Date: 2026-12-09. Branch `release/2.2.0-preview.5`, base `main` at `78bf2ba`. Prepared by the maintainers'
+coding agent; no independent person has reviewed it. Run on macOS 26.2 arm64 unless a CI run is named.
+
+### Conclusions
+
+| Question | Answer | Why |
+|---|---|---|
+| Technical Preview | **READY** (as a candidate) | Every automated release gate passes (below). Open items are known issues with workarounds. |
 | Release | **NOT READY** | Two blockers only the owner can clear: a CI run on the release commit and the approval record `releases/2.2.0-preview.5.json` ([owner actions](#owner-actions-for-220-preview5)). |
 
-## What this candidate changes (since 2.2.0-preview.4)
+### What this candidate changes (since 2.2.0-preview.4)
 
 Pull request #30; details in the [CHANGELOG](../../CHANGELOG.md#220-preview5---2026-12-09).
 
@@ -24,7 +80,7 @@ Pull request #30; details in the [CHANGELOG](../../CHANGELOG.md#220-preview5---2
 Both were found installing a pack on a real Java repository. No other change to `src/`. `src/isolation` is
 unchanged since 2.2.0-preview.2.
 
-## Evidence
+### Evidence
 
 | Check | Result |
 |---|---|
@@ -39,7 +95,7 @@ unchanged since 2.2.0-preview.2.
 Not run for this candidate: install from the tarball with the product workflows, and Windows outside CI
 (the CI matrix runs Windows on Node 20, 22, 24).
 
-## Owner actions for 2.2.0-preview.5
+### Owner actions for 2.2.0-preview.5
 
 1. Review and merge this pull request. Wait for CI to pass on the merge commit on `main`.
 2. Record the eight approval items in `releases/2.2.0-preview.5.json` yourself, with the CI run of that
@@ -47,6 +103,32 @@ Not run for this candidate: install from the tarball with the product workflows,
 3. Run `npm run release:check -- --channel preview` on that commit; it must print READY.
 4. Run the release workflow on `main` with channel `preview` (trusted publishing, environment
    `npm-release`). Do not move `latest`.
+
+### Published (2.2.0-preview.5)
+
+| Item | Value |
+|---|---|
+| Package | `create-syntra` |
+| Version | `2.2.0-preview.5` |
+| Registry | https://www.npmjs.com/package/create-syntra/v/2.2.0-preview.5 |
+| Dist-tags after publishing | `preview` → 2.2.0-preview.5; `latest` → 2.2.0-preview.1 (unchanged, see KI-10) |
+| Published | 2026-12-09T13:07:14.304Z (registry `time`) |
+| Source commit | `1c0b41e4ac353847acb47724445ab593da53398a` on `main` (merge of #32; differs from the candidate `8e67913` only by `releases/2.2.0-preview.5.json`) |
+| Release run | [48307403044](https://github.com/nguyenduyhoang35/syntra/actions/runs/48307403044), environment `npm-release` approved by the owner; `release:check` READY |
+| Tarball SHA-256 | `38fb16b612e507c05705577a565b998ba547b29f855bbfe4da38c36a4561da47` |
+| npm shasum / integrity | `ac105392d303a2d2184f518b2f01f57bbaddc972` / `sha512-jPG+Dqng6KZuggN1LzD4fmYA2UKjmUy+BNtcWcHnfXbOR5INg3U82X5nFV0jpFVvwO6v8Dq0pr27Sl2aL3HS2g==` |
+| Files | 1,486; no install scripts |
+
+**How it was checked.** As for 2.2.0-preview.4: anonymous reads (an empty npm user config), the version read
+from the registry, the tarball downloaded and hashed; its SHA-512 equals the registry `integrity`.
+
+- **Provenance:** two attestations for `pkg:npm/create-syntra@2.2.0-preview.5` (npm publish v0.1 and SLSA
+  provenance v1), both with the downloaded tarball's SHA-512 as subject digest. The SLSA statement names
+  `.github/workflows/release.yml` of `github.com/nguyenduyhoang35/syntra`, ref `refs/heads/main`, commit
+  `1c0b41e`. Sigstore log entries [4310011224](https://search.sigstore.dev/?logIndex=4310011224) and
+  [4310058959](https://search.sigstore.dev/?logIndex=4310058959).
+- **`npm audit signatures`** in a clean project with the package installed: 11 packages with verified registry
+  signatures, 3 with verified attestations.
 
 ---
 

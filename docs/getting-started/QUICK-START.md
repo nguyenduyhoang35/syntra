@@ -12,7 +12,7 @@ Pick one:
 npm install -g create-syntra@preview
 
 # Before publication, from the tarball you were given:
-npm install -g ./create-syntra-2.2.0-preview.5.tgz --ignore-scripts
+npm install -g ./create-syntra-2.2.0-preview.6.tgz --ignore-scripts
 
 # From source:
 git clone https://github.com/nguyenduyhoang35/syntra.git && cd syntra
@@ -21,7 +21,7 @@ alias syntra="node $PWD/bin/cli.js"
 ```
 
 ```bash
-syntra --version          # create-syntra 2.2.0-preview.5 (preview channel)
+syntra --version          # create-syntra 2.2.0-preview.6 (preview channel)
 ```
 
 The package installs two names for the same program, `syntra` and `create-syntra`. With `npx`, use
