@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+- An entry left out in `.syntra/selection.json` after setup now has its files removed by the next `update`, the
+  same way as an entry dropped from the catalog: deleted when unchanged since install, kept with a note when
+  edited. `update` used to stop writing them but left them installed and managed, so adding an exclusion to a
+  project that was already set up changed nothing.
+
 ## [2.2.0-preview.6] - 2026-12-09
 
 ### Fixed

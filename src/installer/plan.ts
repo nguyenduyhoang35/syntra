@@ -41,6 +41,8 @@ export interface PlanInput {
    * removed pack, or an entry dropped from the catalog) is deleted when unchanged since install.
    */
   catalogIds?: ReadonlySet<string>;
+  /** Entries the project leaves out (`.syntra/selection.json`): their managed files are retired the same way. */
+  excludedIds?: ReadonlySet<string>;
 }
 
 /** Inner text of a managed section in either marker style, or null when absent. */
@@ -98,7 +100,7 @@ function classify(path: string, operations: FileOperation[], before: string | nu
  * computes its new content and diff. Never writes to disk, so it is the dry-run. Refuses a project
  * where a touched path leads outside it, before reading anything there.
  */
-export function planInstall({ root, operations, meta, catalogIds }: PlanInput): InstallPlan {
+export function planInstall({ root, operations, meta, catalogIds, excludedIds = new Set() }: PlanInput): InstallPlan {
   for (const path of [MANIFEST_PATH, ...operations.map((op) => op.path)]) safeProjectPath(root, path);
   const manifest = readManifest(root);
   const byPath = new Map<string, FileOperation[]>();
@@ -110,21 +112,31 @@ export function planInstall({ root, operations, meta, catalogIds }: PlanInput): 
       const { action, ownership, after, reason } = classify(path, pathOperations, before, manifest);
       return { path, target: path, action, ownership, before, after, reason, diff: unifiedDiff(path, before, after), operations: pathOperations };
     })
-    .concat(catalogIds ? retiredFiles(root, manifest, byPath, catalogIds) : [])
+    .concat(catalogIds ? retiredFiles(root, manifest, byPath, (source) => retirementOf(source, catalogIds, excludedIds)) : [])
     .sort((a, b) => compareCodeUnits(a.path, b.path));
   return { root, meta, manifest, changes };
 }
 
-/** Managed files whose entry is no longer in the catalog: deleted when unchanged, a conflict when edited. */
-function retiredFiles(root: string, manifest: Manifest | null, written: ReadonlyMap<string, unknown>, catalogIds: ReadonlySet<string>): PlannedChange[] {
+/** Why a managed file that no write produces is retired, or null when it is not. */
+function retirementOf(source: string, catalogIds: ReadonlySet<string>, excludedIds: ReadonlySet<string>): string | null {
+  const id = source.replace(/@[^@]*$/, '');
+  if (!catalogIds.has(id)) return `${source} is no longer in the catalog`;
+  if (excludedIds.has(id)) return `${source} is left out by .syntra/selection.json`;
+  return null;
+}
+
+/** Managed files whose entry is gone or left out: deleted when unchanged, a conflict when edited. */
+function retiredFiles(root: string, manifest: Manifest | null, written: ReadonlyMap<string, unknown>, retirement: (source: string) => string | null): PlannedChange[] {
   return (manifest?.files ?? [])
-    .filter((file) => file.class === 'managed' && file.source !== null && !written.has(file.path) && !catalogIds.has(file.source.replace(/@[^@]*$/, '')))
+    .filter((file) => file.class === 'managed' && !written.has(file.path))
     .flatMap((file): PlannedChange[] => {
+      const retired = file.source === null ? null : retirement(file.source);
+      if (retired === null) return [];
       safeProjectPath(root, file.path);
       const before = readText(root, file.path);
       if (before === null) return [];
       const edited = sha256(before) !== file.sha256;
-      const reason = `${file.source} is no longer in the catalog${edited ? '; the file was edited since install, so it is kept: review it and delete it yourself' : ''}`;
+      const reason = `${retired}${edited ? '; the file was edited since install, so it is kept: review it and delete it yourself' : ''}`;
       return [{ path: file.path, target: file.path, action: edited ? 'conflict' : 'delete', ownership: edited ? 'managed-modified' : 'managed', before, after: '', reason, diff: unifiedDiff(file.path, before, ''), operations: [] }];
     });
 }

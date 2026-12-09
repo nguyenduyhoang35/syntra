@@ -136,7 +136,7 @@ export function runSetup(options: SetupOptions): SetupOutcome {
     profile: profileId,
   };
   const plan = resolveConflicts(
-    planInstall({ root: options.root, operations: generation.flatMap((result) => result.operations), meta, catalogIds: new Set(report.entries.map((entry) => entry.id)) }),
+    planInstall({ root: options.root, operations: generation.flatMap((result) => result.operations), meta, catalogIds: new Set(report.entries.map((entry) => entry.id)), excludedIds: new Set(selection.excludeIds) }),
     options.conflictStrategy ?? 'write-new',
   );
   const upToDate = plan.changes.every((change) => change.action === 'unchanged' || change.action === 'skip');
